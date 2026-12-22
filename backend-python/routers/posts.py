@@ -75,15 +75,7 @@ async def update_post(
 
         media_url = post["media_url"]
         if media:
-            file_content = await media.read()
-            ext = guess_extension(media.filename, media.content_type)
-            filename = make_filename("story_update", ext)
-            media_url = await save_bytes(
-                file_content,
-                filename,
-                media.content_type,
-                prefix="stories",
-            )
+            media_url = await save_uploaded_file(media, prefix="stories")
 
         db.execute(text("""
             UPDATE posts 
