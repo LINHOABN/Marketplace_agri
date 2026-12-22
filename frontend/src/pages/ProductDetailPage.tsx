@@ -18,6 +18,7 @@ import ProductCard from "../components/ProductCard";
 import { toast } from "react-hot-toast";
 import { API_URL } from "../config";
 import { useUser } from '../hooks/useUser';
+import { useGeolocation } from '../hooks/useGeolocation';
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -41,6 +42,7 @@ export default function ProductDetailPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [similarProducts, setSimilarProducts] = useState<any[]>([]);
+  const coords = useGeolocation();
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -49,7 +51,9 @@ export default function ProductDetailPage() {
         setProduct(res.data);
 
         // Charger les produits similaires
-        const simRes = await api.get(`/products/${id}/similar`);
+        const latParam = coords?.lat ? `?lat=${coords.lat}` : "";
+        const lngParam = coords?.lng ? `&lng=${coords.lng}` : "";
+        const simRes = await api.get(`/products/${id}/similar${latParam}${lngParam}`);
         setSimilarProducts(simRes.data);
       } catch (err) {
         console.error("Erreur chargement produit ou similaires");
@@ -59,10 +63,10 @@ export default function ProductDetailPage() {
     };
     fetchProduct();
     window.scrollTo(0, 0); // Revenir en haut quand on change de produit
-  }, [id]);
+  }, [id, coords?.lat, coords?.lng]);
 
   const handleStartChat = async () => {
-    const token = sessionStorage.getItem("access_token") || localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
     if (!token) {
       navigate("/login");
       return;

@@ -22,7 +22,7 @@ export default function DisputeCenter() {
     setLoading(true);
     setStep("processing");
     try {
-      const token = localStorage.getItem("access_token");
+      const token = sessionStorage.getItem("access_token");
       await axios.post(
         `${API_URL}/disputes`,
         { order_id: orderId, reason, description },

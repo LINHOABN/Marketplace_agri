@@ -1,7 +1,7 @@
 # =============================================================================
 # routers/chat.py — Messagerie et Conversations
 # =============================================================================
-from fastapi import APIRouter, Depends, HTTPException, Request, Form, File, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Form, File, UploadFile, status, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from database import get_db
@@ -33,8 +33,13 @@ class ConversationCreate(BaseModel):
 
 # ─── LISTER LES CONVERSATIONS ──────────────────────────────────────────────────
 @router.get("/conversations")
-async def get_conversations(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Liste toutes les conversations de l'utilisateur."""
+async def get_conversations(
+    limit: int = Query(30, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Liste les conversations de l'utilisateur (paginé)."""
     user_id = str(current_user["id"])
     try:
         query = text("""
@@ -51,7 +56,7 @@ async def get_conversations(current_user: dict = Depends(get_current_user), db: 
                 (SELECT created_at FROM messages WHERE conversation_id = c.id ORDER BY created_at DESC LIMIT 1) as timestamp,
                 (SELECT COUNT(*) FROM messages WHERE conversation_id = c.id AND sender_id != CAST(:u_id AS uuid) AND is_read = FALSE) as unread_count
             FROM conversations c
-            JOIN products p ON c.product_id = p.id
+            LEFT JOIN products p ON c.product_id = p.id
             JOIN users u_other ON (c.user1_id = u_other.id OR c.user2_id = u_other.id) AND u_other.id != CAST(:u_id AS uuid)
             WHERE (c.user1_id = CAST(:u_id AS uuid) OR c.user2_id = CAST(:u_id AS uuid))
               AND (
@@ -59,8 +64,9 @@ async def get_conversations(current_user: dict = Depends(get_current_user), db: 
                 OR (c.user2_id = CAST(:u_id AS uuid) AND c.deleted_by_user2 = FALSE)
               )
             ORDER BY timestamp DESC NULLS LAST, c.created_at DESC
+            LIMIT :limit OFFSET :offset
         """)
-        result = db.execute(query, {"u_id": user_id}).mappings().all()
+        result = db.execute(query, {"u_id": user_id, "limit": limit, "offset": offset}).mappings().all()
         return [dict(r) for r in result]
     except Exception as e:
         print(f"Error loading conversations: {e}")
@@ -89,8 +95,8 @@ async def create_conversation(req: ConversationCreate, current_user: dict = Depe
             print(f"[CHAT_DEBUG] Error: Product/Shop junction not found for {req.product_id}")
             raise HTTPException(status_code=404, detail=f"DEBUG_ERR_PROD_SHOP_NOT_FOUND (ID: {req.product_id})")
 
-        # 2. Identification du vendeur
-        user2_id = req.seller_id or (str(product_row["seller_id"]) if product_row["seller_id"] else None)
+        # 2. Identification du vendeur (toujours depuis le produit côté serveur)
+        user2_id = str(product_row["seller_id"]) if product_row["seller_id"] else None
         
         if not user2_id:
             print("[CHAT_DEBUG] Error: Seller ID missing")
@@ -145,12 +151,25 @@ async def create_conversation(req: ConversationCreate, current_user: dict = Depe
         print(f"[CHAT_DEBUG] Technical error: {str(e)}")
         raise HTTPException(status_code=500, detail=str(e))
 
+def _assert_conv_participant(db: Session, conversation_id: str, user_id: str):
+    conv = db.execute(
+        text("SELECT user1_id, user2_id FROM conversations WHERE id = CAST(:id AS uuid)"),
+        {"id": conversation_id},
+    ).mappings().first()
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation introuvable.")
+    if str(conv["user1_id"]) != user_id and str(conv["user2_id"]) != user_id:
+        raise HTTPException(status_code=403, detail="Accès refusé à cette conversation.")
+    return conv
+
+
 # ─── ENVOYER UN MESSAGE ───────────────────────────────────────────────────────
 @router.post("/messages")
 async def send_message(req: MessageCreate, request: Request, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     """Envoie un message et notifie via Socket.IO."""
     sender_id = str(current_user["id"])
     try:
+        conv_info = _assert_conv_participant(db, req.conversation_id, sender_id)
         # 1. Insert DB
         query = text("""
             INSERT INTO messages (conversation_id, sender_id, content, type, audio_url, media_url, offer_price, offer_quantity, offer_status, created_at, is_read)
@@ -180,11 +199,6 @@ async def send_message(req: MessageCreate, request: Request, current_user: dict 
 
         # 2. Notif temps réel via Socket.IO
         try:
-            conv_info = db.execute(
-                text("SELECT user1_id, user2_id FROM conversations WHERE id = CAST(:id AS uuid)"),
-                {"id": req.conversation_id}
-            ).mappings().first()
-            
             if conv_info:
                 recipient_id = str(conv_info["user2_id"]) if str(conv_info["user1_id"]) == sender_id else str(conv_info["user1_id"])
                 sio = request.app.state.sio
@@ -193,9 +207,9 @@ async def send_message(req: MessageCreate, request: Request, current_user: dict 
                 sender_name = db.execute(text("SELECT full_name FROM users WHERE id = CAST(:id AS uuid)"), {"id": sender_id}).scalar()
                 msg_to_emit = {**new_message, "sender_name": sender_name or "Utilisateur"}
                 
-                # Émission directe à la ROOM de l'utilisateur (tous ses appareils connectés)
-                print(f"[CHAT] Émission nouveau message vers room {recipient_id}")
+                # Émission directe à la ROOM du destinataire et aux autres onglets de l'envoyeur
                 await sio.emit('new-message', msg_to_emit, room=recipient_id)
+                await sio.emit('new-message', msg_to_emit, room=sender_id)
 
                 # Calculer le nouveau total non lu pour le destinataire
                 unread_total = db.execute(text("""
@@ -212,6 +226,9 @@ async def send_message(req: MessageCreate, request: Request, current_user: dict 
             # Ne pas faire échouer la requête si seul le socket a échoué (déjà commit en DB)
 
         return new_message
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
         db.rollback()
         print(f"Error sending message: {e}")
@@ -219,10 +236,19 @@ async def send_message(req: MessageCreate, request: Request, current_user: dict 
 
 # ─── RÉCUPÉRER L'HISTORIQUE ──────────────────────────────────────────────────
 @router.get("/{conversation_id}/messages")
-async def get_messages(conversation_id: str, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+async def get_messages(
+    conversation_id: str,
+    request: Request,
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     """Historique et marquage comme lu."""
     user_id = str(current_user["id"])
     try:
+        _assert_conv_participant(db, conversation_id, user_id)
+
         # 1. Mark as read
         db.execute(text("""
             UPDATE messages 
@@ -231,12 +257,30 @@ async def get_messages(conversation_id: str, current_user: dict = Depends(get_cu
         """), {"c_id": conversation_id, "u_id": user_id})
         db.commit()
 
-        # 2. Get messages
+        try:
+            unread_total = db.execute(text("""
+                SELECT COUNT(*) FROM messages m
+                JOIN conversations c ON m.conversation_id = c.id
+                WHERE (c.user1_id = CAST(:u_id AS uuid) OR c.user2_id = CAST(:u_id AS uuid))
+                  AND m.sender_id != CAST(:u_id AS uuid)
+                  AND m.is_read = FALSE
+            """), {"u_id": user_id}).scalar() or 0
+            sio = request.app.state.sio
+            if sio:
+                await sio.emit('unread-count-update', {"total": unread_total}, room=user_id)
+        except Exception:
+            pass
+
+        # 2. Get messages (les plus récents d'abord puis tri chronologique)
         messages_res = db.execute(text("""
-            SELECT * FROM messages 
-            WHERE conversation_id = CAST(:c_id AS uuid) 
+            SELECT * FROM (
+                SELECT * FROM messages 
+                WHERE conversation_id = CAST(:c_id AS uuid) 
+                ORDER BY created_at DESC
+                LIMIT :limit OFFSET :offset
+            ) sub
             ORDER BY created_at ASC
-        """), {"c_id": conversation_id}).mappings().all()
+        """), {"c_id": conversation_id, "limit": limit, "offset": offset}).mappings().all()
 
         # 3. Get conversation info for header
         conv_header = db.execute(text("""
@@ -254,8 +298,8 @@ async def get_messages(conversation_id: str, current_user: dict = Depends(get_cu
                 u_other.location as interlocutor_city,
                 (SELECT role FROM user_roles WHERE user_id = u_other.id LIMIT 1) as interlocutor_role
             FROM conversations c
-            JOIN products p ON c.product_id = p.id
-            JOIN shops s ON p.shop_id = s.id
+            LEFT JOIN products p ON c.product_id = p.id
+            LEFT JOIN shops s ON p.shop_id = s.id
             JOIN users u_other ON (c.user1_id = u_other.id OR c.user2_id = u_other.id) AND u_other.id != CAST(:u_id AS uuid)
             WHERE c.id = CAST(:c_id AS uuid)
         """), {"c_id": conversation_id, "u_id": user_id}).mappings().first()
@@ -274,6 +318,8 @@ async def get_messages(conversation_id: str, current_user: dict = Depends(get_cu
             "currentUserId": user_id,
             "conversation": dict(conv_header) if conv_header else None
         }
+    except HTTPException:
+        raise
     except Exception as e:
         print(f"History error: {e}")
         raise HTTPException(status_code=500, detail="Erreur historique.")
@@ -287,6 +333,8 @@ async def chat_upload(
     try:
         url = await save_uploaded_file(file, prefix="chat")
         return {"url": url}
+    except HTTPException:
+        raise
     except Exception:
         raise HTTPException(status_code=500, detail="Erreur upload.")
 
@@ -295,9 +343,7 @@ async def chat_upload(
 async def delete_conversation(id: str, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     user_id = str(current_user["id"])
     try:
-        conv = db.execute(text("SELECT user1_id, user2_id FROM conversations WHERE id = CAST(:id AS uuid)"), {"id": id}).mappings().first()
-        if not conv: raise HTTPException(status_code=404, detail="Inexistant.")
-        
+        conv = _assert_conv_participant(db, id, user_id)
         if str(conv["user1_id"]) == user_id:
             db.execute(text("UPDATE conversations SET deleted_by_user1 = TRUE WHERE id = CAST(:id AS uuid)"), {"id": id})
         else:
@@ -305,7 +351,10 @@ async def delete_conversation(id: str, current_user: dict = Depends(get_current_
         
         db.commit()
         return {"status": "deleted"}
-    except Exception as e:
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception:
         db.rollback()
         raise HTTPException(status_code=500, detail="Erreur suppression.")
 @router.post("/offer-action/{message_id}")
@@ -338,6 +387,10 @@ async def handle_offer_action(
         
         if user_id != recipient_id:
             raise HTTPException(status_code=403, detail="Seul le destinataire peut répondre à cette offre.")
+        if action not in ("accept", "reject"):
+            raise HTTPException(status_code=400, detail="Action invalide (accept ou reject requis).")
+        if msg.get("offer_status") != "pending":
+            raise HTTPException(status_code=400, detail="Cette offre a déjà été traitée.")
 
         new_status = 'accepted' if action == 'accept' else 'rejected'
         
@@ -369,9 +422,12 @@ async def handle_offer_action(
         }, room=sender_id_orig)
 
         return {"status": "success", "offer_status": new_status}
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
         db.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Erreur lors du traitement de l'offre.")
 
 @router.post("/{conversation_id}/read")
 async def mark_as_read(
@@ -383,6 +439,7 @@ async def mark_as_read(
     """Marque tous les messages d'une conversation comme lus pour l'utilisateur actuel."""
     user_id = str(current_user["id"])
     try:
+        _assert_conv_participant(db, conversation_id, user_id)
         db.execute(text("""
             UPDATE messages 
             SET is_read = TRUE 

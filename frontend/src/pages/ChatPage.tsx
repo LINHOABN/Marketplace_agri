@@ -43,6 +43,9 @@ export default function ChatPage({
   const peerConnection = useRef<RTCPeerConnection | null>(null);
   const iceQueue = useRef<RTCIceCandidateInit[]>([]);
   const isInitiatorRef = useRef(false);
+  const localStreamRef = useRef<MediaStream | null>(null);
+  const recStreamRef = useRef<MediaStream | null>(null);
+  const endCallRef = useRef<() => void>(() => {});
 
   // Negotiation state
   const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
@@ -178,10 +181,10 @@ export default function ChatPage({
       }
     };
 
-    const endHandler = () => endCall();
+    const endHandler = () => endCallRef.current();
 
     const messageHandler = (msg: any) => {
-      if (msg.conversation_id === conversationId) {
+      if (String(msg.conversation_id) === String(conversationId)) {
         setMessages((prev) => {
           if (prev.some(m => String(m.id) === String(msg.id))) return prev;
           return [...prev, msg];
@@ -204,7 +207,7 @@ export default function ChatPage({
     socket.on("call-ended", endHandler);
 
     const offerUpdatedHandler = (data: any) => {
-      if (data.conversation_id === conversationId) {
+      if (String(data.conversation_id) === String(conversationId)) {
         setMessages(prev => prev.map(m =>
           String(m.id) === String(data.message_id)
             ? { ...m, offer_status: data.status }
@@ -217,12 +220,12 @@ export default function ChatPage({
 
     // Handle beforeunload to end call if user refreshes or closes tab
     const handleBeforeUnload = () => {
-      endCall();
+      endCallRef.current();
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
 
     return () => {
-      endCall(); // Clean up call on unmount
+      endCallRef.current(); // Clean up call on unmount
       window.removeEventListener("beforeunload", handleBeforeUnload);
       socket.off("call-answered", answerHandler);
       socket.off("ice-candidate", iceHandler);
@@ -305,7 +308,7 @@ export default function ChatPage({
         content: text,
         type: "text",
       });
-      setMessages(prev => [...prev, res.data]);
+      setMessages(prev => prev.some(m => String(m.id) === String(res.data.id)) ? prev : [...prev, res.data]);
       setText("");
     } catch (err) {
       toast.error("Échec de l'envoi");
@@ -347,7 +350,7 @@ export default function ChatPage({
         media_url: uploadRes.data.url,
       });
 
-      setMessages(prev => [...prev, res.data]);
+      setMessages(prev => prev.some(m => String(m.id) === String(res.data.id)) ? prev : [...prev, res.data]);
       setPreviewMedia({ url: "", type: null });
       if (mediaInputRef.current) mediaInputRef.current.value = "";
       toast.success("Média envoyé !", { id: loadingId });
@@ -372,7 +375,7 @@ export default function ChatPage({
         offer_price: Number(offerPrice),
         offer_quantity: qty
       });
-      setMessages(prev => [...prev, res.data]);
+      setMessages(prev => prev.some(m => String(m.id) === String(res.data.id)) ? prev : [...prev, res.data]);
       setIsOfferModalOpen(false);
       setOfferPrice("");
       setOfferQuantity("1");
@@ -436,6 +439,7 @@ export default function ChatPage({
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recStreamRef.current = stream;
       const newRecorder = new RecordRTC(stream, {
         type: "audio",
         mimeType: "audio/webm",
@@ -471,6 +475,10 @@ export default function ChatPage({
     if (!recorder) return;
     recorder.stopRecording(async () => {
       const blob = recorder.getBlob();
+      if (recStreamRef.current) {
+        recStreamRef.current.getTracks().forEach((t) => t.stop());
+        recStreamRef.current = null;
+      }
       setIsRecording(false);
       try {
         const formData = new FormData();
@@ -486,7 +494,7 @@ export default function ChatPage({
           type: "audio",
           audio_url: uploadRes.data.url,
         });
-        setMessages([...messages, res.data]);
+        setMessages((prev) => prev.some(m => String(m.id) === String(res.data.id)) ? prev : [...prev, res.data]);
       } catch (err) {
         console.error("Audio error");
       }
@@ -516,6 +524,7 @@ export default function ChatPage({
         },
         video: type === "video",
       });
+      localStreamRef.current = stream;
       setLocalStream(stream);
     } catch (err: any) {
       console.warn("Media devices not accessible, proceeding without local media:", err);
@@ -614,6 +623,7 @@ export default function ChatPage({
         },
         video: callData.type === "video",
       });
+      localStreamRef.current = stream;
       setLocalStream(stream);
     } catch (err: any) {
       console.warn("Answer media acquisition failed, proceeding without local media:", err);
@@ -706,9 +716,11 @@ export default function ChatPage({
     const targetId = interlocutor?.interlocutor_id || incomingCall?.from_id;
     const shouldNotify = isCalling || callConnected;
 
-    // Arrêter les pistes locales
-    if (localStream) {
-      localStream.getTracks().forEach((t) => t.stop());
+    // Arrêter les pistes locales (via ref et state)
+    const activeStream = localStreamRef.current || localStream;
+    if (activeStream) {
+      activeStream.getTracks().forEach((t) => t.stop());
+      localStreamRef.current = null;
     }
 
     // Fermer la connexion pair-à-pair
@@ -742,6 +754,7 @@ export default function ChatPage({
       saveCallLog(logContent);
     }
   };
+  endCallRef.current = endCall;
 
   const saveCallLog = async (logContent: string) => {
     try {
@@ -750,7 +763,7 @@ export default function ChatPage({
         content: logContent,
         type: "call",
       });
-      setMessages((prev) => [...prev, res.data]);
+      setMessages((prev) => prev.some(m => String(m.id) === String(res.data.id)) ? prev : [...prev, res.data]);
     } catch (err) {
       console.error("Error saving call log:", err);
     }

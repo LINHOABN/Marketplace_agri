@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from database import get_db
-from dependencies import get_current_user
+from dependencies import get_current_user, get_db_authorized_roles
 from pydantic import BaseModel, ConfigDict
 from typing import Optional
 
@@ -22,6 +22,8 @@ class OrderCreate(BaseModel):
 @router.post("/create", status_code=201)
 async def create_order(req: OrderCreate, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     buyer_id = current_user["id"]
+    if req.quantity <= 0:
+        raise HTTPException(status_code=400, detail="La quantité doit être supérieure à 0.")
     try:
         product_res = db.execute(text("SELECT * FROM products WHERE id = :id"), {"id": req.product_id}).mappings().first()
         if not product_res:
@@ -110,15 +112,27 @@ async def create_order(req: OrderCreate, current_user: dict = Depends(get_curren
 async def get_order(id: str, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     query = text("""
         SELECT o.*, o.total_amount as total_price, p.name as product_name, p.image_url as product_image,
-               d.full_name as deliverer_name, d.phone as deliverer_phone
+               d.full_name as deliverer_name, d.phone as deliverer_phone, s.seller_id
         FROM orders o 
         JOIN products p ON o.product_id = p.id 
+        JOIN shops s ON o.shop_id = s.id
         LEFT JOIN users d ON o.deliverer_id = d.id
         WHERE o.id = :id
     """)
     result = db.execute(query, {"id": id}).mappings().first()
     if not result:
         raise HTTPException(status_code=404, detail="Commande non trouvée")
+
+    uid = str(current_user["id"])
+    roles = await get_db_authorized_roles(uid, db)
+    is_owner = (
+        str(result["buyer_id"]) == uid
+        or str(result["seller_id"]) == uid
+        or (result["deliverer_id"] is not None and str(result["deliverer_id"]) == uid)
+        or "admin" in roles
+    )
+    if not is_owner:
+        raise HTTPException(status_code=403, detail="Accès refusé à cette commande")
     return result
 
 @router.get("/")

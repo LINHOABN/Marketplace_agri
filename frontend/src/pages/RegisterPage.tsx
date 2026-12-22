@@ -173,11 +173,6 @@ export default function RegisterPage() {
         if (refresh_token) sessionStorage.setItem("refresh_token", refresh_token);
         if (session_id) sessionStorage.setItem("session_id", session_id);
 
-        // Persistance globale (Dernier compte connecté)
-        localStorage.setItem("access_token", access_token);
-        if (refresh_token) localStorage.setItem("refresh_token", refresh_token);
-        if (session_id) localStorage.setItem("session_id", session_id);
-
         await refreshUser();
         if (user) {
           const { saveAccount } = await import("../utils/accounts");

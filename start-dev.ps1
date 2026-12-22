@@ -1,4 +1,4 @@
-# Lance le backend FastAPI et le frontend Vite (deux fenêtres)
+﻿# Lance le backend FastAPI et le frontend Vite (deux fenêtres)
 $Root = $PSScriptRoot
 $Backend = Join-Path $Root "backend-python"
 $Frontend = Join-Path $Root "frontend"
@@ -12,7 +12,7 @@ if (-not (Test-Path $VenvPython)) {
 Start-Process powershell -ArgumentList @(
     "-NoExit",
     "-Command",
-    "Set-Location '$Backend'; Write-Host '=== AgriMarché API (port 8000) ===' -ForegroundColor Green; & '$VenvPython' -m uvicorn main:app --reload --host 0.0.0.0 --port 8000"
+    "Set-Location '$Backend'; Write-Host '=== AgriMarché API (port 8000) ===' -ForegroundColor Green; & '$VenvPython' -m uvicorn main:socket_app --reload --host 0.0.0.0 --port 8000"
 )
 
 Start-Sleep -Seconds 2

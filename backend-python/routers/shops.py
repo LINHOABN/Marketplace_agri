@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from database import get_db
-from dependencies import get_current_user
+from dependencies import get_current_user, is_seller
 from pydantic import BaseModel
 from typing import Optional
 
@@ -60,7 +60,7 @@ async def get_shop(id: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="Erreur lors de la récupération de la boutique")
 
 @router.put("/me")
-async def update_my_shop(update_data: ShopUpdate, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+async def update_my_shop(update_data: ShopUpdate, current_user: dict = Depends(is_seller), db: Session = Depends(get_db)):
     """Permet à un vendeur de modifier les informations de sa boutique."""
     user_id = current_user["id"]
     

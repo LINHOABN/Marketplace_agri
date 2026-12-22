@@ -87,75 +87,99 @@ export default function FeedPage() {
   const [popularProducts, setPopularProducts] = useState<any[]>([]);
   const [newProducts, setNewProducts] = useState<any[]>([]);
   const [stories, setStories] = useState<any[]>([]);
-  const [stats, setStats] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   // Use persistent state for the selected tab
   const [selectedTab, setSelectedTab] = usePersistentState("feed_selected_tab", "Tous");
 
   const [categories, setCategories] = useState<any[]>([]);
-  const [tips, setTips] = useState<any[]>([]);
+  const [tips] = useState<any[]>(AGRI_TIPS);
 
   // Slice stable pour le carrousel (évite re-shuffle à chaque render)
   const heroProducts = useMemo(() => popularProducts.slice(0, 5), [popularProducts]);
 
-  // ── Chargement parallèle des données réelles ──────────────────────────────────
-  useEffect(() => {
-    setIsLoading(true);
-    Promise.all([
-      api.get("/feed?page=1&limit=100").catch(() => ({ data: { items: [] } })),
-      api.get("/feed/popular?limit=20").catch(() => ({ data: { items: [] } })),
-      api.get("/feed/new?limit=20").catch(() => ({ data: { items: [] } })),
-      api.get("/feed/stats").catch(() => ({ data: null })),
-      api.get("/categories").catch(() => ({ data: [] })),
-      fetch("/api/admin-tips/").then(r => r.json()).catch(() => []),
-    ]).then(([feedRes, popRes, newRes, statsRes, catRes, tipsRes]) => {
-      const allItems = feedRes.data.items || [];
-      setAllProducts(allItems.filter((i: any) => i.item_type === "product"));
+  const loadFeedPage = useCallback(async (pageNum: number, append = false) => {
+    if (append) {
+      setIsLoadingMore(true);
+    } else {
+      setIsLoading(true);
+      setLoadError(null);
+    }
 
-      // Extraction des stories
-      const rawStories = allItems.filter((i: any) => i.item_type === "post" && i.type === "story");
-      const grouped = rawStories.reduce((acc: any, s: any) => {
-        const uid = s.user_id;
-        if (!acc[uid]) {
-          acc[uid] = {
-            user_id: uid,
-            author_name: s.author_name || "Utilisateur",
-            author_avatar: s.author_avatar,
-            stories: []
-          };
-        }
-        acc[uid].stories.push(s);
-        return acc;
-      }, {});
-      setStories(Object.values(grouped));
-
-      // Dédoublonner par id pour éviter les warnings de clés React
-      const uniquePop = Array.from(
-        new Map((popRes.data.items || []).map((p: any) => [p.id, p])).values()
-      );
-      const uniqueNew = Array.from(
-        new Map((newRes.data.items || []).map((p: any) => [p.id, p])).values()
-      );
-      setPopularProducts(shuffleArray(uniquePop).slice(0, 15));
-      setNewProducts(shuffleArray(uniqueNew).slice(0, 15));
-      setStats(statsRes.data);
-      setCategories(catRes.data || []);
-      setTips(shuffleArray(tipsRes && tipsRes.length > 0 ? tipsRes : AGRI_TIPS));
-    }).finally(() => {
-      setIsLoading(false);
-      // Restore scroll position after loading data
-      const savedScroll = sessionStorage.getItem("feed_scroll_pos");
-      if (savedScroll) {
-        setTimeout(() => {
-          window.scrollTo({
-            top: parseInt(savedScroll, 10),
-            behavior: "instant" as any
-          });
-        }, 100);
+    try {
+      const requests: Promise<any>[] = [api.get(`/feed?page=${pageNum}&limit=20`)];
+      if (!append && categories.length === 0) {
+        requests.push(api.get("/categories").catch(() => ({ data: [] })));
       }
-    });
-  }, []);
+
+      const [feedRes, catRes] = await Promise.all(requests);
+      const allItems = feedRes.data.items || [];
+      const pageProducts = allItems.filter((i: any) => i.item_type === "product");
+
+      if (append) {
+        setAllProducts((prev) => {
+          const map = new Map(prev.map((p: any) => [p.id, p]));
+          pageProducts.forEach((p: any) => map.set(p.id, p));
+          return Array.from(map.values());
+        });
+      } else {
+        setAllProducts(pageProducts);
+        const rawStories = allItems.filter((i: any) => i.item_type === "post" && i.type === "story");
+        const grouped = rawStories.reduce((acc: any, s: any) => {
+          const uid = s.user_id;
+          if (!acc[uid]) {
+            acc[uid] = {
+              user_id: uid,
+              author_name: s.author_name || "Utilisateur",
+              author_avatar: s.author_avatar,
+              stories: []
+            };
+          }
+          acc[uid].stories.push(s);
+          return acc;
+        }, {});
+        setStories(Object.values(grouped));
+
+        const sortedByPop = [...pageProducts].sort((a, b) => (b.likes || 0) - (a.likes || 0));
+        setPopularProducts(sortedByPop.slice(0, 12));
+        setNewProducts(pageProducts.slice(0, 12));
+        if (catRes?.data) setCategories(catRes.data);
+      }
+
+      setHasMore(Boolean(feedRes.data.has_more));
+      setPage(pageNum);
+    } catch {
+      if (!append) {
+        setLoadError("Connexion impossible. Vérifiez votre réseau et réessayez.");
+      }
+    } finally {
+      setIsLoading(false);
+      setIsLoadingMore(false);
+    }
+  }, [categories.length]);
+
+  useEffect(() => {
+    loadFeedPage(1, false);
+  }, [loadFeedPage]);
+
+  useEffect(() => {
+    if (!hasMore || isLoading || isLoadingMore || !loadMoreRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasMore && !isLoadingMore) {
+          loadFeedPage(page + 1, true);
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    observer.observe(loadMoreRef.current);
+    return () => observer.disconnect();
+  }, [hasMore, isLoading, isLoadingMore, page, loadFeedPage]);
 
   // Save scroll position
   useEffect(() => {
@@ -216,28 +240,17 @@ export default function FeedPage() {
       {/* ── Contenu ──────────────────────────────────────────────────────── */}
       {isLoading ? (
         <div className="feed-skeletons">
-          {[1, 2, 3].map(i => <div key={i} className="skeleton-section" />)}
+          {[1, 2, 3, 4].map(i => <div key={i} className="skeleton-section" />)}
+        </div>
+      ) : loadError ? (
+        <div className="empty-state" style={{ padding: "40px 20px", textAlign: "center" }}>
+          <p style={{ marginBottom: "16px", color: "#ef4444", fontWeight: 600 }}>{loadError}</p>
+          <button className="btn-publish" onClick={() => loadFeedPage(1, false)}>
+            Réessayer
+          </button>
         </div>
       ) : (
         <div className="feed-body" style={{ flex: 1 }}>
-
-          {/* Bannière stats réelles */}
-          {stats && (
-            <div className="stats-banner">
-              <div className="stat-badge">
-                <TrendingUp size={14} />
-                <span><strong>{stats.total_products}</strong> produits</span>
-              </div>
-              <div className="stat-badge">
-                <Clock size={14} />
-                <span><strong>{stats.new_today}</strong> aujourd'hui</span>
-              </div>
-              <div className="stat-badge">
-                <Leaf size={14} />
-                <span><strong>{stats.total_shops}</strong> boutiques</span>
-              </div>
-            </div>
-          )}
 
           {/* ── Vue filtrée : catégorie spécifique ─────────────────────── */}
           {selectedTab !== "Tous" && (
@@ -276,7 +289,7 @@ export default function FeedPage() {
                       onClick={() => navigate("/stories")} // Simplification : on va à la page stories
                     >
                       <div className="story-avatar-wrapper seen">
-                        <img src={getImageUrl(group.author_avatar)} alt={group.author_name} />
+                        <img src={getImageUrl(group.author_avatar)} alt={group.author_name} loading="lazy" decoding="async" />
                       </div>
                       <span>{group.author_name.split(" ")[0]}</span>
                     </div>
@@ -338,6 +351,11 @@ export default function FeedPage() {
               )}
             </>
           )}
+
+          {/* Sentinelle de chargement au défilement */}
+          <div ref={loadMoreRef} style={{ minHeight: "40px", display: "flex", justifyContent: "center", alignItems: "center", padding: "12px" }}>
+            {isLoadingMore && <div className="skeleton-section" style={{ height: "90px", width: "100%" }} />}
+          </div>
 
         </div>
       )}
@@ -473,7 +491,7 @@ function EmptyState({ category, onReset }: { category: string; onReset: () => vo
       <h4>Aucun produit en <em>{category}</em></h4>
       <p>Soyez le premier à publier dans cette catégorie !</p>
       <div className="empty-actions">
-        <button className="btn-publish" onClick={() => navigate("/product/new")}>
+        <button className="btn-publish" onClick={() => navigate("/product/create")}>
           + Publier un produit
         </button>
         {category !== "Tous" && (

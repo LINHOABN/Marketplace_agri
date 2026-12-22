@@ -214,16 +214,23 @@ async def update_status(
 ):
     order_id = req.order_id
     status = req.status
-    if status == "shipped":
-        status = "shipped"
+    if status == "delivered":
+        raise HTTPException(
+            status_code=400,
+            detail="Utilisez le scan QR / code pour finaliser la livraison.",
+        )
+    if status not in ("in_progress", "shipped"):
+        raise HTTPException(status_code=400, detail="Statut de livraison non autorisé.")
 
     try:
         order_check = db.execute(
-            text("SELECT status, buyer_id, shop_id FROM orders WHERE id = :id"),
+            text("SELECT status, buyer_id, shop_id, deliverer_id FROM orders WHERE id = :id"),
             {"id": order_id},
         ).mappings().first()
         if not order_check:
             raise HTTPException(status_code=404, detail="Commande introuvable")
+        if str(order_check["deliverer_id"]) != str(current_user["id"]):
+            raise HTTPException(status_code=403, detail="Vous n'êtes pas assigné à cette livraison.")
         if order_check["status"] == "dispute":
             raise HTTPException(
                 status_code=400, detail="Commande en litige — mise à jour bloquée."
@@ -233,15 +240,6 @@ async def update_status(
             text("UPDATE orders SET status = :status, updated_at = NOW() WHERE id = :id"),
             {"status": status, "id": order_id},
         )
-
-        # NOTE: le statut 'delivered' et la libération des fonds sont gérés
-        # exclusivement par /confirm-delivery (validation par code QR).
-        # Ici on ne gère que les mises à jour intermédiaires (ex: shipped).
-        if status == "delivered":
-            raise HTTPException(
-                status_code=400,
-                detail="Utilisez le scan QR / code pour finaliser la livraison.",
-            )
 
         title, content = "", ""
         if status == "shipped":
@@ -456,8 +454,13 @@ async def link_driver(req: LinkDriver, current_user: dict = Depends(is_seller), 
     """Un vendeur lie un livreur à sa boutique par son numéro de téléphone."""
     seller_id = current_user["id"]
     try:
-        # 1. Trouver le livreur
-        driver = db.execute(text("SELECT id, full_name FROM users WHERE phone = :phone"), {"phone": req.driver_phone}).mappings().first()
+        # 1. Trouver le livreur (doit avoir le rôle deliverer)
+        driver = db.execute(text("""
+            SELECT u.id, u.full_name
+            FROM users u
+            JOIN user_roles r ON u.id = r.user_id
+            WHERE u.phone = :phone AND r.role = 'deliverer'
+        """), {"phone": req.driver_phone}).mappings().first()
         if not driver:
             raise HTTPException(status_code=404, detail="Livreur introuvable avec ce numéro.")
         

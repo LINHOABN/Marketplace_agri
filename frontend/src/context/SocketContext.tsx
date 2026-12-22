@@ -23,16 +23,14 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
 
         // Prefer sessionStorage (multi-account) over localStorage
-        const token =
-            sessionStorage.getItem("access_token") ||
-            localStorage.getItem("access_token");
+        const token = sessionStorage.getItem("access_token");
 
         if (!token) return;
 
-        // Connexion stable (Websocket privilégié pour le temps réel des appels)
+        // Connexion stable (Websocket + polling en secours pour réseaux mobiles)
         const newSocket = io(SOCKET_URL, {
             auth: { token },
-            transports: ["websocket"],
+            transports: ["websocket", "polling"],
             reconnection: true,
             reconnectionAttempts: 20,
             reconnectionDelay: 3000,
@@ -135,7 +133,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             setSocket(null);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [currentUser?.id]);
+    }, [currentUser?.id, currentUser?.role]);
 
     return (
         <SocketContext.Provider value={{ socket, onlineUsers, incomingCall, setIncomingCall, isConnected }}>

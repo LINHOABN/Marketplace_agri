@@ -95,7 +95,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             }
         };
         if (currentUser) fetchData();
-    }, [currentUser, location.pathname]);
+    }, [currentUser?.id]);
 
     useEffect(() => {
         const handleScroll = () => {

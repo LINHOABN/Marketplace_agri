@@ -14,7 +14,7 @@ export default function ProtectedRoute({
 }: ProtectedRouteProps) {
   const { currentUser, loading } = useUser();
   const location = useLocation();
-  const token = sessionStorage.getItem("access_token") || localStorage.getItem("access_token");
+  const token = sessionStorage.getItem("access_token");
 
   if (loading) {
     return (

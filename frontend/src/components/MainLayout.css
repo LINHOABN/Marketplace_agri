@@ -516,6 +516,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   transition: transform 0.3s var(--ease-out);
 }
 
@@ -529,9 +530,14 @@
     flex-direction: row;
     justify-content: flex-start;
     width: 100%;
-    gap: 18px;
-    padding: 14px 20px;
+    min-width: 0;
+    gap: 14px;
+    padding: 12px 8px;
     margin-bottom: 8px;
+  }
+
+  .bottom-nav.permanent-collapsed-hover:hover .nav-item {
+    padding: 12px 16px;
   }
 }
 
@@ -554,6 +560,8 @@
     font-weight: 600;
     opacity: 0;
     visibility: hidden;
+    width: 0;
+    overflow: hidden;
     white-space: nowrap;
     transition: opacity 0.2s ease, visibility 0.2s;
   }
@@ -561,6 +569,7 @@
   .bottom-nav.permanent-collapsed-hover:hover .nav-label {
     opacity: 1;
     visibility: visible;
+    width: auto;
   }
 }
 

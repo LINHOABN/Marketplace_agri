@@ -124,7 +124,10 @@ export default function StoriesPage() {
                     stories: [],
                 };
             }
-            acc[uid].stories.push(story);
+            const exists = acc[uid].stories.some((s: any) => s.id === story.id);
+            if (!exists) {
+                acc[uid].stories.push(story);
+            }
             return acc;
         }, {});
 
@@ -197,7 +200,12 @@ export default function StoriesPage() {
                         <div className="story-bg-layer">
                             {group.stories[0].media_url ? (
                                 isVideo(group.stories[0].media_url) ? (
-                                    <video src={getAvatarSrc(group.stories[0].media_url)} />
+                                    <div className="story-video-preview-wrapper" style={{ position: 'relative', width: '100%', height: '100%' }}>
+                                        <video src={getAvatarSrc(group.stories[0].media_url)} preload="metadata" muted playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                        <div className="video-play-indicator" style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', background: 'rgba(0,0,0,0.5)', borderRadius: '50%', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="white"><path d="M8 5v14l11-7z" /></svg>
+                                        </div>
+                                    </div>
                                 ) : (
                                     <img src={getAvatarSrc(group.stories[0].media_url)} alt="Preview" />
                                 )
@@ -264,15 +272,28 @@ export default function StoriesPage() {
                                 </button>
                             )}
 
-                            <div className="story-active-display">
+                            <div className="story-active-display" key={`active-story-${selectedStoryUser.stories[activeStoryIndex].id}`}>
                                 {selectedStoryUser.stories[activeStoryIndex].media_url ? (
                                     isVideo(selectedStoryUser.stories[activeStoryIndex].media_url) ? (
-                                        <video src={getAvatarSrc(selectedStoryUser.stories[activeStoryIndex].media_url)} autoPlay controls muted loop className="story-full-media" />
+                                        <video
+                                            key={`vid-${selectedStoryUser.stories[activeStoryIndex].id}`}
+                                            src={getAvatarSrc(selectedStoryUser.stories[activeStoryIndex].media_url)}
+                                            autoPlay
+                                            controls
+                                            muted
+                                            loop
+                                            className="story-full-media"
+                                        />
                                     ) : (
-                                        <img src={getAvatarSrc(selectedStoryUser.stories[activeStoryIndex].media_url)} alt="Full Story" className="story-full-media" />
+                                        <img
+                                            key={`img-${selectedStoryUser.stories[activeStoryIndex].id}`}
+                                            src={getAvatarSrc(selectedStoryUser.stories[activeStoryIndex].media_url)}
+                                            alt="Full Story"
+                                            className="story-full-media"
+                                        />
                                     )
                                 ) : (
-                                    <div className="story-full-text-mode">
+                                    <div className="story-full-text-mode" key={`txt-${selectedStoryUser.stories[activeStoryIndex].id}`}>
                                         {selectedStoryUser.stories[activeStoryIndex].content}
                                     </div>
                                 )}

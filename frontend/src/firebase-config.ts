@@ -50,7 +50,7 @@ export const requestForToken = async () => {
     const token = await getToken(msg, { vapidKey });
     if (!token) return null;
 
-    const accessToken = localStorage.getItem("access_token");
+    const accessToken = sessionStorage.getItem("access_token");
     if (accessToken) {
       await axios.post(
         `${API_URL}/auth/save-fcm-token`,

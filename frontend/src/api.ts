@@ -21,12 +21,11 @@ function processQueue(token: string | null) {
 }
 
 function getAuthItem(key: string): string | null {
-  return sessionStorage.getItem(key) || localStorage.getItem(key);
+  return sessionStorage.getItem(key);
 }
 
 function setAuthItem(key: string, value: string) {
   sessionStorage.setItem(key, value);
-  localStorage.setItem(key, value);
 }
 
 async function tryRefreshToken(): Promise<string | null> {
@@ -123,9 +122,6 @@ api.interceptors.response.use(
       sessionStorage.removeItem("access_token");
       sessionStorage.removeItem("refresh_token");
       sessionStorage.removeItem("session_id");
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("refresh_token");
-      localStorage.removeItem("session_id");
 
       if (
         !window.location.pathname.startsWith("/login") &&

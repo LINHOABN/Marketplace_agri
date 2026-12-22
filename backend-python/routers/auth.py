@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 import uuid
 from database import get_db
-from dependencies import get_current_user
+from dependencies import get_current_user, is_deliverer
 from utils.security import verify_password, get_password_hash
 from services.sessions import (
     create_user_session,
@@ -111,6 +111,13 @@ async def login(req: LoginRequest, request: Request, db: Session = Depends(get_d
         WHERE LOWER(u.email) = LOWER(:login_id) 
            OR u.phone = :login_id 
            OR u.phone = :norm_phone
+        ORDER BY CASE r.role::text
+            WHEN 'admin' THEN 1
+            WHEN 'seller' THEN 2
+            WHEN 'deliverer' THEN 3
+            ELSE 4
+        END
+        LIMIT 1
     """)
     user = db.execute(query, {"login_id": login_id, "norm_phone": norm_phone}).mappings().first()
 
@@ -118,6 +125,11 @@ async def login(req: LoginRequest, request: Request, db: Session = Depends(get_d
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Identifiants invalides",
+        )
+    if user.get("is_active") is False:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Compte désactivé. Contactez le support.",
         )
 
     return _token_response(db, dict(user), request)
@@ -128,6 +140,8 @@ async def register(req: RegisterRequest, request: Request, db: Session = Depends
     display_name = req.name or req.full_name
     if not display_name:
         raise HTTPException(status_code=400, detail="Le nom est obligatoire.")
+    if not req.password or len(req.password) < 6:
+        raise HTTPException(status_code=400, detail="Le mot de passe doit contenir au moins 6 caractères.")
     hashed_password = get_password_hash(req.password)
     new_user_id = str(uuid.uuid4())
     new_role_id = str(uuid.uuid4())
@@ -512,6 +526,9 @@ async def switch_role(
         user_dict["role"] = target_role
         
         return _token_response(db, user_dict, request)
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
         db.rollback()
         print(f"Error switching role for user {user_id}: {e}")
@@ -548,7 +565,7 @@ class LinkDelivererRequest(BaseModel):
 @router.post("/link-deliverer")
 async def link_deliverer(
     req: LinkDelivererRequest,
-    current_user: dict = Depends(get_current_user),
+    current_user: dict = Depends(is_deliverer),
     db: Session = Depends(get_db),
 ):
     user_id = current_user["id"]

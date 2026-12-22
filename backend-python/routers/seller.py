@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from database import get_db
-from dependencies import get_current_user
+from dependencies import get_current_user, is_seller, is_deliverer
 from pydantic import BaseModel
 from decimal import Decimal
 
@@ -25,7 +25,7 @@ async def get_shop_info(current_user: dict = Depends(get_current_user), db: Sess
         raise HTTPException(status_code=500, detail=f"Erreur boutique: {str(e)}")
 
 @router.patch("/shop")
-async def update_shop_name(req: ShopUpdate, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+async def update_shop_name(req: ShopUpdate, current_user: dict = Depends(is_seller), db: Session = Depends(get_db)):
     seller_id = current_user["id"]
     try:
         db.execute(text("UPDATE shops SET name = :name WHERE seller_id = CAST(:s_id AS uuid)"), {"name": req.name, "s_id": seller_id})
@@ -59,20 +59,21 @@ async def get_deliverer_status(current_user: dict = Depends(get_current_user), d
         raise HTTPException(status_code=500, detail=f"Erreur statut livreur: {str(e)}")
 
 @router.get("/linked-deliverers")
-async def get_linked_deliverers(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+async def get_linked_deliverers(current_user: dict = Depends(is_seller), db: Session = Depends(get_db)):
     seller_id = current_user["id"]
     try:
         deliverers = db.execute(text("""
-            SELECT id, full_name, phone, email, avatar_url
-            FROM users
-            WHERE managed_by_id = CAST(:s_id AS uuid) AND role = 'deliverer'
+            SELECT u.id, u.full_name, u.phone, u.email, u.avatar_url
+            FROM users u
+            JOIN user_roles r ON u.id = r.user_id
+            WHERE u.managed_by_id = CAST(:s_id AS uuid) AND r.role = 'deliverer'
         """), {"s_id": seller_id}).mappings().all()
         return list(deliverers)
     except Exception as e:
         raise HTTPException(status_code=500, detail="Erreur liste livreurs")
 
 @router.get("/stats")
-async def get_stats(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+async def get_stats(current_user: dict = Depends(is_seller), db: Session = Depends(get_db)):
     seller_id = current_user["id"]
     try:
         query = text("""
@@ -90,7 +91,7 @@ async def get_stats(current_user: dict = Depends(get_current_user), db: Session 
 @router.post("/orders/{order_id}/accept")
 async def accept_seller_order(
     order_id: str,
-    current_user: dict = Depends(get_current_user),
+    current_user: dict = Depends(is_seller),
     db: Session = Depends(get_db),
 ):
     """Vendeur accepte la commande → statut « Préparation de la commande »."""
@@ -141,7 +142,7 @@ async def accept_seller_order(
 
 
 @router.get("/orders")
-async def get_seller_orders(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+async def get_seller_orders(current_user: dict = Depends(is_seller), db: Session = Depends(get_db)):
     seller_id = current_user["id"]
     try:
         query = text("""
@@ -172,7 +173,7 @@ async def get_seller_orders(current_user: dict = Depends(get_current_user), db: 
         raise HTTPException(status_code=500, detail="Erreur commandes vendeur")
 
 @router.get("/publications")
-async def get_publications(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+async def get_publications(current_user: dict = Depends(is_seller), db: Session = Depends(get_db)):
     seller_id = current_user["id"]
     try:
         products = db.execute(text("""

@@ -22,7 +22,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from database import get_db
-from dependencies import get_current_user
+from dependencies import get_current_user, get_db_authorized_roles
 from pydantic import BaseModel
 from decimal import Decimal
 from services.escrow import release_order_escrow
@@ -54,31 +54,48 @@ async def initiate_payment(req: PaymentInit, request: Request, current_user: dic
         
         if not order:
             raise HTTPException(status_code=404, detail="Commande introuvable")
-        
+        if str(order["buyer_id"]) != str(buyer_id):
+            raise HTTPException(status_code=403, detail="Accès refusé à cette commande")
+        if order["status"] not in ("pending", "created"):
+            raise HTTPException(status_code=400, detail="Cette commande ne peut plus être payée")
+
+        already_locked = db.execute(
+            text("SELECT 1 FROM transactions WHERE order_id = CAST(:o_id AS uuid) AND type = 'escrow_lock' LIMIT 1"),
+            {"o_id": req.order_id}
+        ).scalar()
+        if already_locked:
+            raise HTTPException(status_code=400, detail="Cette commande a déjà été payée")
+
         # b. Vérification du stock au dernier moment
         if order["stock"] < order["quantity"]:
             raise HTTPException(status_code=400, detail="Stock insuffisant pour finaliser l'achat")
 
-        requested_amount = Decimal(str(req.amount))
+        # Toujours utiliser le montant calculé côté serveur
+        requested_amount = Decimal(str(order["total_amount"]))
+        if requested_amount <= 0:
+            raise HTTPException(status_code=400, detail="Montant de commande invalide")
+
+        if req.payment_method != 'wallet':
+            raise HTTPException(
+                status_code=400,
+                detail="Mode de paiement non vérifié automatiquement. Utilisez le portefeuille ou le paiement à la livraison."
+            )
 
         # c. Logique pour le paiement par Portefeuille (Wallet)
-        if req.payment_method == 'wallet':
-            # On vérifie le solde
-            wallet = db.execute(text("SELECT id, balance FROM wallets WHERE user_id = :u_id FOR UPDATE"), {"u_id": buyer_id}).mappings().first()
-            
-            if not wallet or wallet["balance"] < requested_amount:
-                raise HTTPException(status_code=400, detail="Solde insuffisant dans votre portefeuille AgriMarché")
-            
-            # TRANSFERT INTERNE : balance -> escrow_balance
-            # L'argent est "bloqué" mais pas encore versé au vendeur.
-            db.execute(text("UPDATE wallets SET balance = balance - :amount, escrow_balance = escrow_balance + :amount WHERE id = :id"), 
-                      {"amount": requested_amount, "id": wallet["id"]})
-            
-            # Création d'une ligne de transaction pour l'historique
-            db.execute(text("""
-                INSERT INTO transactions (wallet_id, order_id, amount, type, status)
-                VALUES (:w_id, :o_id, :amount, 'escrow_lock', 'pending')
-            """), {"w_id": wallet["id"], "o_id": req.order_id, "amount": requested_amount})
+        wallet = db.execute(text("SELECT id, balance FROM wallets WHERE user_id = :u_id FOR UPDATE"), {"u_id": buyer_id}).mappings().first()
+        
+        if not wallet or wallet["balance"] < requested_amount:
+            raise HTTPException(status_code=400, detail="Solde insuffisant dans votre portefeuille")
+        
+        # TRANSFERT INTERNE : balance -> escrow_balance
+        db.execute(text("UPDATE wallets SET balance = balance - :amount, escrow_balance = escrow_balance + :amount WHERE id = :id"), 
+                  {"amount": requested_amount, "id": wallet["id"]})
+        
+        # Création d'une ligne de transaction pour l'historique
+        db.execute(text("""
+            INSERT INTO transactions (wallet_id, order_id, amount, type, status)
+            VALUES (:w_id, :o_id, :amount, 'escrow_lock', 'pending')
+        """), {"w_id": wallet["id"], "o_id": req.order_id, "amount": requested_amount})
 
         # d. Mise à jour de la commande et diminution réelle du stock
         db.execute(text("UPDATE orders SET status = 'pending' WHERE id = :id"), {"id": req.order_id})
@@ -109,14 +126,17 @@ async def initiate_payment(req: PaymentInit, request: Request, current_user: dic
                 if hasattr(v, '__str__') and not isinstance(v, (str, int, float, bool, type(None))):
                     notif_data[k] = str(v)
             
-            await sio.emit('incoming-payment', {"amount": req.amount, "product": order["product_name"]}, room=str(order["seller_id"]))
+            await sio.emit('incoming-payment', {"amount": float(requested_amount), "product": order["product_name"]}, room=str(order["seller_id"]))
             await sio.emit('new-notification', notif_data, room=str(order["seller_id"]))
 
         return {"success": True, "message": "Fonds sécurisés en séquestre"}
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
         db.rollback()
         print(f"PAYMENT INITIATE ERROR: {e}")
-        raise HTTPException(status_code=500, detail=f"Erreur technique: {str(e)}")
+        raise HTTPException(status_code=500, detail="Erreur technique lors du paiement.")
 
 class ConfirmReceipt(BaseModel):
     order_id: str
@@ -126,6 +146,15 @@ class ConfirmReceipt(BaseModel):
 async def confirm_receipt(req: ConfirmReceipt, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     """Confirme la réception et libère l'escrow vers vendeur et livreur."""
     try:
+        order = db.execute(
+            text("SELECT buyer_id FROM orders WHERE id = CAST(:id AS uuid)"),
+            {"id": req.order_id},
+        ).mappings().first()
+        if not order:
+            raise HTTPException(status_code=404, detail="Commande introuvable")
+        roles = await get_db_authorized_roles(current_user["id"], db)
+        if str(order["buyer_id"]) != str(current_user["id"]) and "admin" not in roles:
+            raise HTTPException(status_code=403, detail="Seul l'acheteur peut confirmer la réception.")
         result = release_order_escrow(db, req.order_id)
         db.commit()
         return result

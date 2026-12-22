@@ -19,46 +19,48 @@
 
 import { BrowserRouter, Routes, Route, useParams, useLocation, useNavigate } from "react-router-dom";
 import { toast, Toaster } from "react-hot-toast";
+import { lazy, Suspense, useEffect } from "react";
 
-// Imports de toutes les pages du projet
-import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
-import WelcomePage from "./pages/WelcomePage";
-import FeedPage from "./pages/FeedPage";
-import ProductDetailPage from "./pages/ProductDetailPage";
-import EditProductPage from "./pages/EditProductPage";
+// Composants légers chargés immédiatement
 import MainLayout from "./components/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicOnlyRoute from "./components/PublicOnlyRoute";
 import AIAssistant from "./components/AIAssistant";
-import AdminDashboard from "./pages/AdminDashboard";
-import ProfilePage from "./pages/ProfilePage";
-import SellerDashboard from "./pages/SellerDashboard";
-import WalletPage from "./pages/WalletPage";
-import SearchPage from "./pages/SearchPage";
-import StoriesPage from "./pages/StoriesPage";
-import MessengerPage from "./pages/MessengerPage";
-import DelivererDashboard from "./pages/DelivererDashboard";
-import SearchResultsPage from "./pages/SearchResultsPage";
-import CreateProductPage from "./pages/CreateProductPage";
-import ShopPage from "./pages/ShopPage";
-import OrderCreationPage from "./pages/OrderCreationPage";
-import OrderTrackingPage from "./pages/OrderTrackingPage";
-import PaymentPage from "./pages/PaymentPage";
-import HistoryPage from "./pages/HistoryPage";
-import DisputePage from "./pages/DisputePage";
-import ReviewPage from "./pages/ReviewPage.tsx";
-import SettingsPage from "./pages/SettingsPage";
-import AdminDetailPage from "./pages/AdminDetailPage";
-import AdminTipsPage from "./pages/AdminTipsPage";
-import AdminRoleRequestsPage from "./pages/AdminRoleRequestsPage";
-import VerificationPage from "./pages/VerificationPage";
-import ShopSettingsPage from "./pages/ShopSettingsPage";
-import AdminSettingsPage from "./pages/AdminSettingsPage";
-import AdminWalletPage from "./pages/AdminWalletPage";
-import FinanceSimulatorPage from "./pages/FinanceSimulatorPage";
 
-import { useEffect } from "react";
+// Pages chargées à la demande (Code Splitting pour connexions 3G)
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const WelcomePage = lazy(() => import("./pages/WelcomePage"));
+const FeedPage = lazy(() => import("./pages/FeedPage"));
+const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
+const EditProductPage = lazy(() => import("./pages/EditProductPage"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const SellerDashboard = lazy(() => import("./pages/SellerDashboard"));
+const WalletPage = lazy(() => import("./pages/WalletPage"));
+const SearchPage = lazy(() => import("./pages/SearchPage"));
+const StoriesPage = lazy(() => import("./pages/StoriesPage"));
+const MessengerPage = lazy(() => import("./pages/MessengerPage"));
+const DelivererDashboard = lazy(() => import("./pages/DelivererDashboard"));
+const SearchResultsPage = lazy(() => import("./pages/SearchResultsPage"));
+const CreateProductPage = lazy(() => import("./pages/CreateProductPage"));
+const ShopPage = lazy(() => import("./pages/ShopPage"));
+const OrderCreationPage = lazy(() => import("./pages/OrderCreationPage"));
+const OrderTrackingPage = lazy(() => import("./pages/OrderTrackingPage"));
+const PaymentPage = lazy(() => import("./pages/PaymentPage"));
+const HistoryPage = lazy(() => import("./pages/HistoryPage"));
+const DisputePage = lazy(() => import("./pages/DisputePage"));
+const ReviewPage = lazy(() => import("./pages/ReviewPage.tsx"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
+const AdminDetailPage = lazy(() => import("./pages/AdminDetailPage"));
+const AdminTipsPage = lazy(() => import("./pages/AdminTipsPage"));
+const AdminRoleRequestsPage = lazy(() => import("./pages/AdminRoleRequestsPage"));
+const VerificationPage = lazy(() => import("./pages/VerificationPage"));
+const ShopSettingsPage = lazy(() => import("./pages/ShopSettingsPage"));
+const AdminSettingsPage = lazy(() => import("./pages/AdminSettingsPage"));
+const AdminWalletPage = lazy(() => import("./pages/AdminWalletPage"));
+const FinanceSimulatorPage = lazy(() => import("./pages/FinanceSimulatorPage"));
+
 import api from "./api";
 
 function ChatRedirect() {
@@ -117,11 +119,13 @@ function ChatRedirect() {
   );
 }
 
-import { useGeolocation } from "./hooks/useGeolocation";
-
-function GlobalServices() {
-  useGeolocation(); // Active le suivi GPS globalement
-  return null;
+function PageLoader() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '60vh', gap: '12px' }}>
+      <div className="loader"></div>
+      <p style={{ fontSize: '14px', color: 'var(--text-muted, #64748b)' }}>Chargement...</p>
+    </div>
+  );
 }
 
 // ─── STRUCTURE COMMUNE (WRAPPER) ─────────────────────────────────────────────
@@ -138,7 +142,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 function App() {
   return (
     <BrowserRouter>
-      <GlobalServices />
+      <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* --- ROUTES PUBLIQUES (accessibles sans compte) --- */}
         <Route path="/" element={<PublicOnlyRoute><WelcomePage /></PublicOnlyRoute>} />
@@ -173,9 +177,8 @@ function App() {
         <Route path="/wallet" element={<AppLayout><WalletPage /></AppLayout>} />
         <Route path="/stories" element={<AppLayout><StoriesPage /></AppLayout>} />
         <Route path="/conversations" element={<AppLayout><MessengerPage /></AppLayout>} />
-        <Route path="/product/create" element={<AppLayout><CreateProductPage /></AppLayout>} />
-        <Route path="/product/edit/:id" element={<AppLayout><EditProductPage /></AppLayout>} />
-        <Route path="/shop/:id" element={<AppLayout><ShopPage /></AppLayout>} />
+        <Route path="/product/create" element={<ProtectedRoute allowedRoles={['seller']}><MainLayout><CreateProductPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/product/edit/:id" element={<ProtectedRoute allowedRoles={['seller']}><MainLayout><EditProductPage /></MainLayout></ProtectedRoute>} />
         <Route path="/order/create/:productId" element={<AppLayout><OrderCreationPage /></AppLayout>} />
         <Route path="/order/tracking/:orderId" element={<AppLayout><OrderTrackingPage /></AppLayout>} />
         <Route path="/payment/:orderId" element={<AppLayout><PaymentPage /></AppLayout>} />
@@ -187,6 +190,7 @@ function App() {
         <Route path="/seller/shop-settings" element={<ProtectedRoute allowedRoles={['seller']}><MainLayout><ShopSettingsPage /></MainLayout></ProtectedRoute>} />
 
       </Routes>
+      </Suspense>
 
       {/* COMPOSANTS GLOBAUX (toujours présents) */}
       {/* Toaster : affiche les petites bulles de succès/erreur en haut */}

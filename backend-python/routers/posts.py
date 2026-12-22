@@ -4,7 +4,7 @@ from sqlalchemy import text
 from database import get_db
 from dependencies import get_current_user, get_db_user_role
 import uuid
-from utils.upload_service import guess_extension, make_filename, save_bytes
+from utils.upload_service import save_uploaded_file
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
@@ -28,15 +28,7 @@ async def create_post(
     media_url = None
     
     if media:
-        content = await media.read()
-        ext = guess_extension(media.filename, media.content_type)
-        filename = make_filename("story", ext)
-        media_url = await save_bytes(
-            content,
-            filename,
-            media.content_type,
-            prefix="stories",
-        )
+        media_url = await save_uploaded_file(media, prefix="stories")
         
     try:
         post_id = str(uuid.uuid4())

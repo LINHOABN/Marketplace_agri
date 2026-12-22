@@ -56,6 +56,8 @@ async def get_wallet_info(current_user: dict = Depends(get_current_user), db: Se
 async def deposit(req: WalletAction, request: Request, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     """Dépôt via Mobile Money (utilise la logique métier centrale)."""
     user_id = current_user["id"]
+    if req.amount <= 0 or req.amount > 10_000_000:
+        raise HTTPException(status_code=400, detail="Montant invalide.")
     try:
         result = finance_service.process_deposit(
             db, 
@@ -73,21 +75,29 @@ async def deposit(req: WalletAction, request: Request, current_user: dict = Depe
                 await sio.emit("wallet-updated", {"balance": float(wallet_bal)}, room=str(user_id))
 
         return result
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
         db.rollback()
         print(f"[WALLET_ERROR] Deposit failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Erreur technique lors de la recharge: {str(e)}")
+        raise HTTPException(status_code=500, detail="Erreur technique lors de la recharge.")
 
 @router.post("/withdraw")
 async def withdraw(req: WalletAction, request: Request, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     """Simule un retrait Mobile Money."""
     user_id = current_user["id"]
-    
-    wallet = db.execute(text("SELECT id, balance FROM wallets WHERE user_id = :u_id"), {"u_id": user_id}).mappings().first()
-    if not wallet or wallet["balance"] < req.amount:
-        raise HTTPException(status_code=400, detail="Solde insuffisant")
-    
+    if req.amount <= 0:
+        raise HTTPException(status_code=400, detail="Montant invalide.")
+
     try:
+        wallet = db.execute(
+            text("SELECT id, balance FROM wallets WHERE user_id = :u_id FOR UPDATE"),
+            {"u_id": user_id},
+        ).mappings().first()
+        if not wallet or wallet["balance"] < req.amount:
+            raise HTTPException(status_code=400, detail="Solde insuffisant")
+
         # 1. Update balance
         db.execute(text("""
             UPDATE wallets SET balance = balance - :amt 
@@ -114,9 +124,12 @@ async def withdraw(req: WalletAction, request: Request, current_user: dict = Dep
             await sio.emit("wallet-updated", {"balance": float(new_bal_final)}, room=str(user_id))
 
         return {"message": "Success"}
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
         db.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Erreur technique lors du retrait.")
 
 @router.get("/transactions")
 async def get_transactions(current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):

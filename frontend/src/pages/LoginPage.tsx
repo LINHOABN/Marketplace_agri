@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import api from "../api";
 import { Eye, EyeOff, AlertTriangle, Loader2, Leaf } from "lucide-react";
 import { useUser } from "../hooks/useUser";
@@ -18,6 +18,16 @@ export default function LoginPage() {
   );
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const location = useLocation();
+
+  React.useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const emailParam = params.get('email');
+    if (emailParam) {
+      setIdentifier(emailParam);
+      setIdentifierType('email');
+    }
+  }, [location.search]);
 
   // Handlers
   const toggleIdentifierType = () => {
@@ -49,6 +59,7 @@ export default function LoginPage() {
     setError(null);
 
     if (!validateForm()) return;
+    setIsLoading(true);
 
     // Nettoyage de l'identifiant s'il s'agit d'un numéro de téléphone
     let cleanIdentifier = identifier.trim();
@@ -71,14 +82,16 @@ export default function LoginPage() {
         if (refresh_token) sessionStorage.setItem("refresh_token", refresh_token);
         if (session_id) sessionStorage.setItem("session_id", session_id);
 
-        // Persistance globale (Dernier compte connecté)
-        localStorage.setItem("access_token", access_token);
-        if (refresh_token) localStorage.setItem("refresh_token", refresh_token);
-        if (session_id) localStorage.setItem("session_id", session_id);
-
         await refreshUser();
-        if (user && user.role === "admin") {
+        const fromPath = (location.state as { from?: string } | null)?.from;
+        if (fromPath && fromPath !== "/login" && fromPath !== "/register") {
+          navigate(fromPath, { replace: true });
+        } else if (user && user.role === "admin") {
           navigate("/admin/dashboard");
+        } else if (user && user.role === "seller") {
+          navigate("/seller/dashboard");
+        } else if (user && user.role === "deliverer") {
+          navigate("/deliverer/dashboard");
         } else {
           navigate("/feed");
         }

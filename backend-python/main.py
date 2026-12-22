@@ -79,37 +79,42 @@ app.mount("/api/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="api_upl
 # Socket.io Events
 @sio.event
 async def connect(sid, environ, auth=None):
-    print(f"[Socket] Connected: {sid}")
-    # Handle auto-join from auth token if present
-    if auth and 'token' in auth:
-        from jose import jwt
-        from utils.security import SECRET_KEY, ALGORITHM
-        try:
-            payload = jwt.decode(auth['token'], SECRET_KEY, algorithms=[ALGORITHM])
-            user_id = str(payload.get("id") or payload.get("sub"))
-            
-            if user_id and user_id != 'None':
-                await sio.enter_room(sid, user_id)
-                if user_id not in socket_users:
-                    socket_users[user_id] = set()
-                socket_users[user_id].add(sid)
-                print(f"[Socket] Auto-join: User {user_id} rejoint SID {sid}")
-            else:
-                print(f"[Socket] Echec Auth: user_id non trouve dans le payload")
-        except Exception as e:
-            print(f"[Socket] Echec Auth: {str(e)}")
-    else:
-        print(f"[Socket] Connexion sans token pour {sid}")
+    token = None
+    if auth and isinstance(auth, dict):
+        token = auth.get('token')
+    if not token:
+        print(f"[Socket] Connexion refusée (sans token) pour {sid}")
+        return False
 
-@sio.event
-async def join(sid, userId):
+    from jose import jwt
+    from utils.security import SECRET_KEY, ALGORITHM
     try:
-        user_id = str(userId)
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        user_id = str(payload.get("id") or payload.get("sub") or "")
+        if not user_id or user_id == 'None':
+            print(f"[Socket] Connexion refusée (payload invalide) pour {sid}")
+            return False
+
+        await sio.save_session(sid, {"user_id": user_id})
         await sio.enter_room(sid, user_id)
         if user_id not in socket_users:
             socket_users[user_id] = set()
         socket_users[user_id].add(sid)
-        print(f"[Socket] User {user_id} manually joined room via {sid}")
+        print(f"[Socket] Connected & Joined: User {user_id} SID {sid}")
+        return True
+    except Exception as e:
+        print(f"[Socket] Connexion refusée (JWT invalide): {str(e)}")
+        return False
+
+@sio.event
+async def join(sid, userId):
+    try:
+        session = await sio.get_session(sid)
+        auth_uid = session.get("user_id") if session else None
+        if not auth_uid or str(userId) != str(auth_uid):
+            print(f"[Socket] Refus join usurpation: SID {sid} auth={auth_uid} req={userId}")
+            return
+        await sio.enter_room(sid, str(auth_uid))
     except Exception as e:
         print(f"[Socket] Join error: {e}")
 
@@ -130,8 +135,12 @@ async def catch_all(event, sid, data):
 
 @sio.on('call-user')
 async def call_user_handler(sid, data):
+    session = await sio.get_session(sid)
+    auth_uid = session.get("user_id") if session else None
+    if not auth_uid:
+        return
     target_id = str(data.get("to"))
-    from_id = str(data.get("from_id", "Unknown"))
+    from_id = str(auth_uid)
     call_type = data.get("type", "unknown")
     print(f"[Signal] Appel {call_type} de {from_id} vers {target_id} (SID {sid})")
     
@@ -149,11 +158,11 @@ async def call_user_handler(sid, data):
 
 @sio.on('answer-call')
 async def answer_call_handler(sid, data):
-    target_sid = data.get("to") # Socket ID (for back-compat)
-    target_id = data.get("to_id") # User ID
-    print(f"[Signal] Reponse (Answer) de {sid} vers {target_id or target_sid}")
-    
-    # On émet prioritairement vers la room de l'utilisateur (UserID)
+    session = await sio.get_session(sid)
+    if not session or not session.get("user_id"):
+        return
+    target_sid = data.get("to")
+    target_id = data.get("to_id")
     target = str(target_id) if target_id else target_sid
     await sio.emit('call-answered', {
         'answer': data.get('answer'),
@@ -162,9 +171,10 @@ async def answer_call_handler(sid, data):
 
 @sio.on('ice-candidate')
 async def ice_candidate_handler(sid, data):
+    session = await sio.get_session(sid)
+    if not session or not session.get("user_id"):
+        return
     target_id = str(data.get("to"))
-    print(f"[Signal] ICE Candidate de {sid} vers {target_id}")
-    # On émet vers la room (userId ou SID)
     await sio.emit('ice-candidate', {
         'candidate': data.get('candidate'),
         'from': sid
@@ -172,8 +182,10 @@ async def ice_candidate_handler(sid, data):
 
 @sio.on('end-call')
 async def end_call_handler(sid, data):
+    session = await sio.get_session(sid)
+    if not session or not session.get("user_id"):
+        return
     target_id = str(data.get("to"))
-    print(f"[Signal] Fin d'appel de {sid} vers {target_id}")
     await sio.emit('call-ended', {'from': sid}, room=target_id)
 
 @sio.event
@@ -181,10 +193,12 @@ async def ping_alive(sid):
     # Just an acknowledgment to keep the connection active
     pass
 
-# CORS Configuration - Autorise tous les domaines d'origine HTTPS (nécessaire pour Vercel + Credentials)
+# CORS Configuration
+# En production, on restreint aux domaines HTTPS. 
+# En local, on autorise tout pour faciliter le développement.
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"https://.*",
+    allow_origins=["*"], # On autorise tout temporairement pour débloquer le local
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

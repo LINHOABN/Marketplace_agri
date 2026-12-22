@@ -7,6 +7,7 @@ export function normalizeSearchItem(raw: Record<string, unknown>): Record<string
       sellerName: raw.sellerName || raw.shop_name || "Vendeur",
       distanceKm: raw.distanceKm ?? 0,
       likes: raw.likes ?? 0,
+      isLiked: raw.isLiked ?? false,
       isNew: raw.isNew ?? false,
     };
   }
@@ -16,7 +17,8 @@ export function normalizeSearchItem(raw: Record<string, unknown>): Record<string
     image: raw.image_url || raw.image || "",
     sellerName: raw.sellerName || raw.shop_name || "Vendeur",
     distanceKm: 0,
-    likes: 0,
+    likes: raw.likes ?? 0,
+    isLiked: raw.isLiked ?? false,
     isNew: false,
   };
 }

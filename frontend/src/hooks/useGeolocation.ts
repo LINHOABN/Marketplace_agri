@@ -15,8 +15,11 @@ export function useGeolocation() {
                 };
                 setCoords(newCoords);
 
-                // Update backend silently
-                api.post('/auth/update-location', newCoords).catch(() => { });
+                // Update backend silently if logged in
+                const token = sessionStorage.getItem("access_token");
+                if (token) {
+                    api.post('/auth/update-location', newCoords).catch(() => { });
+                }
             },
             (err) => console.error("Geolocation error:", err),
             { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }

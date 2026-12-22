@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api";
+import { compressImageFile } from "../utils/imageCompress";
 import { ImagePlus, X, Loader2, AlertCircle, Leaf, Video, ChevronLeft, Info, BadgeCheck } from "lucide-react";
 import { toast } from "react-hot-toast";
 import "./CreateProductPage.css";
@@ -157,15 +158,15 @@ export default function CreateProductPage() {
     setError(null);
 
     try {
-      const mediaUrls: string[] = [];
-
-      for (const file of selectedMedias) {
-        const uploadFormData = new FormData();
-        uploadFormData.append("file", file, file.name);
-
-        const uploadRes = await api.post("/media/upload", uploadFormData);
-        mediaUrls.push(uploadRes.data.url);
-      }
+      const mediaUrls = await Promise.all(
+        selectedMedias.map(async (file) => {
+          const compressed = await compressImageFile(file);
+          const uploadFormData = new FormData();
+          uploadFormData.append("file", compressed, compressed.name);
+          const uploadRes = await api.post("/media/upload", uploadFormData);
+          return uploadRes.data.url as string;
+        })
+      );
 
       await api.post("/products", {
         ...formData,

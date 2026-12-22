@@ -21,6 +21,7 @@ interface ProductCardProps {
     distanceKm: number;
     likes: number;
     isNew: boolean;
+    isLiked?: boolean;
   };
   onDeleted?: (id: string) => void;
 }
@@ -28,7 +29,8 @@ interface ProductCardProps {
 export default function ProductCard({ product, onDeleted }: ProductCardProps) {
   const navigate = useNavigate();
   const { currentUser } = useUser();
-  const [isLiked, setIsLiked] = useState(false);
+  const [isLiked, setIsLiked] = useState(product.isLiked || false);
+  const [likesCount, setLikesCount] = useState(product.likes || 0);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
 
@@ -58,13 +60,34 @@ export default function ProductCard({ product, onDeleted }: ProductCardProps) {
     return ["mp4", "webm", "ogg", "mov", "avi"].includes(ext || "");
   };
 
-  const handleLike = () => {
-    setIsLiked(!isLiked);
+  const handleLike = async () => {
+    const token = sessionStorage.getItem("access_token");
+    if (!token) {
+      toast.error("Connectez-vous pour aimer ce produit.");
+      navigate("/login");
+      return;
+    }
+
+    const optimisticLiked = !isLiked;
+    setIsLiked(optimisticLiked);
+    setLikesCount(prev => optimisticLiked ? prev + 1 : Math.max(0, prev - 1));
+
+    try {
+      const res = await api.post(`/products/${product.id}/like`);
+      if (res.data && res.data.status === "success") {
+        setIsLiked(res.data.isLiked);
+        setLikesCount(res.data.likes);
+      }
+    } catch (err) {
+      // Revert optimistic updates
+      setIsLiked(!optimisticLiked);
+      setLikesCount(prev => !optimisticLiked ? prev + 1 : Math.max(0, prev - 1));
+      toast.error("Impossible d'enregistrer votre like.");
+    }
   };
 
   const handleStartChat = async () => {
-    const token =
-      sessionStorage.getItem("access_token") || localStorage.getItem("access_token");
+    const token = sessionStorage.getItem("access_token");
     if (!token) {
       toast.error("Connectez-vous pour discuter avec le vendeur.");
       navigate("/login");
@@ -136,8 +159,23 @@ export default function ProductCard({ product, onDeleted }: ProductCardProps) {
         >
           {product.isNew && <span className="badge-new">NOUVEAU</span>}
           {isOwnProduct && <span className="badge-own">MA PUBLICATION</span>}
-          <button className="like-btn" onClick={(e) => { e.stopPropagation(); handleLike(); }}>
-            <Heart size={20} fill={isLiked ? "#D32F2F" : "none"} color={isLiked ? "#D32F2F" : "#1A1A1A"} />
+          <button
+            className="like-btn"
+            onClick={(e) => { e.stopPropagation(); handleLike(); }}
+            style={{
+              display: 'flex',
+              gap: '4px',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 'auto',
+              minWidth: '40px',
+              height: '40px',
+              padding: '0 8.5px',
+              borderRadius: '0px'
+            }}
+          >
+            <Heart size={20} fill={isLiked ? "#D32F2F" : "none"} color={isLiked ? "#D32F2F" : "#22C55E"} />
+            {likesCount > 0 && <span style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-main)' }}>{likesCount}</span>}
           </button>
 
           {!isSeller && (
@@ -213,10 +251,12 @@ export default function ProductCard({ product, onDeleted }: ProductCardProps) {
               </span>
             )}
             <span></span>
-            <div className="distance-badge">
-              <MapPin size={12} />
-              <span>{product.distanceKm || 0} km</span>
-            </div>
+            {product.distanceKm > 0 && (
+              <div className="distance-badge">
+                <MapPin size={12} />
+                <span>{product.distanceKm} km</span>
+              </div>
+            )}
           </div>
 
           <div className="product-actions">

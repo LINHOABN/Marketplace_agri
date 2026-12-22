@@ -4,7 +4,7 @@ import { useUser } from "../hooks/useUser";
 /** Page publique visible uniquement si non connecté (ex: landing). */
 export default function PublicOnlyRoute({ children }: { children: React.ReactNode }) {
   const { currentUser, loading } = useUser();
-  const token = sessionStorage.getItem("access_token") || localStorage.getItem("access_token");
+  const token = sessionStorage.getItem("access_token");
 
   if (loading) {
     return (

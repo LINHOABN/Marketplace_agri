@@ -63,7 +63,9 @@ export default function VerificationPage() {
             setIsSubmitted(true);
         } catch (err: any) {
             console.error("KYC Error Details:", err.response?.data || err.message || err);
-            toast.error(`Erreur lors de l'envoi: ${err.response?.data?.detail || "Vérifiez votre connexion"}`);
+            const status = err.response?.status;
+            const detail = err.response?.data?.detail || err.message || "Vérifiez votre connexion";
+            toast.error(`Erreur (${status || 'Network'}): ${detail}`);
         } finally {
             setIsUploading(false);
         }

@@ -17,28 +17,43 @@ import { API_URL } from "../config";
 import { usePersistentState } from "../hooks/usePersistentState";
 import "./SearchPage.css";
 
-const CATEGORIES = [
-  "levage",
-  "Agriculture",
-  "Produits transforms",
-  "Engins & Matriel",
-];
-
 export default function SearchPage() {
   const navigate = useNavigate();
   const [query, setQuery] = usePersistentState("search_query", "");
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [showFilters, setShowFilters] = useState(false);
+  const [popularQueries, setPopularQueries] = useState<string[]>([]);
 
   // Filtres persistants
   const [selectedCat, setSelectedCat] = usePersistentState("search_cat", "");
-  const [radius, setRadius] = usePersistentState("search_radius", 50);
-  const [priceRange, setPriceRange] = usePersistentState("search_price_range", { min: 0, max: 100000 });
+  const [region, setRegion] = usePersistentState("search_region", "");
+  const [priceRange, setPriceRange] = usePersistentState("search_price_range", { min: 0, max: 500000 });
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
+  // Load recent searches
   useEffect(() => {
     const saved = localStorage.getItem("recentSearches");
     if (saved) setRecentSearches(JSON.parse(saved));
+  }, []);
+
+  // Load real categories from backend
+  useEffect(() => {
+    axios.get(`${API_URL}/search/categories`).then(res => {
+      setCategories(res.data || []);
+    }).catch(() => { });
+  }, []);
+
+  // Load real popular/trending products from backend
+  useEffect(() => {
+    axios.get(`${API_URL}/search/?sort=popular&q=`).then(res => {
+      const names: string[] = (res.data?.products || [])
+        .slice(0, 8)
+        .map((p: any) => p.name as string)
+        .filter(Boolean);
+      // Deduplicate
+      setPopularQueries([...new Set(names)]);
+    }).catch(() => { });
   }, []);
 
   // Fetch suggestions real-time
@@ -49,7 +64,7 @@ export default function SearchPage() {
     }
     const delayDebounce = setTimeout(async () => {
       try {
-        const token = localStorage.getItem("access_token");
+        const token = sessionStorage.getItem("access_token");
         const headers: Record<string, string> = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
         const res = await axios.get(`${API_URL}/search/suggest?q=${query}`, { headers });
@@ -61,23 +76,32 @@ export default function SearchPage() {
     return () => clearTimeout(delayDebounce);
   }, [query]);
 
+  const buildSearchUrl = (q: string) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (selectedCat) params.set("cat", selectedCat);
+    if (region.trim()) params.set("region", region.trim());
+    if (priceRange.max < 500000) params.set("max", String(priceRange.max));
+    if (priceRange.min > 0) params.set("min", String(priceRange.min));
+    return `/search/results?${params.toString()}`;
+  };
 
   const handleSearch = (searchTerm: string) => {
     const q = searchTerm || query;
-    if (!q.trim()) return;
+    const hasActiveFilters = selectedCat || region.trim() || priceRange.min > 0 || priceRange.max < 500000;
+    if (!q.trim() && !hasActiveFilters) return;
 
     // Save to recent
-    const updated = [
-      q,
-      ...recentSearches.filter((s) => s !== q),
-    ].slice(0, 5);
-    setRecentSearches(updated);
-    localStorage.setItem("recentSearches", JSON.stringify(updated));
+    if (q.trim()) {
+      const updated = [
+        q,
+        ...recentSearches.filter((s) => s !== q),
+      ].slice(0, 5);
+      setRecentSearches(updated);
+      localStorage.setItem("recentSearches", JSON.stringify(updated));
+    }
 
-    // Navigate to results
-    navigate(
-      `/search/results?q=${q}&cat=${selectedCat}&radius=${radius}&min=${priceRange.min}&max=${priceRange.max}`,
-    );
+    navigate(buildSearchUrl(q));
   };
 
   return (
@@ -91,7 +115,7 @@ export default function SearchPage() {
             border: "none",
             width: "40px",
             height: "40px",
-            borderRadius: "50%",
+            borderRadius: "0px",
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
@@ -105,10 +129,10 @@ export default function SearchPage() {
           <Search size={20} color="var(--text-muted)" />
           <input
             type="text"
-            placeholder="Tomates, porcs, bufs..."
+            placeholder="Tomates, porcs, bœufs..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyPress={(e) => e.key === "Enter" && handleSearch(query)}
+            onKeyDown={(e) => e.key === "Enter" && handleSearch(query)}
             autoFocus
           />
           {query && (
@@ -128,36 +152,49 @@ export default function SearchPage() {
       </header>
 
       <main className="search-body dashboard-content">
-        <section className="filter-chips">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              className={`chip ${selectedCat === cat ? "active" : ""}`}
-              onClick={() => setSelectedCat(selectedCat === cat ? "" : cat)}
-            >
-              {cat}
-            </button>
-          ))}
-        </section>
+        {/* Category chips — from real backend */}
+        {categories.length > 0 && (
+          <section className="filter-chips">
+            {categories.map((cat) => (
+              <button
+                key={cat.id}
+                className={`chip ${selectedCat === cat.name ? "active" : ""}`}
+                onClick={() => setSelectedCat(selectedCat === cat.name ? "" : cat.name)}
+              >
+                {cat.name}
+              </button>
+            ))}
+          </section>
+        )}
 
+        {/* Advanced filters panel */}
         {showFilters && (
           <section className="advanced-filters" style={{ animation: 'fadeInNotif 0.3s ease' }}>
             <div className="filter-group">
               <label>
                 <MapPin size={14} style={{ marginRight: '6px' }} />
-                Distance max: <strong>{radius} km</strong>
+                Zone / Région : <strong>{region || "Toutes"}</strong>
               </label>
               <input
-                type="range"
-                min="5"
-                max="200"
-                value={radius}
-                onChange={(e) => setRadius(parseInt(e.target.value))}
+                type="text"
+                placeholder="ex: Yaoundé, Douala, Littoral..."
+                value={region}
+                onChange={(e) => setRegion(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px 14px',
+                  border: '1.5px solid var(--border-color)',
+                  borderRadius: '0px',
+                  fontSize: '14px',
+                  marginTop: '8px',
+                  outline: 'none',
+                  fontFamily: 'inherit',
+                }}
               />
             </div>
-            <div className="filter-group">
+            <div className="filter-group" style={{ marginTop: '16px' }}>
               <label>
-                Prix max: <strong>{priceRange.max.toLocaleString()} FCFA</strong>
+                Prix max : <strong>{priceRange.max.toLocaleString()} FCFA</strong>
               </label>
               <input
                 type="range"
@@ -173,13 +210,38 @@ export default function SearchPage() {
                 }
               />
             </div>
+            <div className="filter-group" style={{ marginTop: '12px' }}>
+              <label>
+                Prix min : <strong>{priceRange.min.toLocaleString()} FCFA</strong>
+              </label>
+              <input
+                type="range"
+                min="0"
+                max="200000"
+                step="500"
+                value={priceRange.min}
+                onChange={(e) =>
+                  setPriceRange({
+                    ...priceRange,
+                    min: parseInt(e.target.value),
+                  })
+                }
+              />
+            </div>
+            <button
+              onClick={() => handleSearch('')}
+              style={{ marginTop: '16px', background: 'var(--primary)', color: 'white', border: 'none', borderRadius: '0px', padding: '10px 20px', cursor: 'pointer', fontWeight: 700 }}
+            >
+              Appliquer les filtres
+            </button>
           </section>
         )}
 
+        {/* Autocomplete suggestions */}
         {query && (
           <div className="autocomplete-suggestions-premium" style={{ marginBottom: '2rem' }}>
             {suggestions.length > 0 ? (
-              <div className="suggestions-list" style={{ background: 'var(--surface)', borderRadius: '16px', border: '1px solid var(--border-color)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
+              <div className="suggestions-list" style={{ background: 'var(--surface)', borderRadius: '0px', border: '1px solid var(--border-color)', overflow: 'hidden', boxShadow: 'var(--shadow-sm)' }}>
                 <div style={{ padding: '12px 16px', fontSize: '11px', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid var(--border-color)' }}>
                   Suggestions intelligentes
                 </div>
@@ -201,7 +263,7 @@ export default function SearchPage() {
                     onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                      <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'var(--surface-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <div style={{ width: '36px', height: '36px', borderRadius: '0px', background: 'var(--surface-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         {s.domain === "Agriculture" ? <Leaf size={18} color="var(--primary)" /> : <Sparkles size={18} color="#F59E0B" />}
                       </div>
                       <div>
@@ -216,17 +278,18 @@ export default function SearchPage() {
             ) : (
               <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
                 <Sparkles size={40} style={{ marginBottom: '1rem', opacity: 0.2 }} />
-                <p>Aucune suggestion directe, appuyez sur Entrée pour rechercher tout agrimarche.</p>
+                <p>Aucune suggestion directe — appuyez sur Entrée pour chercher dans tout AgriMarché.</p>
               </div>
             )}
           </div>
         )}
 
+        {/* Recent searches */}
         {!query && recentSearches.length > 0 && (
           <section className="search-history">
             <div className="section-title">
               <History size={18} />
-              <h4>Rcemment recherch</h4>
+              <h4>Récemment recherché</h4>
             </div>
             <div className="history-list">
               {recentSearches.map((s) => (
@@ -246,21 +309,15 @@ export default function SearchPage() {
           </section>
         )}
 
-        {!query && (
+        {/* Popular NOW — from real backend data */}
+        {!query && popularQueries.length > 0 && (
           <section className="popular-suggestions">
             <div className="section-title">
               <TrendingUp size={18} />
               <h4>Populaires en ce moment</h4>
             </div>
             <div className="suggestion-grid">
-              {[
-                "Poulet de chair",
-                "Mas sch",
-                "Tomate frache",
-                "Porcs locaux",
-                "Huile de palme",
-                "Oignons"
-              ].map((s) => (
+              {popularQueries.map((s) => (
                 <div
                   key={s}
                   className="suggest-card"

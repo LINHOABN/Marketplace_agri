@@ -101,7 +101,17 @@ async def get_db_user_role(user_id: str, db: Session) -> str:
     """Retourne le rôle principal d'un utilisateur depuis la BD (sans lever d'exception)."""
     from sqlalchemy import text
     row = db.execute(
-        text("SELECT role::text FROM user_roles WHERE user_id = CAST(:u_id AS uuid) LIMIT 1"),
+        text("""
+            SELECT role::text FROM user_roles
+            WHERE user_id = CAST(:u_id AS uuid)
+            ORDER BY CASE role::text
+                WHEN 'admin' THEN 1
+                WHEN 'seller' THEN 2
+                WHEN 'deliverer' THEN 3
+                ELSE 4
+            END
+            LIMIT 1
+        """),
         {"u_id": str(user_id)}
     ).scalar()
     return row if row else "buyer"

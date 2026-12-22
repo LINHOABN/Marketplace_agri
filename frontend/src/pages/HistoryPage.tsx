@@ -160,9 +160,15 @@ export default function HistoryPage() {
                   </button>{" "}
                   <button
                     className="action-btn download"
-                    onClick={() => {
-                      const token = sessionStorage.getItem("access_token") || localStorage.getItem("access_token");
-                      window.open(`${API_URL}/invoices/${order.id}/download?token=${token}`);
+                    onClick={async () => {
+                      try {
+                        const res = await api.get(`/invoices/${order.id}/download`, { responseType: "blob" });
+                        const url = URL.createObjectURL(res.data);
+                        window.open(url, "_blank");
+                        setTimeout(() => URL.revokeObjectURL(url), 10000);
+                      } catch {
+                        toast.error("Impossible de télécharger la facture");
+                      }
                     }}
                   >
                     {" "}

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from database import get_db
-from dependencies import get_current_user
+from dependencies import get_current_user, is_admin
 from pydantic import BaseModel
 
 router = APIRouter(prefix="/disputes", tags=["disputes"])
@@ -24,6 +24,8 @@ async def create_dispute(req: DisputeCreate, current_user: dict = Depends(get_cu
         
         if not order:
             raise HTTPException(status_code=404, detail="Commande introuvable")
+        if order["status"] in ("cancelled", "dispute"):
+            raise HTTPException(status_code=400, detail="Impossible d'ouvrir un litige sur cette commande.")
 
         # Block Escrow
         db.execute(text("UPDATE orders SET status = 'dispute' WHERE id = :id"), {"id": req.order_id})
@@ -47,15 +49,14 @@ async def create_dispute(req: DisputeCreate, current_user: dict = Depends(get_cu
         raise e if isinstance(e, HTTPException) else HTTPException(status_code=500, detail=str(e))
 
 @router.post("/resolve")
-async def resolve_dispute(dispute_id: int, resolution: str, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
-    if current_user.get("role") != 'admin':
-        raise HTTPException(status_code=403, detail="Accès refusé")
-
+async def resolve_dispute(dispute_id: str, resolution: str, current_user: dict = Depends(is_admin), db: Session = Depends(get_db)):
     try:
-        # Implementation of resolution logic (simplified)
-        db.execute(text("UPDATE disputes SET status = 'resolved', resolved_at = NOW() WHERE id = :id"), {"id": dispute_id})
+        db.execute(
+            text("UPDATE disputes SET status = 'resolved', resolution = :res, updated_at = NOW() WHERE id = CAST(:id AS uuid)"),
+            {"id": dispute_id, "res": resolution},
+        )
         db.commit()
         return {"success": True, "message": "Litige résolu"}
     except Exception as e:
         db.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Erreur lors de la résolution du litige.")

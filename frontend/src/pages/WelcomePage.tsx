@@ -1,8 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Search, MapPin, Leaf, ArrowRight, ChevronRight } from "lucide-react";
 import api from "../api";
-import { API_URL } from "../config";
 import CompactProductCard from "../components/CompactProductCard";
 import Footer from "../components/Footer/Footer";
 import "./WelcomePage.css";
@@ -27,43 +26,63 @@ export default function WelcomePage() {
   const navigate = useNavigate();
   const [items, setItems] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [regionQuery, setRegionQuery] = useState("");
+  const laneRef = useRef<HTMLDivElement>(null);
+
+  const LIMIT = 20;
 
   const handleSearch = () => {
-    if (searchQuery.trim()) {
-      navigate(`/search/results?q=${encodeURIComponent(searchQuery.trim())}`);
-    } else {
-      navigate("/login");
-    }
+    const q = searchQuery.trim();
+    const r = regionQuery.trim();
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (r) params.set("region", r);
+    navigate(`/search/results?${params.toString()}`);
   };
 
-  useEffect(() => {
-    const fetchFeed = async () => {
-      try {
-        const res = await api.get("/feed");
-        setItems(res.data.items || []);
-      } catch (err) {
-        console.error("Failed to fetch feed:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchFeed();
+  const fetchFeed = useCallback(async (pageNum: number, replace = false) => {
+    try {
+      const res = await api.get(`/feed?page=${pageNum}&limit=${LIMIT}`);
+      const newItems: FeedItem[] = (res.data.items || []).filter(
+        (item: FeedItem) => item.item_type === 'product'
+      );
+      if (newItems.length < LIMIT) setHasMore(false);
+      setItems(prev => replace ? newItems : [...prev, ...newItems]);
+    } catch (err) {
+      console.error("Failed to fetch feed:", err);
+    } finally {
+      setLoading(false);
+      setLoadingMore(false);
+    }
   }, []);
 
-  const getImageUrl = (item: FeedItem) => {
-    const path = item.item_type === 'product' ? item.image : item.media_url;
-    if (!path) return "https://images.unsplash.com/photo-1592982537447-6f2a6a0a2021?auto=format&fit=crop&w=800&q=80";
-    if (path.startsWith('http')) return path;
-    return `${API_URL}${path}`;
-  };
+  useEffect(() => {
+    fetchFeed(1, true);
+  }, [fetchFeed]);
 
-  const getAvatarUrl = (item: FeedItem) => {
-    const path = item.item_type === 'product' ? item.vendor_avatar : item.author_avatar;
-    if (!path) return `https://ui-avatars.com/api/?name=${item.author_name || item.shop_name || 'Agri'}`;
-    if (path.startsWith('http')) return path;
-    return `${API_URL}${path}`;
-  };
+  // Infinite scroll: load next page when user scrolls near the right end
+  const handleLaneScroll = useCallback(() => {
+    const lane = laneRef.current;
+    if (!lane || loadingMore || !hasMore) return;
+    const nearEnd = lane.scrollLeft + lane.clientWidth >= lane.scrollWidth - 200;
+    if (nearEnd) {
+      const nextPage = page + 1;
+      setPage(nextPage);
+      setLoadingMore(true);
+      fetchFeed(nextPage);
+    }
+  }, [fetchFeed, hasMore, loadingMore, page]);
+
+  useEffect(() => {
+    const lane = laneRef.current;
+    if (!lane) return;
+    lane.addEventListener("scroll", handleLaneScroll, { passive: true });
+    return () => lane.removeEventListener("scroll", handleLaneScroll);
+  }, [handleLaneScroll]);
 
   return (
     <div className="booking-welcome-container">
@@ -74,7 +93,7 @@ export default function WelcomePage() {
             <Leaf size={32} className="brand-icon" />
             <span>AgriMarché</span>
           </div>
-          <div className="header-actions" style={{ display: 'flex', gap: '12px' }}>
+          <div className="header-actions">
             <button className="nav-btn secondary" onClick={() => navigate("/register")}>S'inscrire</button>
             <button className="nav-btn primary" onClick={() => navigate("/login")}>Connexion</button>
           </div>
@@ -104,7 +123,13 @@ export default function WelcomePage() {
           </div>
           <div className="search-field border-left">
             <MapPin size={24} className="field-icon" />
-            <input type="text" placeholder="Toutes les régions" />
+            <input
+              type="text"
+              placeholder="Toutes les régions"
+              value={regionQuery}
+              onChange={(e) => setRegionQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+            />
           </div>
           <button className="search-submit-btn" onClick={handleSearch}>
             Découvrir
@@ -121,7 +146,7 @@ export default function WelcomePage() {
               <h2>Publications Récentes</h2>
               <p style={{ color: 'var(--agri-text-muted)' }}>Découvrez les nouveautés de nos producteurs</p>
             </div>
-            <button className="view-btn" style={{ fontSize: '16px' }} onClick={() => navigate("/login")}>
+            <button className="view-btn" style={{ fontSize: '16px' }} onClick={() => navigate("/search/results")}>
               Tout voir <ArrowRight size={18} />
             </button>
           </div>
@@ -131,29 +156,37 @@ export default function WelcomePage() {
               {[1, 2, 3, 4].map(i => <div key={i} className="welcome-card-skeleton" />)}
             </div>
           ) : (
-            <div className="welcome-h-lane">
-              {items
-                .filter(item => item.item_type === 'product')
-                .slice(0, 12)
-                .map((item) => (
-                  <div key={`${item.item_type}-${item.id}`} className="welcome-h-lane-item">
-                    <CompactProductCard
-                      product={{
-                        id: item.id,
-                        name: item.name || "Produit",
-                        price: item.price || 0,
-                        image: item.image || "",
-                        sellerName: item.shop_name || item.author_name || "",
-                        category: item.category,
-                      }}
-                    />
-                  </div>
-                ))}
-              {/* Voir plus */}
-              <div className="welcome-see-more-card" onClick={() => navigate("/login")}>
-                <ChevronRight size={28} />
-                <span>Voir tout</span>
-              </div>
+            <div className="welcome-h-lane" ref={laneRef}>
+              {items.map((item) => (
+                <div key={`${item.item_type}-${item.id}`} className="welcome-h-lane-item">
+                  <CompactProductCard
+                    product={{
+                      id: item.id,
+                      name: item.name || "Produit",
+                      price: item.price || 0,
+                      image: item.image || "",
+                      sellerName: item.shop_name || item.author_name || "",
+                      category: item.category,
+                    }}
+                  />
+                </div>
+              ))}
+
+              {/* Loading more skeleton */}
+              {loadingMore && (
+                <>
+                  <div className="welcome-card-skeleton" />
+                  <div className="welcome-card-skeleton" />
+                </>
+              )}
+
+              {/* Voir plus / end card */}
+              {!hasMore && items.length > 0 && (
+                <div className="welcome-see-more-card" onClick={() => navigate("/search/results")}>
+                  <ChevronRight size={28} />
+                  <span>Voir tout</span>
+                </div>
+              )}
             </div>
           )}
         </section>
@@ -161,20 +194,18 @@ export default function WelcomePage() {
         {/* Promo Banner */}
         <section className="promo-banner">
           <div className="promo-text">
-            <h2 style={{ fontSize: '42px', fontWeight: 900 }}>Devenez acteur du changement</h2>
-            <p style={{ fontSize: '20px', opacity: 0.9, marginTop: '12px' }}>Vendez vos récoltes au meilleur prix sans intermédiaire.</p>
-            <div style={{ display: 'flex', gap: '16px', justifyContent: 'center', marginTop: '32px' }}>
+            <h2 className="promo-title">Devenez acteur du changement</h2>
+            <p className="promo-subtitle">Vendez vos récoltes au meilleur prix sans intermédiaire.</p>
+            <div className="promo-actions">
               <button
-                className="nav-btn primary"
-                style={{ padding: '16px 32px', fontSize: '18px' }}
+                className="nav-btn primary promo-btn"
                 onClick={() => navigate("/register")}
               >
                 Ouvrir ma boutique
               </button>
               <button
-                className="nav-btn secondary"
-                style={{ padding: '16px 32px', fontSize: '18px', border: '2px solid white' }}
-                onClick={() => navigate("/login")}
+                className="nav-btn secondary promo-btn-outline"
+                onClick={() => navigate("/search/results")}
               >
                 Parcourir le marché
               </button>

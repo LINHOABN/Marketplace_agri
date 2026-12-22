@@ -20,9 +20,10 @@ export function getSavedAccounts(): SavedAccount[] {
   }
 }
 
-export function saveAccount(account: SavedAccount): void {
+export function saveAccount(account: Omit<SavedAccount, "access_token" | "refresh_token" | "session_id">): void {
   const list = getSavedAccounts().filter((a) => a.id !== account.id);
-  list.unshift(account);
+  // On ne stocke JAMAIS les tokens dans le localStorage pour la sécurité
+  list.unshift(account as SavedAccount);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 5)));
   localStorage.setItem(ACTIVE_KEY, account.id);
 }
@@ -31,18 +32,10 @@ export function switchToAccount(accountId: string): SavedAccount | null {
   const acc = getSavedAccounts().find((a) => a.id === accountId);
   if (!acc) return null;
 
-  // Isoler la session active dans cet onglet en priorité
-  sessionStorage.setItem("access_token", acc.access_token);
-  if (acc.refresh_token) sessionStorage.setItem("refresh_token", acc.refresh_token);
-  if (acc.session_id) sessionStorage.setItem("session_id", acc.session_id);
-
-  // Mettre à jour le localStorage pour la persistance globale
-  localStorage.setItem("access_token", acc.access_token);
-  if (acc.refresh_token) localStorage.setItem("refresh_token", acc.refresh_token);
-  if (acc.session_id) localStorage.setItem("session_id", acc.session_id);
-
+  // On redirige vers le login avec l'email pré-rempli au lieu de connecter automatiquement
   localStorage.setItem(ACTIVE_KEY, accountId);
-  return acc;
+  window.location.href = `/login?email=${encodeURIComponent(acc.email)}`;
+  return null;
 }
 
 export function getActiveAccountId(): string | null {

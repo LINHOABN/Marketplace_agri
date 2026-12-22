@@ -14,14 +14,18 @@ async def upload_file(
     try:
         url = await save_uploaded_file(file, prefix="media")
         return {"url": url}
+    except HTTPException:
+        raise
     except Exception as e:
         import traceback
         import httpx
         
         # Tentative d'extraction du corps de réponse pour tout type d'erreur HTTP
         detail = str(e)
-        if hasattr(e, "response") and hasattr(e.response, "text"):
-            detail = f"{e.response.status_code}: {e.response.text}"
+        if hasattr(e, "response"):
+            status_code = getattr(e.response, "status_code", "Unknown")
+            response_text = getattr(e.response, "text", "No text content")
+            detail = f"Status {status_code}: {response_text}"
         
         print(f"!!! UPLOAD ERROR !!!")
         print(f"Detail: {detail}")

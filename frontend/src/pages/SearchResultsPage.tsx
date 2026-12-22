@@ -8,10 +8,10 @@ import {
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import '../components/ProductCard.css';
-import PostCard from '../components/PostCard';
 import ShopResultCard from '../components/ShopResultCard/ShopResultCard';
 import { normalizeSearchItem } from '../utils/searchNormalize';
 import { usePersistentState } from '../hooks/usePersistentState';
+import { useGeolocation } from '../hooks/useGeolocation';
 import './SearchResultsPage.css';
 
 export default function SearchResultsPage() {
@@ -20,20 +20,26 @@ export default function SearchResultsPage() {
   const searchParams = new URLSearchParams(location.search);
   const query = searchParams.get('q') || '';
   const category = searchParams.get('cat') || '';
+  const region = searchParams.get('region') || '';
+  const minPrice = searchParams.get('min') || '';
+  const maxPrice = searchParams.get('max') || '';
 
   const [products, setProducts] = useState<any[]>([]);
   const [shops, setShops] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = usePersistentState<'grid' | 'list'>('search_results_view_mode', 'grid');
   const [sortBy, setSortBy] = usePersistentState('search_results_sort_by', searchParams.get('sort') || 'recent');
+  const coords = useGeolocation();
 
   useEffect(() => {
     const fetchResults = async () => {
       setLoading(true);
       try {
-        const token = localStorage.getItem("access_token");
+        const token = sessionStorage.getItem("access_token");
+        const latParam = coords?.lat ? `&lat=${coords.lat}` : "";
+        const lngParam = coords?.lng ? `&lng=${coords.lng}` : "";
         const res = await axios.get(
-          `${API_URL}/search/?q=${encodeURIComponent(query)}&category=${encodeURIComponent(category)}&sort=${sortBy}`,
+          `${API_URL}/search/?q=${encodeURIComponent(query)}&category=${encodeURIComponent(category)}&region=${encodeURIComponent(region)}&min_price=${minPrice}&max_price=${maxPrice}&sort=${sortBy}${latParam}${lngParam}`,
           token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
         );
 
@@ -66,7 +72,7 @@ export default function SearchResultsPage() {
       }
     };
     fetchResults();
-  }, [query, category, sortBy]);
+  }, [query, category, region, minPrice, maxPrice, sortBy, coords?.lat, coords?.lng]);
 
   // Save scroll position
   useEffect(() => {
@@ -88,7 +94,7 @@ export default function SearchResultsPage() {
           </button>
           <div className="search-bar-mini" onClick={() => navigate('/search')}>
             <Search size={18} color="var(--text-muted)" />
-            <input type="text" value={query || category} readOnly />
+            <input type="text" value={[query, region].filter(Boolean).join(' — ') || category} readOnly />
           </div>
         </div>
         <div className="results-info">

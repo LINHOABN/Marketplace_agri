@@ -17,13 +17,14 @@
 #   - Unité par défaut (ex: changer 'pièce' en 'kg') → modifiez `unit: Optional[str] = "pièce"`.
 # =============================================================================
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from database import get_db
 from dependencies import get_current_user, is_seller
 from pydantic import BaseModel
 from typing import List, Optional
+from routers.search import calculate_haversine
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -379,7 +380,12 @@ async def list_product_reviews(id: str, db: Session = Depends(get_db)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Erreur lors du chargement des avis : {str(e)}")
 @router.get("/{id}/similar")
-async def get_similar_products(id: str, db: Session = Depends(get_db)):
+async def get_similar_products(
+    id: str,
+    lat: Optional[float] = Query(None),
+    lng: Optional[float] = Query(None),
+    db: Session = Depends(get_db)
+):
     """
     Retourne jusqu'à 8 produits de la même catégorie que le produit consulté.
     Exclut le produit actuellement consulté.
@@ -393,14 +399,18 @@ async def get_similar_products(id: str, db: Session = Depends(get_db)):
     if not product or not product["category_id"]:
         # Si pas de catégorie, on retourne les derniers produits comme plan B
         query = text("""
-            SELECT p.id, p.name, p.price, p.image_url as image, p.unit, p.location,
+            SELECT p.id, p.name, p.price, p.image_url as image, p.unit, p.location, p.latitude, p.longitude,
                    u.full_name as "sellerName", s.name as shop_name, s.seller_id, s.id as shop_id,
-                   u_roles.role as seller_role,
+                   (
+                       SELECT role FROM user_roles 
+                       WHERE user_id = u.id 
+                       ORDER BY (CASE WHEN role = 'seller' THEN 1 WHEN role = 'deliverer' THEN 2 ELSE 3 END) 
+                       LIMIT 1
+                   ) AS seller_role,
                    (SELECT COUNT(*) FROM product_reviews r WHERE r.product_id = p.id) as reviews_count
             FROM products p
             JOIN shops s ON p.shop_id = s.id
             JOIN users u ON s.seller_id = u.id
-            LEFT JOIN user_roles u_roles ON u_roles.user_id = u.id
             WHERE p.id != CAST(:id AS uuid) AND p.quantity_available > 0
             ORDER BY p.created_at DESC
             LIMIT 8
@@ -408,14 +418,18 @@ async def get_similar_products(id: str, db: Session = Depends(get_db)):
     else:
         # On cherche dans la même catégorie
         query = text("""
-            SELECT p.id, p.name, p.price, p.image_url as image, p.unit, p.location,
+            SELECT p.id, p.name, p.price, p.image_url as image, p.unit, p.location, p.latitude, p.longitude,
                    u.full_name as "sellerName", s.name as shop_name, s.seller_id, s.id as shop_id,
-                   u_roles.role as seller_role,
+                   (
+                       SELECT role FROM user_roles 
+                       WHERE user_id = u.id 
+                       ORDER BY (CASE WHEN role = 'seller' THEN 1 WHEN role = 'deliverer' THEN 2 ELSE 3 END) 
+                       LIMIT 1
+                   ) AS seller_role,
                    (SELECT COUNT(*) FROM product_reviews r WHERE r.product_id = p.id) as reviews_count
             FROM products p
             JOIN shops s ON p.shop_id = s.id
             JOIN users u ON s.seller_id = u.id
-            LEFT JOIN user_roles u_roles ON u_roles.user_id = u.id
             WHERE p.category_id = :cat_id 
               AND p.id != CAST(:id AS uuid)
               AND p.quantity_available > 0
@@ -430,9 +444,70 @@ async def get_similar_products(id: str, db: Session = Depends(get_db)):
         item["id"] = str(item["id"])
         item["seller_id"] = str(item["seller_id"])
         item["shop_id"] = str(item["shop_id"])
-        item["distanceKm"] = 2.4 # Simulation de distance par défaut
-        item["likes"] = 0
+        
+        p_lat = item.get("latitude")
+        p_lng = item.get("longitude")
+        if lat is not None and lng is not None and p_lat is not None and p_lng is not None:
+            item["distanceKm"] = calculate_haversine(lat, lng, float(p_lat), float(p_lng))
+        else:
+            item["distanceKm"] = 0.0
+            
         item["isNew"] = True
         formatted.append(item)
         
     return formatted
+
+
+@router.post("/{id}/like")
+async def toggle_like_product(
+    id: str, 
+    current_user: dict = Depends(get_current_user), 
+    db: Session = Depends(get_db)
+):
+    user_id = current_user["id"]
+    try:
+        # Check if the product exists
+        product_check = db.execute(
+            text("SELECT id FROM products WHERE id = CAST(:prod_id AS uuid)"), 
+            {"prod_id": id}
+        ).first()
+        if not product_check:
+            raise HTTPException(status_code=404, detail="Produit introuvable")
+
+        # Check if already liked
+        like_check = db.execute(
+            text("SELECT 1 FROM product_likes WHERE product_id = CAST(:prod_id AS uuid) AND user_id = CAST(:u_id AS uuid)"),
+            {"prod_id": id, "u_id": user_id}
+        ).first()
+
+        if like_check:
+            # Unlike
+            db.execute(
+                text("DELETE FROM product_likes WHERE product_id = CAST(:prod_id AS uuid) AND user_id = CAST(:u_id AS uuid)"),
+                {"prod_id": id, "u_id": user_id}
+            )
+            is_liked = False
+        else:
+            # Like
+            db.execute(
+                text("INSERT INTO product_likes (product_id, user_id) VALUES (CAST(:prod_id AS uuid), CAST(:u_id AS uuid))"),
+                {"prod_id": id, "u_id": user_id}
+            )
+            is_liked = True
+
+        db.commit()
+
+        # Count total likes
+        count_row = db.execute(
+            text("SELECT COUNT(*)::int FROM product_likes WHERE product_id = CAST(:prod_id AS uuid)"),
+            {"prod_id": id}
+        ).scalar()
+
+        return {"status": "success", "isLiked": is_liked, "likes": count_row or 0}
+
+    except HTTPException as he:
+        raise he
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Erreur lors du like: {str(e)}")
+

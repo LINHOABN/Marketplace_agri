@@ -2,13 +2,38 @@
 # routers/search.py — Algorithme de Recherche
 # =============================================================================
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from database import get_db
 from utils.text_normalize import fold_accents
+import math
+from typing import Optional
+from dependencies import get_optional_user
 
 router = APIRouter(prefix="/search", tags=["search"])
+
+
+def calculate_haversine(
+    lat1: Optional[float],
+    lng1: Optional[float],
+    lat2: Optional[float],
+    lng2: Optional[float],
+) -> float:
+    if lat1 is None or lng1 is None or lat2 is None or lng2 is None:
+        return 0.0
+    R = 6371.0  # Earth radius in km
+    d_lat = math.radians(lat2 - lat1)
+    d_lng = math.radians(lng2 - lng1)
+    a = (
+        math.sin(d_lat / 2.0) ** 2
+        + math.cos(math.radians(lat1))
+        * math.cos(math.radians(lat2))
+        * math.sin(d_lng / 2.0) ** 2
+    )
+    c = 2.0 * math.atan2(math.sqrt(a), math.sqrt(1.0 - a))
+    return round(R * c, 1)
+
 
 
 @router.get("/categories")
@@ -66,7 +91,11 @@ async def suggest(q: str = "", db: Session = Depends(get_db)):
     return [dict(r) for r in fallback]
 
 
-def _map_product_row(row: dict) -> dict:
+def _map_product_row(
+    row: dict,
+    user_lat: Optional[float] = None,
+    user_lng: Optional[float] = None,
+) -> dict:
     """Format unifié pour ProductCard / SearchResultsPage."""
     item = dict(row)
     item["id"] = str(item["id"])
@@ -82,22 +111,47 @@ def _map_product_row(row: dict) -> dict:
         item["seller_id"] = str(item["seller_id"])
     if item.get("shop_id"):
         item["shop_id"] = str(item["shop_id"])
-    item["distanceKm"] = item.get("distanceKm") or 0
+
+    # Calculate real geolocation distance if coordinates are available
+    p_lat = item.get("latitude")
+    p_lng = item.get("longitude")
+    if (
+        user_lat is not None
+        and user_lng is not None
+        and p_lat is not None
+        and p_lng is not None
+    ):
+        item["distanceKm"] = calculate_haversine(
+            user_lat, user_lng, float(p_lat), float(p_lng)
+        )
+    else:
+        item["distanceKm"] = item.get("distanceKm") or 0.0
+
     item["likes"] = item.get("likes") or 0
+    item["isLiked"] = item.get("is_liked") or False
     item["isNew"] = item.get("isNew") or False
     return item
+
 
 
 @router.get("/")
 async def search_all(
     q: str = "",
     category: str = "",
+    region: str = "",
+    min_price: Optional[str] = Query(None),
+    max_price: Optional[str] = Query(None),
+    lat: Optional[float] = Query(None),
+    lng: Optional[float] = Query(None),
     sort: str = "recent",
+    current_user: Optional[dict] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
-    """Recherche des produits avec filtres et tris (global si q/cat vides)."""
+    """Recherche des produits avec filtres et tris (global si q/cat/region vides)."""
 
     params: dict = {}
+    user_id = current_user["id"] if current_user else None
+    params["user_id"] = user_id
     conditions = ["1=1"]
 
     if q:
@@ -115,6 +169,35 @@ async def search_all(
         conditions.append("LOWER(COALESCE(c.name, '')) LIKE LOWER(:cat)")
         params["cat"] = f"%{category}%"
 
+    if region:
+        conditions.append(
+            "(LOWER(COALESCE(u.location, '')) LIKE :region OR LOWER(COALESCE(p.location, '')) LIKE :region)"
+        )
+        params["region"] = f"%{region.lower()}%"
+
+    # Safe float parsing to handle empty query string values cleanly
+    min_val = None
+    if min_price and min_price.strip():
+        try:
+            min_val = float(min_price)
+        except ValueError:
+            pass
+
+    max_val = None
+    if max_price and max_price.strip():
+        try:
+            max_val = float(max_price)
+        except ValueError:
+            pass
+
+    if min_val is not None and min_val > 0:
+        conditions.append("p.price >= :min_price")
+        params["min_price"] = min_val
+
+    if max_val is not None and max_val > 0:
+        conditions.append("p.price <= :max_price")
+        params["max_price"] = max_val
+
     if sort == "price_asc":
         order_clause = "ORDER BY p.price ASC"
     elif sort == "price_desc":
@@ -130,10 +213,12 @@ async def search_all(
 
     query = text(f"""
         SELECT p.id, p.name, p.price, p.unit, p.image_url, p.image_url as image,
-               p.quantity_available, p.shop_id,
+               p.quantity_available, p.shop_id, p.latitude, p.longitude,
                c.name as category_name, s.name as shop_name,
                u.id as seller_id, u.full_name as sellerName,
-               'product' as item_type
+               'product' as item_type,
+               COALESCE((SELECT COUNT(*)::int FROM product_likes WHERE product_id = p.id), 0) AS likes,
+               COALESCE((SELECT EXISTS(SELECT 1 FROM product_likes WHERE product_id = p.id AND user_id = CAST(:user_id AS uuid))), false) AS is_liked
         FROM products p
         LEFT JOIN categories c ON p.category_id = c.id
         LEFT JOIN shops s ON p.shop_id = s.id
@@ -144,7 +229,7 @@ async def search_all(
     """)
 
     result = db.execute(query, params).mappings().all()
-    products = [_map_product_row(dict(r)) for r in result]
+    products = [_map_product_row(dict(r), lat, lng) for r in result]
     
     # Si aucun produit n'est trouvé et qu'on a une recherche textuelle, on cherche des boutiques
     shops = []
