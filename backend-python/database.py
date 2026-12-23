@@ -34,8 +34,13 @@ if not SQLALCHEMY_DATABASE_URL:
         "et configurez PostgreSQL."
     )
 
+if SQLALCHEMY_DATABASE_URL.startswith("postgres://"):
+    SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
+elif SQLALCHEMY_DATABASE_URL.startswith("postgresql+psycopg://"):
+    SQLALCHEMY_DATABASE_URL = SQLALCHEMY_DATABASE_URL.replace("postgresql+psycopg://", "postgresql+psycopg2://", 1)
+
 # ─── Moteur SQLAlchemy ─────────────────────────────────────────────────────────
-engine = create_engine(SQLALCHEMY_DATABASE_URL)
+engine = create_engine(SQLALCHEMY_DATABASE_URL, pool_pre_ping=True)
 
 # ─── Fabrique de sessions ─────────────────────────────────────────────────────
 # Chaque requête HTTP obtient sa propre session isolée.
