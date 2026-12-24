@@ -194,7 +194,7 @@ export default function ChatPage({
       } else {
         // Notification navigateur si onglet inactif ou sur une autre page
         if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("Nouveau message AgriMarché", {
+          new Notification("Nouveau message LinhoStyle", {
             body: msg.content,
             icon: "/leaf-logo.png" // Chemin imaginaire mais propre
           });
@@ -1026,7 +1026,7 @@ export default function ChatPage({
           />
           <div style={{ flex: 1 }}>
             <div style={{ fontWeight: 750, fontSize: "16px", color: "#111", display: 'flex', alignItems: 'center', gap: '6px' }}>
-              {interlocutor?.interlocutor_name || "Vendeur agrimarche"}
+              {interlocutor?.interlocutor_name || "Vendeur LinhoStyle"}
               {interlocutor?.interlocutor_role === "seller" && (
                 <CheckCircle size={14} color="var(--primary)" fill="rgba(var(--primary-rgb), 0.1)" />
               )}

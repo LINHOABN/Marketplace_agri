@@ -138,7 +138,7 @@ export default function PaymentPage() {
               </div>
               <div className="security-badge-premium">
                 <ShieldCheck size={18} />
-                <span>Protection Séquestre AgriMarché</span>
+                <span>Protection Séquestre LinhoStyle</span>
               </div>
             </div>
 
@@ -292,7 +292,7 @@ export default function PaymentPage() {
 
       <footer className="payment-footer">
         <ShieldCheck size={18} />
-        <span>Paiement protégé par le système de séquestre AgriMarché</span>
+        <span>Paiement protégé par le système de séquestre LinhoStyle</span>
       </footer>
     </div>
   );

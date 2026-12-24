@@ -56,7 +56,7 @@ def release_order_escrow(db: Session, order_id: str) -> dict:
     deliverer_share  = delivery_fee if order.get("deliverer_id") else Decimal("0")
     vendor_net       = product_price - admin_commission
 
-    # ID de l'administrateur pour recevoir les fonds (récupéré précédemment: admin@agrimarche.cm)
+    # ID de l'administrateur pour recevoir les fonds (récupéré précédemment: admin@LinhoStyle.cm)
     ADMIN_ID = "ddd693b2-55d2-45b3-8a2a-d1fd29b508db"
 
     # 4. Réduire l'escrow de l'acheteur

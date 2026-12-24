@@ -1,4 +1,4 @@
-# Commission plateforme et Frais de livraison AgriMarché
+# Commission plateforme et Frais de livraison LinhoStyle
 
 def calculate_split(total_amount: float, delivery_fee: float = 2000.0, commission_rate: float = 0.01):
     """

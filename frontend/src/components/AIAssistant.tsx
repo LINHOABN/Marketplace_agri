@@ -18,7 +18,7 @@ export default function AIAssistant() {
   >([
     {
       role: "bot",
-      text: "Bonjour ! Je suis AgriBot. Comment puis-je vous aider ?",
+      text: "Bonjour ! Je suis LinhoBot. Comment puis-je vous aider ?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -85,7 +85,7 @@ export default function AIAssistant() {
       {isOpen && (
         <div className="agribot-window">
           <header className="agribot-header">
-            <h4>AgriBot</h4>
+            <h4>LinhoBot</h4>
             <button onClick={() => setIsOpen(false)}>
               <X size={20} />
             </button>

@@ -49,7 +49,7 @@ export default function AdminDashboard() {
       <header className="admin-header">
         <div className="header-left">
           <ShieldCheck color="#2E7D32" size={28} />
-          <h1>Console d'Administration AgriMarché</h1>
+          <h1>Console d'Administration LinhoStyle</h1>
         </div>
         <div className="header-right">
           <div className="status-indicator">Système Opérationnel</div>

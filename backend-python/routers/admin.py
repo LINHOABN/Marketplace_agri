@@ -186,7 +186,7 @@ async def decide_role_request(
                     db.execute(
                         text("""
                             INSERT INTO shops (seller_id, name, description, created_at)
-                            VALUES (CAST(:u_id AS uuid), 'Ma Boutique', 'Boutique AgriMarché', NOW())
+                            VALUES (CAST(:u_id AS uuid), 'Ma Boutique', 'Boutique LinhoStyle', NOW())
                         """),
                         {"u_id": req["user_id"]},
                     )

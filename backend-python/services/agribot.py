@@ -1,5 +1,5 @@
 """
-AgriBot — logique métier assistant IA AgriMarché.
+LinhoBot — logique métier assistant IA LinhoStyle.
 OpenAI ou Gemini si clé configurée, sinon réponses locales (agriculture Cameroun).
 """
 from __future__ import annotations
@@ -12,17 +12,17 @@ import httpx
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
-SYSTEM_PROMPT = """Tu es AgriBot, l'assistant officiel d'AgriMarché (marketplace agricole au Cameroun).
+SYSTEM_PROMPT = """Tu es LinhoBot, l'assistant officiel d'LinhoStyle (marketplace agricole au Cameroun).
 
 Règles :
 - Réponds en français, de façon claire et concise (2 à 6 phrases sauf si l'utilisateur demande plus).
-- Domaines : agriculture, élevage, pêche, maraîchage, prix du marché, commandes AgriMarché, livraison, paiement sécurisé (escrow), rôles acheteur/vendeur/livreur.
+- Domaines : agriculture, élevage, pêche, maraîchage, prix du marché, commandes LinhoStyle, livraison, paiement sécurisé (escrow), rôles acheteur/vendeur/livreur.
 - Ne invente pas de prix précis ; oriente vers le catalogue et la négociation sur la plateforme.
-- Si la question est hors sujet, redirige poliment vers l'agriculture ou l'utilisation d'AgriMarché.
+- Si la question est hors sujet, redirige poliment vers l'agriculture ou l'utilisation d'LinhoStyle.
 - Ton chaleureux, professionnel ; tu peux utiliser occasionnellement une expression locale camerounaise légère."""
 
 SUGGESTIONS_DEFAULT = [
-    "Comment acheter en toute sécurité sur AgriMarché ?",
+    "Comment acheter en toute sécurité sur LinhoStyle ?",
     "Quelles cultures planter en saison des pluies ?",
     "Comment devenir vendeur sur la plateforme ?",
     "Comment suivre ma commande ?",
@@ -172,7 +172,7 @@ def _intent_actions(intent: str, role: str | None) -> list[dict[str, str]]:
             {"label": "Ouvrir le chat vendeurs", "type": "route", "value": "/conversations"},
         ],
         "budget": [
-            {"label": "Conseils gratuits", "type": "hint", "value": "Utilise AgriBot en mode local, sans clé API."},
+            {"label": "Conseils gratuits", "type": "hint", "value": "Utilise LinhoBot en mode local, sans clé API."},
             {"label": "Explorer produits", "type": "route", "value": "/feed"},
         ],
     }
@@ -191,7 +191,7 @@ def _local_reply(message: str, context: str = "") -> str:
 
     if re.search(r"\b(bonjour|salut|hello|bonsoir)\b", msg):
         return (
-            "Bonjour ! Je suis AgriBot, votre assistant AgriMarché. "
+            "Bonjour ! Je suis LinhoBot, votre assistant LinhoStyle. "
             "Je peux vous aider sur les cultures, l'élevage, les achats sécurisés "
             "et l'utilisation de la plateforme. Que souhaitez-vous savoir ?"
         )
@@ -207,7 +207,7 @@ def _local_reply(message: str, context: str = "") -> str:
 
     if re.search(r"\b(payer|paiement|escrow|sécuris|securis|argent)\b", msg):
         return (
-            "Sur AgriMarché, votre paiement est protégé : l'argent est bloqué en escrow "
+            "Sur LinhoStyle, votre paiement est protégé : l'argent est bloqué en escrow "
             "jusqu'à ce que vous confirmiez la réception (ou que la livraison soit validée). "
             "En cas de litige, utilisez le centre de réclamation depuis votre commande."
             + ctx
@@ -224,7 +224,7 @@ def _local_reply(message: str, context: str = "") -> str:
     if re.search(r"\b(maïs|mais|riz|manioc|plantain|tomate|oignon)\b", msg):
         return (
             "Pour le maraîchage au Cameroun, adaptez la variété à votre zone (Centre, Littoral, "
-            "Ouest, etc.) et à la saison. Sur AgriMarché, comparez les offres locales et "
+            "Ouest, etc.) et à la saison. Sur LinhoStyle, comparez les offres locales et "
             "discutez avec le vendeur via le chat avant d'acheter."
             + ctx
         )
@@ -232,7 +232,7 @@ def _local_reply(message: str, context: str = "") -> str:
     if re.search(r"\b(élevage|elevage|poulet|bœuf|vache|chèvre|porc)\b", msg):
         return (
             "L'élevage demande alimentation, hygiène et suivi sanitaire régulier. "
-            "Vous trouverez animaux et intrants sur le fil d'actualité et la recherche AgriMarché. "
+            "Vous trouverez animaux et intrants sur le fil d'actualité et la recherche LinhoStyle. "
             "Privilégiez les vendeurs vérifiés et les avis clients."
             + ctx
         )
@@ -363,7 +363,7 @@ async def generate_reply(
                 "suggestions": suggestions,
             }
         except Exception as e:
-            print(f"AgriBot OpenAI error: {e}")
+            print(f"LinhoBot OpenAI error: {e}")
 
     if gemini_key:
         try:
@@ -376,6 +376,6 @@ async def generate_reply(
                 "suggestions": suggestions,
             }
         except Exception as e:
-            print(f"AgriBot Gemini error: {e}")
+            print(f"LinhoBot Gemini error: {e}")
 
     return _local_payload(message, user_context, user_role)

@@ -7,7 +7,7 @@ from datetime import datetime
 
 def generate_invoice_pdf(order_data, output_path):
     """
-    Génère un PDF Facture pour une commande AgriMarché.
+    Génère un PDF Facture pour une commande LinhoStyle.
     order_data doit contenir: id, shop_name, buyer_name, product_name, price, quantity, subtotal, delivery_fee, commission, total_amount, created_at
     """
     # Create directory if not exists
@@ -19,8 +19,8 @@ def generate_invoice_pdf(order_data, output_path):
 
     # header
     title_style = styles['Title']
-    title_style.textColor = colors.HexColor("#2E7D32") # AgriMarché Green
-    elements.append(Paragraph(f"AgriMarché - FACTURE", title_style))
+    title_style.textColor = colors.HexColor("#2E7D32") # LinhoStyle Green
+    elements.append(Paragraph(f"LinhoStyle - FACTURE", title_style))
     elements.append(Paragraph(f"Facture N° : {str(order_data['id'])[:8].upper()}", styles['Normal']))
     elements.append(Spacer(1, 20))
 
@@ -71,7 +71,7 @@ def generate_invoice_pdf(order_data, output_path):
     elements.append(table)
     
     elements.append(Spacer(1, 60))
-    elements.append(Paragraph("Cette facture atteste de votre paiement sécurisé sur la plateforme AgriMarché.", styles['Italic']))
+    elements.append(Paragraph("Cette facture atteste de votre paiement sécurisé sur la plateforme LinhoStyle.", styles['Italic']))
     elements.append(Paragraph("<i>Merci de votre confiance !</i>", styles['Italic']))
 
     doc.build(elements)

@@ -146,7 +146,7 @@ async def create_product(req: ProductCreate, current_user: dict = Depends(is_sel
             shop_name = f"Boutique de {current_user.get('name', 'Vendeur')}"
             new_shop = db.execute(text("""
                 INSERT INTO shops (seller_id, name, description) 
-                VALUES (:seller_id, :name, 'Ma boutique AgriMarché') 
+                VALUES (:seller_id, :name, 'Ma boutique LinhoStyle') 
                 RETURNING id
             """), {"seller_id": seller_id, "name": shop_name}).mappings().first()
             shop_id = new_shop["id"]

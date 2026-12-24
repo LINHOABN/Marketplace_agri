@@ -196,7 +196,7 @@ function App() {
       {/* Toaster : affiche les petites bulles de succès/erreur en haut */}
       <Toaster position="top-center" reverseOrder={false} />
 
-      {/* Assistant IA AgriBot : le bouton flottant présent sur tout le site */}
+      {/* Assistant IA LinhoBot : le bouton flottant présent sur tout le site */}
       <AIAssistant />
     </BrowserRouter>
   );

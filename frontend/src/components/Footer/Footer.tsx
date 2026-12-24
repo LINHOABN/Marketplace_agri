@@ -3,12 +3,12 @@ import './Footer.css';
 
 const Footer: React.FC = () => {
     return (
-        <footer className="agrimarche-footer">
+        <footer className="LinhoStyle-footer">
             <div className="footer-top">
                 <div className="footer-columns">
                     {/* Colonne 1: À propos */}
                     <div className="footer-column">
-                        <h3>À propos d'AgriMarché</h3>
+                        <h3>À propos d'LinhoStyle</h3>
                         <ul>
                             <li><a href="/about">Qui sommes-nous ?</a></li>
                             <li><a href="/mission">Notre mission</a></li>
@@ -61,7 +61,7 @@ const Footer: React.FC = () => {
                     <div className="footer-info">
                         <div className="footer-logo">
                             <Leaf size={24} />
-                            <span>AgriMarché © 2026</span>
+                            <span>LinhoStyle © 2026</span>
                         </div>
                         <p className="mission-text">
                             Plateforme numérique de mise en relation entre producteurs, éleveurs et acheteurs.

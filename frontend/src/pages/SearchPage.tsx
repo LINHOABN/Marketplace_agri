@@ -278,7 +278,7 @@ export default function SearchPage() {
             ) : (
               <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-muted)' }}>
                 <Sparkles size={40} style={{ marginBottom: '1rem', opacity: 0.2 }} />
-                <p>Aucune suggestion directe — appuyez sur Entrée pour chercher dans tout AgriMarché.</p>
+                <p>Aucune suggestion directe — appuyez sur Entrée pour chercher dans tout LinhoStyle.</p>
               </div>
             )}
           </div>

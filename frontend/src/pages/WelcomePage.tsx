@@ -91,7 +91,7 @@ export default function WelcomePage() {
         <div className="header-content">
           <div className="brand" onClick={() => navigate("/")}>
             <Leaf size={32} className="brand-icon" />
-            <span>AgriMarché</span>
+            <span>LinhoStyle</span>
           </div>
           <div className="header-actions">
             <button className="nav-btn secondary" onClick={() => navigate("/register")}>S'inscrire</button>

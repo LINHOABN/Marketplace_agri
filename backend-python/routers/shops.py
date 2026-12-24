@@ -41,7 +41,7 @@ async def get_shop(id: str, db: Session = Depends(get_db)):
                     "id": id,
                     "seller_id": id,
                     "name": f"Boutique de {user_res['full_name']}",
-                    "description": user_res["description"] or "Vendeur sur AgriMarché",
+                    "description": user_res["description"] or "Vendeur sur LinhoStyle",
                     "city": user_res["location"],
                     "logo_url": user_res["avatar_url"],
                     "avatar_url": user_res["avatar_url"],

@@ -203,7 +203,7 @@ export default function OrderTrackingPage() {
               </div>
               <div className="driver-info" style={{ flex: 1 }}>
                 <h4 style={{ margin: 0, fontSize: '14px' }}>{order.deliverer_name || "Livreur indépendant"}</h4>
-                <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>Votre livreur AgriMarché</p>
+                <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>Votre livreur LinhoStyle</p>
               </div>
               {order.deliverer_phone && (
                 <a href={`tel:${order.deliverer_phone}`} className="btn btn-icon" style={{ padding: '10px', background: 'var(--surface-hover)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

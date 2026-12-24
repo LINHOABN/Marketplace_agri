@@ -290,7 +290,7 @@ export default function ProductDetailPage() {
               )}
               <div className="seller-info-content">
                 <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 800, fontSize: "16px" }}>
-                  {product.vendor_name || product.seller_name || "Vendeur agrimarche"}{" "}
+                  {product.vendor_name || product.seller_name || "Vendeur LinhoStyle"}{" "}
                   {product.vendor_is_verified && <BadgeCheck size={18} color="#2E7D32" fill="#E8F5E9" />}
                 </div>
                 <div style={{ fontSize: "12px", color: "#666" }}>
@@ -362,7 +362,7 @@ export default function ProductDetailPage() {
             <div style={{ padding: '1.5rem', background: 'rgba(46, 125, 50, 0.05)', borderRadius: '12px', display: 'flex', gap: '12px', marginTop: '1rem' }}>
               <ShieldCheck color="var(--primary)" size={24} />
               <div>
-                <h5 style={{ margin: 0, fontWeight: 800, fontSize: '14px' }}>Garanti agrimarche</h5>
+                <h5 style={{ margin: 0, fontWeight: 800, fontSize: '14px' }}>Garanti LinhoStyle</h5>
                 <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>Votre paiement est sécurisé jusqu'à la réception de la marchandise.</p>
               </div>
             </div>

@@ -106,7 +106,7 @@ export default function MessengerPage() {
             </div>
 
             <h2 style={{ fontSize: "2rem", fontWeight: 900, marginBottom: "1rem", letterSpacing: '-0.04em' }}>
-              agrimarche <span style={{ color: 'var(--primary)' }}>Chat</span>
+              LinhoStyle <span style={{ color: 'var(--primary)' }}>Chat</span>
             </h2>
             <p style={{ maxWidth: '400px', fontSize: "1.1rem", color: "var(--text-muted)", lineHeight: 1.6 }}>
               Discutez directement avec les producteurs, ngociez les prix et organisez vos livraisons en toute scurit.
@@ -118,7 +118,7 @@ export default function MessengerPage() {
               </div>
               <div style={{ width: '1px', background: 'var(--border-color)' }}></div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: 'var(--primary)' }}>
-                <ShieldCheck size={18} /> AgriPay Protg
+                <ShieldCheck size={18} /> LinhoPay Protg
               </div>
             </div>
           </div>

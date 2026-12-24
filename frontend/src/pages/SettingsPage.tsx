@@ -127,7 +127,7 @@ export default function SettingsPage() {
                   <div className="row-icon"><ShoppingCart size={20} /></div>
                   <div className="row-info">
                     <h4>Devenir Vendeur</h4>
-                    <p>Vendez vos produits sur AgriMarché</p>
+                    <p>Vendez vos produits sur LinhoStyle</p>
                   </div>
                   <ChevronRight size={18} color="#CCC" />
                 </div>
@@ -175,11 +175,11 @@ export default function SettingsPage() {
         <section className="settings-group">
           <h3>Aide & Support</h3>
           <div className="settings-card">
-            <div className="settings-row clickable" onClick={() => window.open(`mailto:${systemSettings?.support_email || 'support@agrimarche.com'}`)}>
+            <div className="settings-row clickable" onClick={() => window.open(`mailto:${systemSettings?.support_email || 'support@linhostyle.cm'}`)}>
               <div className="row-icon"><User size={20} /></div>
               <div className="row-info">
                 <h4>Email Support</h4>
-                <p>{systemSettings?.support_email || "support@agrimarche.com"}</p>
+                <p>{systemSettings?.support_email || "support@linhostyle.cm"}</p>
               </div>
             </div>
             <div className="settings-row clickable" onClick={() => window.open(`tel:${systemSettings?.support_phone || '+237'}`)}>
@@ -199,7 +199,7 @@ export default function SettingsPage() {
           <button type="button" className="settings-action-btn delete" onClick={() => setShowDeleteModal(true)}>
             <Trash2 size={18} /> Supprimer le compte
           </button>
-          <div className="app-version">AgriMarché v{systemSettings?.app_version || '2.4.1'}</div>
+          <div className="app-version">LinhoStyle v{systemSettings?.app_version || '2.4.1'}</div>
         </section>
       </main>
 

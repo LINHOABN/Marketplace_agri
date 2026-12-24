@@ -325,7 +325,7 @@ export default function WalletPage() {
                   <p>
                     Autoriser le débit de{" "}
                     <strong>{parseFloat(customAmount).toLocaleString()} FCFA</strong>{" "}
-                    au profit de <strong>AgriMarché</strong> ?
+                    au profit de <strong>LinhoStyle</strong> ?
                   </p>
                   <p className="ussd-sub">Saisir votre code PIN (4 chiffres) :</p>
                   <input

@@ -214,7 +214,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
                 <div className="header-center" onClick={() => navigate("/feed")}>
                     <Leaf size={24} className="mobile-logo-icon" />
-                    <span className="global-logo-text">AgriMarché</span>
+                    <span className="global-logo-text">LinhoStyle</span>
                 </div>
                 <div className="header-right" style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, alignItems: 'center' }}>
                     <div
@@ -273,7 +273,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
             <aside className="bottom-nav permanent-collapsed-hover">
                 <div className="sidebar-brand-desktop" onClick={() => navigate("/feed")}>
                     <span className="logo-short"><Leaf size={28} /></span>
-                    <span className="logo-full">AgriMarché</span>
+                    <span className="logo-full">LinhoStyle</span>
                 </div>
 
                 {currentUser && (

@@ -73,7 +73,7 @@ const CAROUSEL_IMAGES = [
 
 const CAROUSEL_TEXTS = [
   {
-    title: "Rejoignez agrimarche",
+    title: "Rejoignez LinhoStyle",
     subtitle: "La plus grande communauté agricole du Cameroun.",
   },
   {
@@ -234,7 +234,7 @@ export default function RegisterPage() {
       <div className="register-form-container">
         <div className="register-logo">
           <Leaf size={32} color="#2E7D32" />
-          <span>agrimarche</span>
+          <span>LinhoStyle</span>
         </div>
         <div className="register-card">
           <h1 className="register-title">Créer un compte</h1>

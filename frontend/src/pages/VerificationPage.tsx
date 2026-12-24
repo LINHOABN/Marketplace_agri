@@ -95,7 +95,7 @@ export default function VerificationPage() {
                 <div style={{ background: 'rgba(var(--primary-rgb), 0.05)', padding: '1.5rem', borderRadius: 'var(--radius-md)', marginBottom: '2rem', display: 'flex', gap: '1rem', alignItems: 'center' }}>
                     <ShieldCheck color="var(--primary)" size={32} />
                     <p style={{ fontSize: '14px', margin: 0 }}>
-                        La vérification de votre compte augmente votre crédibilité sur AgriMarché et permet de sécuriser vos transactions.
+                        La vérification de votre compte augmente votre crédibilité sur LinhoStyle et permet de sécuriser vos transactions.
                     </p>
                 </div>
 

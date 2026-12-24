@@ -26,7 +26,7 @@ class CustomJSONResponse(JSONResponse):
     def render(self, content) -> bytes:
         return super().render(jsonable_encoder(content, custom_encoder={UUID: str}))
 
-app = FastAPI(title="AgriMarché API", version="2.0.0", default_response_class=CustomJSONResponse)
+app = FastAPI(title="LinhoStyle API", version="2.0.0", default_response_class=CustomJSONResponse)
 
 # Store socket users: userId (as string) -> Set of socketId
 socket_users: Dict[str, Set[str]] = {}
@@ -207,7 +207,7 @@ app.add_middleware(
 @app.get("/")
 async def root():
     return {
-        "message": "AgriMarché Python Backend is Running",
+        "message": "LinhoStyle Python Backend is Running",
         "status": "online",
         "version": "2.0.0"
     }

@@ -1,5 +1,5 @@
 # =============================================================================
-# routers/ai.py — AgriBot (assistant IA AgriMarché)
+# routers/ai.py — LinhoBot (assistant IA LinhoStyle)
 # =============================================================================
 
 from typing import List, Optional
@@ -41,7 +41,7 @@ async def chat_with_ai(
     current_user: Optional[dict] = Depends(get_optional_user),
 ):
     """
-    Envoie un message à AgriBot.
+    Envoie un message à LinhoBot.
     Auth optionnelle : si connecté, le bot connaît le rôle et un résumé d'activité.
     """
     user_context = ""

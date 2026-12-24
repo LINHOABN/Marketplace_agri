@@ -46,7 +46,7 @@ export default function DisputeCenter() {
         {" "}
         <CheckCircle size={80} color="#FF6600" /> <h2>Litige Transmis</h2>{" "}
         <p>
-          L'argent de la commande est bloqué. Un arbitre agrimarche reviendra
+          L'argent de la commande est bloqué. Un arbitre LinhoStyle reviendra
           vers vous sous 48h.
         </p>{" "}
         <button className="btn-back-home" onClick={() => navigate("/feed")}>

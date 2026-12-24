@@ -77,7 +77,7 @@ async def download_invoice(order_id: str, current_user: dict = Depends(get_curre
                 """), {"path": pdf_url, "inv_num": invoice_num, "amount": total_amount, "id": order_id})
                 db.commit()
 
-        return FileResponse(path=pdf_url, filename=f"Facture-AgriMarche-{order_id[:8]}.pdf", media_type="application/pdf")
+        return FileResponse(path=pdf_url, filename=f"Facture-LinhoStyle-{order_id[:8]}.pdf", media_type="application/pdf")
     except Exception as e:
         db.rollback()
         print(f"INVOICE ERROR: {e}")

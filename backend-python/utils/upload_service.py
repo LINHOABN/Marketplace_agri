@@ -110,7 +110,7 @@ async def save_bytes(
     prefix: str = "media",
 ) -> str:
     if is_blob_configured():
-        pathname = f"agrimarche/{prefix}/{filename}"
+        pathname = f"LinhoStyle/{prefix}/{filename}"
         return await asyncio.to_thread(
             upload_bytes_to_blob,
             content,

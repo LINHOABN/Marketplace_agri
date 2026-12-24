@@ -107,7 +107,7 @@ export default function LoginPage() {
           setError(detail || "Une erreur serveur est survenue. Veuillez réessayer plus tard.");
         }
       } else {
-        setError("Erreur de connexion : impossible d'atteindre les serveurs AgriMarché.");
+        setError("Erreur de connexion : impossible d'atteindre les serveurs LinhoStyle.");
       }
     } finally {
       setIsLoading(false);
@@ -118,12 +118,12 @@ export default function LoginPage() {
     <div className="login-standalone-container">
       <div className="login-logo" onClick={() => navigate("/")} style={{ cursor: "pointer" }}>
         <Leaf size={32} color="#2E7D32" />
-        <span>AgriMarché</span>
+        <span>LinhoStyle</span>
       </div>
 
       <div className="login-card">
         <h1 className="login-title">Connexion</h1>
-        <p className="login-subtitle">Accédez à votre compte AgriMarché</p>
+        <p className="login-subtitle">Accédez à votre compte LinhoStyle</p>
 
         {error && (
           <div className="login-error">
@@ -214,14 +214,14 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <div className="login-divider">Nouveau sur AgriMarché ?</div>
+      <div className="login-divider">Nouveau sur LinhoStyle ?</div>
 
       <button
         type="button"
         className="login-secondary-btn"
         onClick={() => navigate("/register")}
       >
-        Créer votre compte AgriMarché
+        Créer votre compte LinhoStyle
       </button>
     </div>
   );

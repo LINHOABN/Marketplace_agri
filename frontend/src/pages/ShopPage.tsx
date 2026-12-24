@@ -216,7 +216,7 @@ export default function ShopPage() {
                 return "Nouveau";
               })()}
             </strong>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Sur agrimarche</span>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Sur LinhoStyle</span>
           </div>
         </div>
       </footer>

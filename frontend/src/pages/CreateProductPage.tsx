@@ -359,7 +359,7 @@ export default function CreateProductPage() {
                 <BadgeCheck size={18} color="var(--primary)" />
                 <span style={{ fontWeight: 800, fontSize: '13px', color: 'var(--primary)' }}>Vendeur de confiance</span>
               </div>
-              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>agrimarche sécurisée toutes vos transactions.</p>
+              <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>LinhoStyle sécurise toutes vos transactions.</p>
             </div>
           </div>
         </aside>

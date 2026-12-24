@@ -270,7 +270,7 @@ export default function OrderCreationPage() {
                 >
                   <div className="method-icon wallet"><Wallet size={20} /></div>
                   <div className="method-info">
-                    <span className="method-name">Portefeuille AgriMarché</span>
+                    <span className="method-name">Portefeuille LinhoStyle</span>
                     <span className={`method-balance ${walletBalance < total ? 'low' : ''}`}>
                       Solde actuel: {walletBalance.toLocaleString()} FCFA
                     </span>
@@ -363,7 +363,7 @@ export default function OrderCreationPage() {
 
               <div className="security-guarantee">
                 <ShieldCheck size={20} />
-                <p>Paiement sécurisé par Séquestre AgriMarché. Le vendeur ne reçoit les fonds qu'après votre validation.</p>
+                <p>Paiement sécurisé par Séquestre LinhoStyle. Le vendeur ne reçoit les fonds qu'après votre validation.</p>
               </div>
             </div>
           </div>
