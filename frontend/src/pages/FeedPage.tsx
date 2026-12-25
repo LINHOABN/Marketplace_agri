@@ -16,12 +16,16 @@ import {
   Sprout,
   Egg,
   Lightbulb,
-  ShoppingBag
+  ShoppingBag,
+  ShoppingCart,
+  Bell,
+  ChevronDown
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import CompactProductCard from "../components/CompactProductCard";
 import Footer from "../components/Footer/Footer";
 import { usePersistentState } from "../hooks/usePersistentState";
+import { useUser } from "../hooks/useUser";
 import "./FeedPage.css";
 
 // ── Correspondance catégorie → icône par défaut ──────────────────────────────
@@ -84,6 +88,7 @@ const AGRI_TIPS = [
 
 export default function FeedPage() {
   const navigate = useNavigate();
+  const { currentUser, getAvatarSrc, getInitials } = useUser();
 
   // ── État ──────────────────────────────────────────────────────────────────────
   const [allProducts, setAllProducts] = useState<any[]>([]);
@@ -225,11 +230,37 @@ export default function FeedPage() {
   return (
     <div className="feed-page-wrapper">
 
-      {/* ── Barre de recherche sticky ─────────────────────────────────── */}
+      {/* ── Barre supérieure (Recherche + Panier + Notifications + Profil) ── */}
       <div className="feed-sticky-top">
-        <div className="search-pill" onClick={() => navigate("/search")} role="button" tabIndex={0}>
-          <Search size={16} />
-          <span>Rechercher un vêtement, chaussure, sac…</span>
+        <div className="feed-top-bar-inner">
+          <div className="search-pill" onClick={() => navigate("/search")} role="button" tabIndex={0}>
+            <Search size={16} color="#171717" />
+            <span>Rechercher un vêtement, chaussure, sac...</span>
+          </div>
+          <div className="feed-top-actions">
+            <button type="button" className="feed-top-icon-btn" aria-label="Commandes" onClick={() => navigate("/history")}>
+              <ShoppingCart size={20} />
+              <span className="feed-top-badge">0</span>
+            </button>
+            <button type="button" className="feed-top-icon-btn" aria-label="Notifications" onClick={() => navigate("/settings")}>
+              <Bell size={20} />
+              <span className="feed-top-badge">0</span>
+            </button>
+            <button
+              type="button"
+              className="feed-top-avatar-btn"
+              onClick={() => navigate(currentUser ? "/profile" : "/login")}
+            >
+              {currentUser?.avatar_url ? (
+                <img src={getAvatarSrc(currentUser.avatar_url) || ""} alt={currentUser.name} className="feed-top-avatar-img" />
+              ) : (
+                <span className="feed-top-avatar-initials">
+                  {currentUser ? getInitials(currentUser.name) : "?"}
+                </span>
+              )}
+              <ChevronDown size={14} color="#171717" />
+            </button>
+          </div>
         </div>
       </div>
 

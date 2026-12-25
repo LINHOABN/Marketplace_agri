@@ -274,7 +274,11 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
             <aside className="bottom-nav permanent-collapsed-hover">
                 <div className="sidebar-brand-desktop" onClick={() => navigate("/feed")}>
-                    <span className="logo-short"><ShoppingBag size={26} /></span>
+                    <span className="logo-short">
+                        <svg width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+                            <path d="M14 5.5C14 3.5 15.6 2 17.5 2C19.4 2 20.5 3.6 19.8 5.2C19.3 6.3 18 6.8 16.5 7.4L14 8.5M14 8.5L3.2 15.4C2.1 16.1 2.6 17.8 3.9 17.8H24.1C25.4 17.8 25.9 16.1 24.8 15.4L14 8.5Z" stroke="#D4B483" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                    </span>
                     <span className="logo-full">LinhoStyle</span>
                 </div>
 
