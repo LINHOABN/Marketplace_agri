@@ -441,6 +441,7 @@ def ensure_database_ready():
         "migrations.005_subscriptions_and_manual_payments",
         "migrations.006_orders_delivery_reports",
         "migrations.007_privacy_and_error_logs",
+        "migrations.008_manual_momo_unified",
     ):
         try:
             mod = importlib.import_module(module_name)

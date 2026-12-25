@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronLeft, Check, AlertTriangle, Clock, Smartphone, Upload, ShieldCheck } from "lucide-react";
+import { ChevronLeft, Check, AlertTriangle, Clock, ShieldCheck, Wallet } from "lucide-react";
 import api from "../api";
 import toast from "react-hot-toast";
+import ManualMomoPaymentBox from "../components/ManualMomoPaymentBox";
 
 export default function SellerSubscriptionPage() {
   const navigate = useNavigate();
@@ -11,28 +12,28 @@ export default function SellerSubscriptionPage() {
   const [subInfo, setSubInfo] = useState<any>(null);
   const [usage, setUsage] = useState<any>({ active_products: 0, hidden_products: 0 });
   const [requests, setRequests] = useState<any[]>([]);
+  const [walletBalance, setWalletBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
 
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
-  const [operator, setOperator] = useState<"mtn_momo" | "orange_money">("mtn_momo");
-  const [instructions, setInstructions] = useState<any>(null);
-  const [txRef, setTxRef] = useState("");
-  const [senderPhone, setSenderPhone] = useState("");
-  const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [showRechargeForm, setShowRechargeForm] = useState(false);
+  const [rechargeInput, setRechargeInput] = useState("");
+  const [rechargeAmount, setRechargeAmount] = useState<number | null>(null);
 
   const fetchAll = async () => {
     setLoading(true);
     try {
-      const [plansRes, meRes] = await Promise.all([
+      const [plansRes, meRes, walRes] = await Promise.all([
         api.get("/subscriptions/plans"),
         api.get("/subscriptions/me"),
+        api.get("/wallet/").catch(() => ({ data: { balance: 0 } })),
       ]);
       setPlans(plansRes.data.plans || []);
       setLaunchOfferEnabled(Boolean(plansRes.data.launch_offer_enabled));
       setSubInfo(meRes.data.subscription);
       setUsage(meRes.data.usage || { active_products: 0, hidden_products: 0 });
       setRequests(meRes.data.payment_requests || []);
+      setWalletBalance(Number(walRes.data?.balance || 0));
     } catch {
       toast.error("Impossible de charger votre abonnement.");
     } finally {
@@ -44,49 +45,17 @@ export default function SellerSubscriptionPage() {
     fetchAll();
   }, []);
 
-  const loadInstructions = async (planCode: string, op: "mtn_momo" | "orange_money") => {
-    setSelectedPlan(planCode);
-    setOperator(op);
-    try {
-      const res = await api.post("/subscriptions/payment-instructions", { plan_code: planCode, operator: op });
-      setInstructions(res.data.instructions);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.detail || "Erreur chargement instructions");
+  const handlePayWithWallet = async (planCode: string, price: number) => {
+    if (walletBalance < price) {
+      toast.error("Solde insuffisant. Rechargez votre compte ou payez par Mobile Money.");
+      return;
     }
-  };
-
-  const handleSubmitPayment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedPlan || !instructions) return;
-    setSubmitting(true);
     try {
-      let screenshotUrl: string | null = null;
-      if (screenshotFile) {
-        const fd = new FormData();
-        fd.append("file", screenshotFile);
-        const upRes = await api.post("/media/upload", fd);
-        screenshotUrl = upRes.data.url;
-      }
-
-      const res = await api.post("/subscriptions/manual-payment", {
-        plan_code: selectedPlan,
-        operator,
-        transaction_ref: txRef.trim(),
-        sender_phone: senderPhone.trim(),
-        reference_code: instructions.reference_code,
-        screenshot_url: screenshotUrl,
-      });
-      toast.success(res.data.message || "Demande envoyée !");
-      setSelectedPlan(null);
-      setInstructions(null);
-      setTxRef("");
-      setSenderPhone("");
-      setScreenshotFile(null);
+      const res = await api.post("/subscriptions/pay-with-wallet", { plan_code: planCode });
+      toast.success(res.data.message || "Abonnement activé !");
       fetchAll();
     } catch (err: any) {
-      toast.error(err?.response?.data?.detail || "Erreur lors de l'envoi");
-    } finally {
-      setSubmitting(false);
+      toast.error(err?.response?.data?.detail || "Impossible de payer avec le solde.");
     }
   };
 
@@ -94,11 +63,28 @@ export default function SellerSubscriptionPage() {
 
   return (
     <div className="dashboard-wrapper" style={{ maxWidth: "1000px", margin: "0 auto", padding: "20px" }}>
-      <header style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
+      <header style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px", flexWrap: "wrap" }}>
         <button onClick={() => navigate(-1)} className="back-btn-round">
           <ChevronLeft size={22} />
         </button>
         <h1 style={{ margin: 0, fontSize: "1.5rem", fontWeight: 900 }}>Mon Abonnement Vendeur</h1>
+        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+          <span style={{ fontSize: "13px", fontWeight: 700, background: "#FFFFFF", border: "1px solid #E8E1D7", padding: "8px 12px", borderRadius: "999px" }}>
+            <Wallet size={14} style={{ verticalAlign: "middle", marginRight: "6px" }} />
+            Solde : {walletBalance.toLocaleString()} FCFA
+          </span>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setSelectedPlan(null);
+              setShowRechargeForm(true);
+              setRechargeAmount(null);
+            }}
+          >
+            Recharger mon compte
+          </button>
+        </div>
       </header>
 
       {subInfo && (
@@ -165,67 +151,96 @@ export default function SellerSubscriptionPage() {
                 {p.code === "pro" && <li style={{ display: "flex", gap: "8px", alignItems: "center" }}><Check size={16} color="var(--primary)" /> Stats détaillées, promos & mise en avant Sponsorisé</li>}
               </ul>
               {p.price_fcfa > 0 && (
-                <button
-                  className="btn btn-primary"
-                  style={{ marginTop: "auto" }}
-                  onClick={() => loadInstructions(p.code, operator)}
-                >
-                  Choisir {p.name}
-                </button>
+                <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: "8px" }}>
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => {
+                      setShowRechargeForm(false);
+                      setRechargeAmount(null);
+                      setSelectedPlan(p.code);
+                    }}
+                  >
+                    Payer l'abonnement
+                  </button>
+                  {walletBalance >= p.price_fcfa && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => handlePayWithWallet(p.code, p.price_fcfa)}
+                    >
+                      Payer avec mon solde ({p.price_fcfa.toLocaleString()} F)
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           );
         })}
       </div>
 
-      {selectedPlan && instructions && (
-        <form onSubmit={handleSubmitPayment} style={{ background: "var(--surface)", border: "2px solid var(--primary)", borderRadius: "12px", padding: "20px", marginBottom: "28px" }}>
-          <h3 style={{ margin: "0 0 12px" }}>Paiement manuel Mobile Money ({selectedPlan.toUpperCase()})</h3>
-          <div style={{ display: "flex", gap: "10px", marginBottom: "16px" }}>
-            <button type="button" onClick={() => loadInstructions(selectedPlan, "mtn_momo")} className={operator === "mtn_momo" ? "btn btn-primary" : "btn btn-secondary"}>
-              <Smartphone size={16} /> MTN MoMo
+      {showRechargeForm && !rechargeAmount && (
+        <div style={{ background: "var(--surface)", border: "2px solid #A68A64", borderRadius: "14px", padding: "20px", marginBottom: "24px" }}>
+          <h3 style={{ margin: "0 0 12px" }}>Recharger mon compte</h3>
+          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", alignItems: "center" }}>
+            <input
+              type="number"
+              min={100}
+              className="form-input"
+              placeholder="Montant en FCFA (ex: 5000)"
+              value={rechargeInput}
+              onChange={(e) => setRechargeInput(e.target.value)}
+              style={{ maxWidth: "260px" }}
+            />
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                const amt = parseInt(rechargeInput, 10) || 0;
+                if (amt < 100) {
+                  toast.error("Montant minimum : 100 FCFA.");
+                  return;
+                }
+                setRechargeAmount(amt);
+              }}
+            >
+              Continuer
             </button>
-            <button type="button" onClick={() => loadInstructions(selectedPlan, "orange_money")} className={operator === "orange_money" ? "btn btn-primary" : "btn btn-secondary"}>
-              <Smartphone size={16} /> Orange Money
-            </button>
-          </div>
-
-          <div style={{ background: "#f8fafc", padding: "14px", borderRadius: "8px", marginBottom: "16px", fontSize: "14px", lineHeight: 1.7 }}>
-            <div><strong>Opérateur :</strong> {instructions.operator_label}</div>
-            <div><strong>Numéro à créditer :</strong> {instructions.recipient_number}</div>
-            <div><strong>Titulaire :</strong> {instructions.recipient_name}</div>
-            <div><strong>Montant exact :</strong> {instructions.amount_fcfa?.toLocaleString()} FCFA</div>
-            <div><strong>Référence :</strong> <code>{instructions.reference_code}</code></div>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px", marginBottom: "14px" }}>
-            <div>
-              <label style={{ display: "block", fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>Identifiant de transaction *</label>
-              <input type="text" required className="form-input" placeholder="Ex: MP241225.1234.A98765" value={txRef} onChange={(e) => setTxRef(e.target.value)} />
-            </div>
-            <div>
-              <label style={{ display: "block", fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>Votre numéro Mobile Money *</label>
-              <input type="tel" required className="form-input" placeholder="6XX XX XX XX" value={senderPhone} onChange={(e) => setSenderPhone(e.target.value)} />
-            </div>
-          </div>
-
-          <div style={{ marginBottom: "16px" }}>
-            <label style={{ display: "block", fontSize: "13px", fontWeight: 700, marginBottom: "4px" }}>Capture d'écran (facultative)</label>
-            <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", padding: "8px 14px", border: "1px dashed var(--border-color)", borderRadius: "8px", cursor: "pointer", fontSize: "13px" }}>
-              <Upload size={16} /> {screenshotFile ? screenshotFile.name : "Joindre une image"}
-              <input type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => setScreenshotFile(e.target.files?.[0] || null)} />
-            </label>
-          </div>
-
-          <div style={{ display: "flex", gap: "10px" }}>
-            <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? "Envoi..." : "Soumettre pour validation"}
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={() => { setSelectedPlan(null); setInstructions(null); }}>
+            <button type="button" className="btn btn-secondary" onClick={() => setShowRechargeForm(false)}>
               Annuler
             </button>
           </div>
-        </form>
+        </div>
+      )}
+
+      {showRechargeForm && rechargeAmount && (
+        <ManualMomoPaymentBox
+          requestType="recharge"
+          amountFcfa={rechargeAmount}
+          title={`Recharger mon compte (${rechargeAmount.toLocaleString()} FCFA)`}
+          onSubmitted={() => {
+            setShowRechargeForm(false);
+            setRechargeAmount(null);
+            setRechargeInput("");
+            fetchAll();
+          }}
+          onCancel={() => {
+            setShowRechargeForm(false);
+            setRechargeAmount(null);
+          }}
+        />
+      )}
+
+      {selectedPlan && (
+        <ManualMomoPaymentBox
+          requestType="subscription"
+          planCode={selectedPlan}
+          title={`Payer l'abonnement (${selectedPlan.toUpperCase()})`}
+          onSubmitted={() => {
+            setSelectedPlan(null);
+            fetchAll();
+          }}
+          onCancel={() => setSelectedPlan(null)}
+        />
       )}
 
       <div style={{ background: "var(--surface)", border: "1px solid var(--border-color)", borderRadius: "12px", padding: "20px" }}>
@@ -239,7 +254,7 @@ export default function SellerSubscriptionPage() {
             {requests.map((r) => (
               <div key={r.id} style={{ padding: "12px", border: "1px solid var(--border-color)", borderRadius: "8px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", fontSize: "13px" }}>
                 <div>
-                  <strong>{r.plan_code.toUpperCase()}</strong> — {r.amount_fcfa?.toLocaleString()} FCFA ({r.operator})
+                  <strong>{r.request_type === "recharge" ? "RECHARGE SOLDE" : (r.plan_code || "").toUpperCase()}</strong> — {(r.received_amount_fcfa || r.amount_fcfa)?.toLocaleString()} FCFA ({r.operator})
                   <div style={{ color: "var(--text-muted)", fontSize: "12px" }}>TX : {r.transaction_ref} • Réf : {r.reference_code}</div>
                   {r.rejection_reason && <div style={{ color: "#dc2626", fontSize: "12px" }}>Motif : {r.rejection_reason}</div>}
                 </div>

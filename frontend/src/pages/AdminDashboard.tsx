@@ -151,11 +151,11 @@ export default function AdminDashboard() {
             <ChevronRight size={20} />
           </div>
 
-          <div className="action-card primary clickable" style={{ flex: 1, minWidth: '300px', background: '#4F46E5', color: 'white' }} onClick={() => navigate("/admin/finance-simulator")}>
-            <div className="action-icon" style={{ background: 'rgba(255,255,255,0.2)' }}><Activity color="white" /></div>
+          <div className="action-card primary clickable" style={{ flex: 1, minWidth: '300px', background: '#A68A64', color: '#171717' }} onClick={() => navigate("/admin/subscriptions")}>
+            <div className="action-icon" style={{ background: 'rgba(23,23,23,0.12)' }}><Activity color="#171717" /></div>
             <div className="action-text">
-              <strong style={{ color: 'white' }}>Simulateur Financier</strong>
-              <span style={{ color: 'rgba(255,255,255,0.8)' }}>Valider les flux de paiement et d'escrow</span>
+              <strong style={{ color: '#171717' }}>Paiements Mobile Money & Abonnements</strong>
+              <span style={{ color: '#171717' }}>Valider les preuves MoMo / Orange et gérer les formules</span>
             </div>
             <ChevronRight size={20} />
           </div>

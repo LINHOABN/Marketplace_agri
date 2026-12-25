@@ -71,32 +71,14 @@ export default function PaymentPage() {
     setErrorMessage(null);
     try {
       const currentBalance = walletBalance ?? 0;
-      const missingAmount = order.total_price - currentBalance;
-
-      // 1. Si solde insuffisant, faire d'abord la recharge
-      if (missingAmount > 0) {
-        if (!rechargePhone.trim()) {
-          toast.error("Numéro Mobile Money requis");
-          setStatus("idle");
-          return;
-        }
-
-        // Étape USSD simulée : "Entrez votre code secret"
-        setStatus("ussd");
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-
-        setStatus("waiting"); // Retour au chargement pour la validation serveur
-
-        await api.post("/wallet/deposit", {
-          amount: missingAmount,
-          method: rechargeMethod === "momo" ? "MTN MoMo" : "Orange Money",
-          phone: rechargePhone
-        });
-
-        toast.success("Wallet rechargé avec succès !");
+      if (currentBalance < order.total_price) {
+        toast.error("Solde insuffisant. Veuillez recharger votre compte depuis votre portefeuille.");
+        setStatus("idle");
+        navigate("/wallet");
+        return;
       }
 
-      // 2. Lancer le paiement final par portefeuille
+      // Paiement par portefeuille (solde réel validé)
       await api.post("/payments/initiate", {
         order_id: order.id,
         amount: order.total_price,
