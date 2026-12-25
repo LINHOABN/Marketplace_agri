@@ -28,7 +28,7 @@ class LoginRequest(BaseModel):
 class RegisterRequest(BaseModel):
     name: Optional[str] = None
     full_name: Optional[str] = None
-    email: EmailStr
+    email: Optional[EmailStr] = None
     password: str
     phone: Optional[str] = None
     role: Optional[str] = "buyer"
@@ -135,13 +135,43 @@ async def login(req: LoginRequest, request: Request, db: Session = Depends(get_d
     return _token_response(db, dict(user), request)
 
 
+def _normalize_cm_phone(raw: Optional[str]) -> Optional[str]:
+    if not raw:
+        return None
+    cleaned = raw.strip()
+    digits = "".join(filter(str.isdigit, cleaned))
+    if len(digits) == 9:
+        return "+237" + digits
+    if len(digits) == 12 and digits.startswith("237"):
+        return "+" + digits
+    return cleaned
+
+
 @router.post("/register")
 async def register(req: RegisterRequest, request: Request, db: Session = Depends(get_db)):
-    display_name = req.name or req.full_name
+    display_name = (req.name or req.full_name or "").strip()
     if not display_name:
         raise HTTPException(status_code=400, detail="Le nom est obligatoire.")
     if not req.password or len(req.password) < 6:
         raise HTTPException(status_code=400, detail="Le mot de passe doit contenir au moins 6 caractères.")
+
+    norm_phone = _normalize_cm_phone(req.phone)
+    if not norm_phone and not req.email:
+        raise HTTPException(status_code=400, detail="Le numéro de téléphone est obligatoire.")
+
+    if norm_phone:
+        existing_phone = db.execute(
+            text("SELECT id FROM users WHERE phone = :phone LIMIT 1"),
+            {"phone": norm_phone},
+        ).first()
+        if existing_phone:
+            raise HTTPException(status_code=400, detail="Ce numéro de téléphone est déjà utilisé.")
+
+    email_value = str(req.email).strip().lower() if req.email else None
+    if not email_value:
+        digits = "".join(filter(str.isdigit, norm_phone or ""))
+        email_value = f"tel_{digits}@phone.linhostyle.cm"
+
     hashed_password = get_password_hash(req.password)
     new_user_id = str(uuid.uuid4())
     new_role_id = str(uuid.uuid4())
@@ -150,9 +180,9 @@ async def register(req: RegisterRequest, request: Request, db: Session = Depends
         user_params = {
             "id": new_user_id,
             "name": display_name,
-            "email": req.email,
+            "email": email_value,
             "password": hashed_password,
-            "phone": req.phone,
+            "phone": norm_phone,
             "location": req.location or "Cameroun",
         }
 

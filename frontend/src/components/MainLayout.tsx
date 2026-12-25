@@ -133,6 +133,10 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     }, [socket]);
 
     const openNotifications = () => {
+        if (!currentUser) {
+            navigate("/login", { state: { from: location.pathname } });
+            return;
+        }
         setShowNotifPanel(true);
         fetchNotifications();
     };

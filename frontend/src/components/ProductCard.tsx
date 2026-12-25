@@ -64,7 +64,7 @@ export default function ProductCard({ product, onDeleted }: ProductCardProps) {
     const token = sessionStorage.getItem("access_token");
     if (!token) {
       toast.error("Connectez-vous pour aimer ce produit.");
-      navigate("/login");
+      navigate("/login", { state: { from: `/product/${product.id}` } });
       return;
     }
 
@@ -90,7 +90,7 @@ export default function ProductCard({ product, onDeleted }: ProductCardProps) {
     const token = sessionStorage.getItem("access_token");
     if (!token) {
       toast.error("Connectez-vous pour discuter avec le vendeur.");
-      navigate("/login");
+      navigate("/login", { state: { from: `/product/${product.id}` } });
       return;
     }
     if (!product.seller_id) {

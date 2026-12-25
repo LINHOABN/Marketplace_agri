@@ -156,7 +156,7 @@ function App() {
 
         {/* --- ROUTES PRIVÉES (Acheteur / Vendeur / Livreur) --- */}
         {/* On entoure chaque page privée de <AppLayout> pour avoir le menu constant */}
-        <Route path="/feed" element={<AppLayout><FeedPage /></AppLayout>} />
+        <Route path="/feed" element={<MainLayout><FeedPage /></MainLayout>} />
 
 
         {/* Routes pour le chat (redirection vers messagerie) */}

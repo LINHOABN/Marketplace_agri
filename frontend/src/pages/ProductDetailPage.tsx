@@ -95,7 +95,7 @@ export default function ProductDetailPage() {
   const handleNegotiate = async () => {
     const token = sessionStorage.getItem("access_token") || localStorage.getItem("access_token");
     if (!token) {
-      navigate("/login");
+      navigate("/login", { state: { from: `/product/${product.id}` } });
       return;
     }
     const sellerId = product.seller_id || product.vendor_id;
@@ -350,7 +350,14 @@ export default function ProductDetailPage() {
                   <button
                     className="btn btn-primary btn-buy-detail"
                     disabled={product.quantity_available <= 0}
-                    onClick={() => navigate(`/order/create/${product.id}`, { state: { product } })}
+                    onClick={() => {
+                      const token = sessionStorage.getItem("access_token");
+                      if (!token) {
+                        navigate("/login", { state: { from: `/order/create/${product.id}` } });
+                        return;
+                      }
+                      navigate(`/order/create/${product.id}`, { state: { product } });
+                    }}
                   >
                     <ShoppingBag size={22} style={{ marginRight: "10px" }} />
                     Acheter maintenant

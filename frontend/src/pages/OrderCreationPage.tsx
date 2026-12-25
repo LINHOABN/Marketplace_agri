@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useParams } from "react-router-dom";
 import api from "../api";
 import {
   ChevronLeft,
@@ -23,26 +23,26 @@ import "./OrderCreationPage.css";
 export default function OrderCreationPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { productId } = useParams();
   const { getAvatarSrc } = useUser();
-  const [product] = useState<any>(location.state?.product || null);
+  const [product, setProduct] = useState<any>(location.state?.product || null);
+  const [loadingProduct, setLoadingProduct] = useState(!location.state?.product);
 
   useEffect(() => {
-    console.log("[DEBUG] OrderCreationPage location.state:", location.state);
-    console.log("[DEBUG] OrderCreationPage product:", product);
-  }, [location.state, product]);
-
-  // Rediriger si aucun produit n'est passé
-  useEffect(() => {
-    if (!product) {
-      navigate("/feed", { replace: true });
-    }
-  }, [product, navigate]);
+    if (product || !productId) return;
+    setLoadingProduct(true);
+    api.get(`/products/${productId}`)
+      .then((res) => setProduct(res.data))
+      .catch(() => navigate("/feed", { replace: true }))
+      .finally(() => setLoadingProduct(false));
+  }, [product, productId, navigate]);
 
   const [quantity, setQuantity] = useState(location.state?.negotiatedQuantity || 1);
   const [deliveryType, setDeliveryType] = useState<"pickup" | "delivery">(
     "pickup",
   );
-  const [address, setAddress] = useState("");
+  const [neighborhood, setNeighborhood] = useState("");
+  const [landmark, setLandmark] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<
     "momo" | "orange" | "wallet"
   >("wallet");
@@ -65,6 +65,7 @@ export default function OrderCreationPage() {
   }, []);
 
   // Calculs financiers
+  if (loadingProduct) return <div style={{ padding: "60px", textAlign: "center" }}>Chargement de l'article...</div>;
   if (!product) return null;
 
   const subtotal = (product.price || 0) * quantity;
@@ -76,6 +77,16 @@ export default function OrderCreationPage() {
     paymentMethod === "wallet" && walletBalance < total;
 
   const handleConfirmOrder = async () => {
+    if (deliveryType === "delivery") {
+      if (!neighborhood.trim() || !landmark.trim()) {
+        toast.error("Veuillez indiquer votre quartier et un point de repère pour la livraison.");
+        return;
+      }
+    }
+    const finalAddress = deliveryType === "delivery"
+      ? `${neighborhood.trim()} — Repère : ${landmark.trim()}`
+      : "Retrait vendeur";
+
     setLoading(true);
     try {
       const res = await api.post(
@@ -83,8 +94,7 @@ export default function OrderCreationPage() {
         {
           product_id: product.id,
           quantity,
-          delivery_address:
-            deliveryType === "delivery" ? address : "Retrait vendeur",
+          delivery_address: finalAddress,
           payment_method: paymentMethod,
           total_amount: total,
           delivery_lat: selectedCoords ? selectedCoords[0] : null,
@@ -211,25 +221,37 @@ export default function OrderCreationPage() {
 
               {deliveryType === "delivery" && (
                 <div className="address-input-wrapper animate-fade-in">
-                  <label>Adresse de livraison exacte <span style={{ color: 'red' }}>*</span></label>
+                  <label>Quartier de livraison <span style={{ color: 'red' }}>*</span></label>
+                  <div className="input-with-icon" style={{ marginBottom: '12px' }}>
+                    <MapPin size={18} />
+                    <input
+                      type="text"
+                      placeholder="Ex: Douala - Akwa, Yaoundé - Bastos..."
+                      value={neighborhood}
+                      onChange={(e) => setNeighborhood(e.target.value)}
+                    />
+                  </div>
+
+                  <label>Point de repère <span style={{ color: 'red' }}>*</span></label>
                   <div className="input-with-icon">
                     <MapPin size={18} />
                     <input
                       type="text"
-                      placeholder="Ex: Yaoundé, Quartier Bastos, Rue 1.025"
-                      value={address}
-                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="Ex: Face pharmacie du coin, après le carrefour..."
+                      value={landmark}
+                      onChange={(e) => setLandmark(e.target.value)}
                     />
                   </div>
 
                   <div style={{ marginTop: '10px', display: 'flex', gap: '10px' }}>
                     <button
+                      type="button"
                       className="btn btn-secondary"
                       style={{ flex: 1, fontSize: '12px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                       onClick={() => {
                         if (currPos) {
                           setSelectedCoords([currPos.lat, currPos.lng]);
-                          setAddress("Ma position actuelle");
+                          if (!neighborhood) setNeighborhood("Position GPS actuelle");
                           toast.success("Position GPS actuelle utilisée");
                         } else {
                           toast.error("GPS non disponible. Veuillez choisir sur la carte.");
@@ -239,6 +261,7 @@ export default function OrderCreationPage() {
                       <Navigation size={14} /> Ma position GPS
                     </button>
                     <button
+                      type="button"
                       className="btn btn-secondary"
                       style={{ flex: 1, fontSize: '12px', padding: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
                       onClick={() => setShowPicker(true)}

@@ -14,7 +14,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [identifierType, setIdentifierType] = useState<"email" | "phone">(
-    "email",
+    "phone",
   );
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -219,7 +219,7 @@ export default function LoginPage() {
       <button
         type="button"
         className="login-secondary-btn"
-        onClick={() => navigate("/register")}
+        onClick={() => navigate("/register", { state: location.state })}
       >
         Créer votre compte LinhoStyle
       </button>

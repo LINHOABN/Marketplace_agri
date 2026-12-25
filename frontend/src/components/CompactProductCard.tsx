@@ -28,7 +28,7 @@ export default function CompactProductCard({ product }: CompactProductCardProps)
         const token = sessionStorage.getItem("access_token");
         if (!token) {
             toast.error("Connectez-vous pour aimer ce produit.");
-            navigate("/login");
+            navigate("/login", { state: { from: `/product/${product.id}` } });
             return;
         }
 
