@@ -47,19 +47,27 @@ def upload_bytes_to_blob(
         else:
             headers["x-content-type"] = content_type
 
-    url = f"{BLOB_API_BASE}/{pathname.lstrip('/')}"
+    clean_pathname = pathname.lstrip("/")
+    url_query = f"{BLOB_API_BASE}/?pathname={quote(clean_pathname, safe='/')}"
+    url_path = f"{BLOB_API_BASE}/{clean_pathname}"
     preferred_access = os.getenv("BLOB_ACCESS", "private").strip().lower() or "private"
 
     with httpx.Client(timeout=DEFAULT_TIMEOUT) as client:
-        response = _put_blob(client, url, headers, data, preferred_access)
+        response = _put_blob(client, url_query, headers, data, preferred_access)
+        if response.status_code == 400 and "invalid pathname" in response.text.lower():
+            response = _put_blob(client, url_path, headers, data, preferred_access)
         if response.status_code == 400 and "public store" in response.text.lower() and preferred_access == "private":
-            response = _put_blob(client, url, headers, data, "public")
+            response = _put_blob(client, url_query, headers, data, "public")
+            if response.status_code == 400 and "invalid pathname" in response.text.lower():
+                response = _put_blob(client, url_path, headers, data, "public")
         elif response.status_code == 400 and "private store" in response.text.lower() and preferred_access == "public":
-            response = _put_blob(client, url, headers, data, "private")
+            response = _put_blob(client, url_query, headers, data, "private")
+            if response.status_code == 400 and "invalid pathname" in response.text.lower():
+                response = _put_blob(client, url_path, headers, data, "private")
 
         if response.status_code != 200:
             print(f"!!! VERCEL BLOB ERROR {response.status_code} !!!")
-            print(f"URL: {url}")
+            print(f"URL: {response.request.url}")
             print(f"Response: {response.text}")
             response.raise_for_status()
         result = response.json()
