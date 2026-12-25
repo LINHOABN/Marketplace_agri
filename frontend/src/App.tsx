@@ -62,6 +62,7 @@ const AdminWalletPage = lazy(() => import("./pages/AdminWalletPage"));
 const FinanceSimulatorPage = lazy(() => import("./pages/FinanceSimulatorPage"));
 const SellerSubscriptionPage = lazy(() => import("./pages/SellerSubscriptionPage"));
 const AdminSubscriptionsPage = lazy(() => import("./pages/AdminSubscriptionsPage"));
+const LegalPage = lazy(() => import("./pages/LegalPage"));
 
 import api from "./api";
 
@@ -150,6 +151,15 @@ function App() {
         <Route path="/" element={<PublicOnlyRoute><WelcomePage /></PublicOnlyRoute>} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/terms" element={<LegalPage type="terms" />} />
+        <Route path="/legal" element={<LegalPage type="terms" />} />
+        <Route path="/privacy" element={<LegalPage type="privacy" />} />
+        <Route path="/seller-rules" element={<LegalPage type="seller-rules" />} />
+        <Route path="/shipping-returns" element={<LegalPage type="shipping-returns" />} />
+        <Route path="/contact" element={<LegalPage type="contact" />} />
+        <Route path="/about" element={<LegalPage type="about" />} />
+        <Route path="/faq" element={<LegalPage type="faq" />} />
+        <Route path="/help" element={<LegalPage type="faq" />} />
 
         <Route path="/product/:id" element={<MainLayout><ProductDetailPage /></MainLayout>} />
         <Route path="/shop/:id" element={<MainLayout><ShopPage /></MainLayout>} />

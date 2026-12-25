@@ -44,7 +44,7 @@ except Exception as _bootstrap_err:
     _logging.getLogger("main").error("Database bootstrap error at startup: %s", _bootstrap_err)
 
 from routers import feed, auth, media, products, posts, chat, orders, payments, wallet, ai, search, seller, shops, notifications, disputes, invoices, delivery, admin, system, admin_tips, categories, simulator, subscriptions, reports
-from fastapi import APIRouter
+from fastapi import APIRouter, Request, HTTPException, Depends
 
 api_router = APIRouter(prefix="/api")
 
@@ -76,6 +76,14 @@ api_router.include_router(categories.router)
 api_router.include_router(simulator.router)
 api_router.include_router(subscriptions.router)
 api_router.include_router(reports.router)
+
+@api_router.get("/admin/error-logs")
+async def get_error_logs(current_user: dict = Depends(__import__("dependencies").is_admin), db = Depends(__import__("database").get_db)):
+    from sqlalchemy import text as _sql_text
+    rows = db.execute(
+        _sql_text("SELECT id, method, path, status_code, error_message, created_at FROM error_logs ORDER BY created_at DESC LIMIT 100")
+    ).mappings().all()
+    return [dict(r) for r in rows]
 
 app.include_router(api_router)
 
@@ -213,6 +221,40 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def error_logging_middleware(request, call_next):
+    try:
+        response = await call_next(request)
+        if response.status_code >= 500:
+            try:
+                from database import SessionLocal
+                from sqlalchemy import text as _sql_text
+                db = SessionLocal()
+                db.execute(
+                    _sql_text("INSERT INTO error_logs (method, path, status_code, error_message) VALUES (:m, :p, :s, :msg)"),
+                    {"m": request.method, "p": str(request.url.path)[:500], "s": response.status_code, "msg": "HTTP 5xx response"},
+                )
+                db.commit()
+                db.close()
+            except Exception:
+                pass
+        return response
+    except Exception as exc:
+        try:
+            from database import SessionLocal
+            from sqlalchemy import text as _sql_text
+            db = SessionLocal()
+            db.execute(
+                _sql_text("INSERT INTO error_logs (method, path, status_code, error_message) VALUES (:m, :p, 500, :msg)"),
+                {"m": request.method, "p": str(request.url.path)[:500], "msg": str(exc)[:1000]},
+            )
+            db.commit()
+            db.close()
+        except Exception:
+            pass
+        raise
+
 
 @app.get("/")
 async def root():

@@ -33,6 +33,8 @@ class RegisterRequest(BaseModel):
     phone: Optional[str] = None
     role: Optional[str] = "buyer"
     location: Optional[str] = None
+    consent_terms: Optional[bool] = None
+    marketing_opt_in: bool = False
 
 
 class SwitchRoleRequest(BaseModel):
@@ -172,6 +174,12 @@ async def register(req: RegisterRequest, request: Request, db: Session = Depends
         digits = "".join(filter(str.isdigit, norm_phone or ""))
         email_value = f"tel_{digits}@phone.linhostyle.cm"
 
+    if req.consent_terms is False:
+        raise HTTPException(
+            status_code=400,
+            detail="Vous devez accepter les conditions d'utilisation et la politique de confidentialité.",
+        )
+
     hashed_password = get_password_hash(req.password)
     new_user_id = str(uuid.uuid4())
     new_role_id = str(uuid.uuid4())
@@ -184,12 +192,14 @@ async def register(req: RegisterRequest, request: Request, db: Session = Depends
             "password": hashed_password,
             "phone": norm_phone,
             "location": req.location or "Cameroun",
+            "consent_terms": True if req.consent_terms is None else bool(req.consent_terms),
+            "marketing_opt_in": bool(req.marketing_opt_in),
         }
 
         # 1. Création de l'utilisateur avec ID explicite
         user_query = text("""
-            INSERT INTO users (id, full_name, email, password_hash, phone, location, created_at)
-            VALUES (:id, :name, :email, :password, :phone, :location, NOW())
+            INSERT INTO users (id, full_name, email, password_hash, phone, location, consent_terms, consent_accepted_at, marketing_opt_in, created_at)
+            VALUES (:id, :name, :email, :password, :phone, :location, :consent_terms, NOW(), :marketing_opt_in, NOW())
             RETURNING id, full_name, email
         """)
         user_res = db.execute(user_query, user_params).mappings().first()
@@ -644,3 +654,70 @@ async def update_location(
         db.rollback()
         print(f"Location update error: {e}")
         return {"success": False}
+
+
+@router.get("/me/export-data")
+async def export_my_data(
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Loi camerounaise n° 2024/017 — Droit d'accès et portabilité des données personnelles."""
+    uid = current_user["id"]
+    user_row = db.execute(
+        text("""
+            SELECT id, full_name, email, phone, location, is_verified,
+                   consent_terms, consent_accepted_at, marketing_opt_in, created_at
+            FROM users WHERE id = CAST(:uid AS uuid)
+        """),
+        {"uid": uid},
+    ).mappings().first()
+    orders_rows = db.execute(
+        text("""
+            SELECT id, status, total_amount, delivery_address, payment_method, created_at
+            FROM orders WHERE buyer_id = CAST(:uid AS uuid) ORDER BY created_at DESC LIMIT 100
+        """),
+        {"uid": uid},
+    ).mappings().all()
+    return {
+        "user": dict(user_row) if user_row else {},
+        "orders": [dict(o) for o in orders_rows],
+    }
+
+
+@router.delete("/me/delete-account")
+async def delete_my_account(
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Loi camerounaise n° 2024/017 — Droit à l'effacement : anonymisation sans casser l'historique comptable."""
+    uid = current_user["id"]
+    anon_tag = str(uid).replace("-", "")[:12]
+    try:
+        db.execute(
+            text("""
+                UPDATE users
+                SET full_name = 'Compte supprimé',
+                    email = :anon_email,
+                    phone = NULL,
+                    password_hash = :anon_pw,
+                    avatar_url = NULL,
+                    id_card_url = NULL,
+                    selfie_url = NULL,
+                    description = NULL,
+                    is_active = FALSE,
+                    marketing_opt_in = FALSE,
+                    updated_at = NOW()
+                WHERE id = CAST(:uid AS uuid)
+            """),
+            {
+                "uid": uid,
+                "anon_email": f"deleted_{anon_tag}@deleted.linhostyle.cm",
+                "anon_pw": get_password_hash(str(uuid.uuid4())),
+            },
+        )
+        revoke_all_sessions(db, uid)
+        db.commit()
+        return {"success": True, "message": "Votre compte et vos données personnelles ont été supprimés."}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Erreur lors de la suppression du compte : {e}")

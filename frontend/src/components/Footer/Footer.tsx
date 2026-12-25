@@ -11,10 +11,10 @@ const Footer: React.FC = () => {
                         <h3>À propos de LinhoStyle</h3>
                         <ul>
                             <li><a href="/about">Qui sommes-nous ?</a></li>
-                            <li><a href="/mission">Notre mission</a></li>
                             <li><a href="/terms">Conditions d'utilisation</a></li>
                             <li><a href="/privacy">Politique de confidentialité</a></li>
-                            <li><a href="/legal">Mentions légales</a></li>
+                            <li><a href="/seller-rules">Règles des vendeurs</a></li>
+                            <li><a href="/shipping-returns">Livraison et retours</a></li>
                         </ul>
                     </div>
 

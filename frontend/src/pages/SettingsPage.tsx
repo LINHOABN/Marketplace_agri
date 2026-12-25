@@ -193,6 +193,28 @@ export default function SettingsPage() {
         </section>
 
         <section className="settings-group actions">
+          <button
+            type="button"
+            className="settings-action-btn"
+            style={{ background: "#F5F0E8", color: "#171717", border: "1px solid #E8E1D7" }}
+            onClick={async () => {
+              try {
+                const res = await api.get("/auth/me/export-data");
+                const blob = new Blob([JSON.stringify(res.data, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "linhostyle-mes-donnees.json";
+                a.click();
+                URL.revokeObjectURL(url);
+                toast.success("Vos données personnelles ont été téléchargées.");
+              } catch {
+                toast.error("Impossible d'exporter vos données.");
+              }
+            }}
+          >
+            <Shield size={18} /> Exporter mes données (Loi 2024/017)
+          </button>
           <button type="button" className="settings-action-btn logout" onClick={handleLogout}>
             <LogOut size={18} /> Se déconnecter
           </button>
@@ -208,9 +230,23 @@ export default function SettingsPage() {
           <div className="modal-content danger">
             <Shield size={40} color="#dc2626" />
             <h3>Supprimer mon compte ?</h3>
-            <p>Attention, cette action supprimera toutes vos données de manière irréversible.</p>
+            <p>Conformément à la loi n° 2024/017, vos données personnelles seront anonymisées et vos sessions fermées de manière irréversible.</p>
             <div className="modal-btns">
-              <button className="btn-confirm-final" onClick={() => { toast.success("Compte supprimé"); navigate("/login"); }}>Confirmer</button>
+              <button
+                className="btn-confirm-final"
+                onClick={async () => {
+                  try {
+                    await api.delete("/auth/me/delete-account");
+                    sessionStorage.clear();
+                    toast.success("Compte supprimé");
+                    navigate("/login", { replace: true });
+                  } catch {
+                    toast.error("Erreur lors de la suppression du compte");
+                  }
+                }}
+              >
+                Confirmer
+              </button>
               <button className="btn-cancel-modal" onClick={() => setShowDeleteModal(false)}>Annuler</button>
             </div>
           </div>

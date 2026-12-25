@@ -58,6 +58,8 @@ export default function RegisterPage() {
       name: "",
       phone: "",
       password: "",
+      consent_terms: false,
+      marketing_opt_in: false,
     },
     mode: "onTouched",
   });
@@ -71,6 +73,8 @@ export default function RegisterPage() {
         name: data.name,
         phone: cleanPhone,
         password: data.password,
+        consent_terms: Boolean(data.consent_terms),
+        marketing_opt_in: Boolean(data.marketing_opt_in),
       });
       const { access_token, refresh_token, session_id, user } = response.data;
       if (access_token) {
@@ -230,6 +234,38 @@ export default function RegisterPage() {
                   {errors.password.message as string}
                 </span>
               )}
+            </div>
+            <div className="register-field" style={{ gap: "8px", marginTop: "4px" }}>
+              <label style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "13px", color: "#171717", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  {...register("consent_terms", {
+                    required: "Vous devez accepter les conditions et la politique de confidentialité.",
+                  })}
+                  style={{ marginTop: "3px" }}
+                />
+                <span>
+                  J'accepte les{" "}
+                  <Link to="/terms" style={{ color: "#A68A64", fontWeight: 700 }}>conditions d'utilisation</Link>{" "}
+                  et la{" "}
+                  <Link to="/privacy" style={{ color: "#A68A64", fontWeight: 700 }}>politique de confidentialité</Link>{" "}
+                  (Loi n° 2024/017).
+                </span>
+              </label>
+              {errors.consent_terms && (
+                <span className="field-error-msg">
+                  {errors.consent_terms.message as string}
+                </span>
+              )}
+
+              <label style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "13px", color: "#5E5A54", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  {...register("marketing_opt_in")}
+                  style={{ marginTop: "3px" }}
+                />
+                <span>J'accepte de recevoir les nouveautés et offres LinhoStyle (facultatif).</span>
+              </label>
             </div>
             <div className="form-navigation">
               <button
