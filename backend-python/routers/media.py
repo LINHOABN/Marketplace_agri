@@ -1,9 +1,36 @@
-from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
+from urllib.parse import urlparse
+import httpx
+from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Query
+from fastapi.responses import Response
 
 from dependencies import get_current_user
 from utils.upload_service import save_uploaded_file
+from utils.blob_storage import BLOB_READ_WRITE_TOKEN
 
 router = APIRouter(prefix="/media", tags=["media"])
+
+
+@router.get("/blob")
+async def proxy_private_blob(url: str = Query(...)):
+    """Proxy sécurisé pour lire les fichiers stockés sur un store Vercel Blob privé."""
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or not parsed.netloc.endswith(".blob.vercel-storage.com"):
+        raise HTTPException(status_code=400, detail="URL Blob invalide.")
+
+    headers = {}
+    if BLOB_READ_WRITE_TOKEN:
+        headers["Authorization"] = f"Bearer {BLOB_READ_WRITE_TOKEN}"
+
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        resp = await client.get(url, headers=headers, follow_redirects=True)
+        if resp.status_code != 200:
+            raise HTTPException(status_code=resp.status_code, detail="Fichier introuvable.")
+        content_type = resp.headers.get("content-type", "application/octet-stream")
+        return Response(
+            content=resp.content,
+            media_type=content_type,
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
 
 
 @router.post("/upload")

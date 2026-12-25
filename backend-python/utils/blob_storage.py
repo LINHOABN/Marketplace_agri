@@ -4,6 +4,7 @@ Configurez BLOB_READ_WRITE_TOKEN dans .env (depuis le dashboard Vercel > Storage
 """
 import os
 from typing import Optional
+from urllib.parse import quote
 
 import httpx
 
@@ -17,33 +18,41 @@ def is_blob_configured() -> bool:
     return bool(BLOB_READ_WRITE_TOKEN)
 
 
+def _put_blob(client: httpx.Client, url: str, headers: dict, data: bytes, access_mode: str) -> httpx.Response:
+    req_headers = {**headers, "x-access": access_mode, "access": access_mode}
+    return client.put(url, headers=req_headers, content=data)
+
+
 def upload_bytes_to_blob(
     data: bytes,
     pathname: str,
     content_type: Optional[str] = None,
 ) -> str:
-    """Upload vers Vercel Blob. Retourne l'URL publique HTTPS."""
+    """Upload vers Vercel Blob (privé ou public). Retourne une URL exploitable par le navigateur."""
     if not is_blob_configured():
         raise RuntimeError("BLOB_READ_WRITE_TOKEN non configuré")
 
     headers = {
         "Authorization": f"Bearer {BLOB_READ_WRITE_TOKEN}",
         "x-api-version": BLOB_API_VERSION,
-        "access": "private",
         "x-add-random-suffix": "1",
     }
     if content_type:
-        # Simplification des types pour Vercel Blob
         if "jfif" in content_type.lower():
             headers["x-content-type"] = "image/jpeg"
         else:
             headers["x-content-type"] = content_type
 
-    print(f"[DEBUG] Vercel Blob Access requested: {headers.get('access')}")
     url = f"{BLOB_API_BASE}/{pathname.lstrip('/')}"
+    preferred_access = os.getenv("BLOB_ACCESS", "private").strip().lower() or "private"
 
     with httpx.Client(timeout=DEFAULT_TIMEOUT) as client:
-        response = client.put(url, headers=headers, content=data)
+        response = _put_blob(client, url, headers, data, preferred_access)
+        if response.status_code == 400 and "public store" in response.text.lower() and preferred_access == "private":
+            response = _put_blob(client, url, headers, data, "public")
+        elif response.status_code == 400 and "private store" in response.text.lower() and preferred_access == "public":
+            response = _put_blob(client, url, headers, data, "private")
+
         if response.status_code != 200:
             print(f"!!! VERCEL BLOB ERROR {response.status_code} !!!")
             print(f"URL: {url}")
@@ -54,4 +63,7 @@ def upload_bytes_to_blob(
     blob_url = result.get("url")
     if not blob_url:
         raise RuntimeError(f"Réponse Vercel Blob invalide ({response.status_code}): {response.text}")
+
+    if ".private.blob.vercel-storage.com" in blob_url:
+        return f"/api/media/blob?url={quote(blob_url, safe='')}"
     return blob_url
