@@ -35,6 +35,12 @@ socket_users: Dict[str, Set[str]] = {}
 app.state.sio = sio
 app.state.socket_users = socket_users
 
+from services.db_bootstrap import ensure_database_ready
+
+@app.on_event("startup")
+def on_startup():
+    ensure_database_ready()
+
 from routers import feed, auth, media, products, posts, chat, orders, payments, wallet, ai, search, seller, shops, notifications, disputes, invoices, delivery, admin, system, admin_tips, categories, simulator, subscriptions
 from fastapi import APIRouter
 
