@@ -77,5 +77,5 @@ def upload_bytes_to_blob(
         raise RuntimeError(f"Réponse Vercel Blob invalide ({response.status_code}): {response.text}")
 
     if ".private.blob.vercel-storage.com" in blob_url:
-        return f"/api/media/blob?url={quote(blob_url, safe='')}"
+        return f"/media/blob?url={quote(blob_url, safe='')}"
     return blob_url

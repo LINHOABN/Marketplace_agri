@@ -56,7 +56,10 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const getAvatarSrc = (avatarUrl?: string | null): string | null => {
     if (!avatarUrl) return null;
     if (avatarUrl.startsWith("http")) return avatarUrl;
-    if (avatarUrl.startsWith("/uploads")) return avatarUrl;
+    if (avatarUrl.startsWith("/api/") && API_URL.endsWith("/api")) {
+      return `${API_URL.slice(0, -4)}${avatarUrl}`;
+    }
+    if (avatarUrl.startsWith("/uploads")) return `${API_URL}${avatarUrl}`;
     return `${API_URL}${avatarUrl}`;
   };
 

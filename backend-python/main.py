@@ -55,6 +55,7 @@ async def get_version():
 api_router.include_router(feed.router)
 api_router.include_router(auth.router)
 api_router.include_router(media.router)
+app.include_router(media.router)  # Fallback si une URL contient déjà /api/media/blob avec API_URL=/api
 api_router.include_router(products.router)
 api_router.include_router(posts.router)
 api_router.include_router(chat.router, prefix="/chat")
