@@ -1,6 +1,19 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, MapPin, Leaf, ArrowRight, ChevronRight } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  ShoppingBag,
+  ArrowRight,
+  ChevronRight,
+  Heart,
+  User,
+  ShieldCheck,
+  Truck,
+  Headphones,
+  Award,
+  Crown,
+} from "lucide-react";
 import api from "../api";
 import CompactProductCard from "../components/CompactProductCard";
 import Footer from "../components/Footer/Footer";
@@ -14,7 +27,7 @@ type FeedItem = {
   image?: string;
   media_url?: string;
   created_at: string;
-  item_type: 'product' | 'post';
+  item_type: "product" | "post";
   shop_name?: string;
   author_name?: string;
   author_avatar?: string;
@@ -48,10 +61,10 @@ export default function WelcomePage() {
     try {
       const res = await api.get(`/feed?page=${pageNum}&limit=${LIMIT}`);
       const newItems: FeedItem[] = (res.data.items || []).filter(
-        (item: FeedItem) => item.item_type === 'product'
+        (item: FeedItem) => item.item_type === "product"
       );
       if (newItems.length < LIMIT) setHasMore(false);
-      setItems(prev => replace ? newItems : [...prev, ...newItems]);
+      setItems((prev) => (replace ? newItems : [...prev, ...newItems]));
     } catch (err) {
       console.error("Failed to fetch feed:", err);
     } finally {
@@ -64,7 +77,6 @@ export default function WelcomePage() {
     fetchFeed(1, true);
   }, [fetchFeed]);
 
-  // Infinite scroll: load next page when user scrolls near the right end
   const handleLaneScroll = useCallback(() => {
     const lane = laneRef.current;
     if (!lane || loadingMore || !hasMore) return;
@@ -85,130 +97,221 @@ export default function WelcomePage() {
   }, [handleLaneScroll]);
 
   return (
-    <div className="booking-welcome-container">
-      {/* Navigation Header */}
-      <nav className="booking-header">
-        <div className="header-content">
-          <div className="brand" onClick={() => navigate("/")}>
-            <Leaf size={32} className="brand-icon" />
+    <div className="luxury-welcome">
+      {/* Top Luxury Navbar */}
+      <header className="lw-header">
+        <div className="lw-header-inner">
+          <div className="lw-brand" onClick={() => navigate("/")}>
+            <ShoppingBag size={26} color="#A68A64" />
             <span>LinhoStyle</span>
           </div>
-          <div className="header-actions">
-            <button className="nav-btn secondary" onClick={() => navigate("/register")}>S'inscrire</button>
-            <button className="nav-btn primary" onClick={() => navigate("/login")}>Connexion</button>
+
+          <nav className="lw-nav-links">
+            <button type="button" className="lw-nav-pill active" onClick={() => navigate("/")}>
+              Accueil
+            </button>
+            <button type="button" className="lw-nav-link" onClick={() => navigate("/feed")}>
+              Boutique
+            </button>
+            <button type="button" className="lw-nav-link" onClick={() => navigate("/search")}>
+              Catégories
+            </button>
+            <button type="button" className="lw-nav-link" onClick={() => navigate("/about")}>
+              À propos
+            </button>
+            <button type="button" className="lw-nav-link" onClick={() => navigate("/contact")}>
+              Contact
+            </button>
+          </nav>
+
+          <div className="lw-header-actions">
+            <button type="button" className="lw-icon-btn" aria-label="Rechercher" onClick={() => navigate("/search")}>
+              <Search size={19} />
+            </button>
+            <button type="button" className="lw-icon-btn" aria-label="Favoris" onClick={() => navigate("/feed")}>
+              <Heart size={19} />
+            </button>
+            <button type="button" className="lw-icon-btn" aria-label="Commandes" onClick={() => navigate("/history")}>
+              <ShoppingBag size={19} />
+            </button>
+            <button type="button" className="lw-login-btn" onClick={() => navigate("/login")}>
+              <User size={16} />
+              <span>Connexion</span>
+            </button>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* Hero Section */}
-      <section className="booking-hero">
-        <div className="hero-content">
-          <h1>Le meilleur de la terre, en un clic.</h1>
-          <p>La première plateforme agricole du Cameroun pour acheter et vendre en toute confiance.</p>
+      {/* Editorial Hero Section */}
+      <section className="lw-hero">
+        <div className="lw-hero-inner">
+          <div className="lw-hero-copy">
+            <div className="lw-hero-badge">
+              <Crown size={14} color="#A68A64" />
+              <span>Mode • Élégance • Confiance</span>
+            </div>
+
+            <h1>
+              Le meilleur de la <em>mode</em>, en un clic.
+            </h1>
+
+            <p className="lw-hero-subtitle">
+              La première plateforme e-commerce du Cameroun pour acheter et vendre en toute confiance.
+            </p>
+
+            {/* Pill Search Bar */}
+            <div className="lw-search-bar">
+              <div className="lw-search-input">
+                <Search size={18} color="#77736D" />
+                <input
+                  type="text"
+                  placeholder="Robes, Chaussures, Sacs, Beauté..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                />
+              </div>
+              <div className="lw-search-divider" />
+              <div className="lw-search-region">
+                <MapPin size={18} color="#77736D" />
+                <input
+                  type="text"
+                  placeholder="Toutes les villes"
+                  value={regionQuery}
+                  onChange={(e) => setRegionQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+                />
+              </div>
+              <button type="button" className="lw-search-submit" onClick={handleSearch}>
+                Découvrir <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+
+          <div className="lw-hero-visual">
+            <img
+              src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80"
+              alt="Mode élégante LinhoStyle"
+              className="lw-hero-img"
+            />
+          </div>
         </div>
       </section>
 
-      {/* Search Bar */}
-      <div className="search-bar-wrapper">
-        <div className="search-bar-container">
-          <div className="search-field">
-            <Search size={24} className="field-icon" />
-            <input
-              type="text"
-              placeholder="Tomates, Volaille, Engrais..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-            />
-          </div>
-          <div className="search-field border-left">
-            <MapPin size={24} className="field-icon" />
-            <input
-              type="text"
-              placeholder="Toutes les régions"
-              value={regionQuery}
-              onChange={(e) => setRegionQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-            />
-          </div>
-          <button className="search-submit-btn" onClick={handleSearch}>
-            Découvrir
-          </button>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <main className="booking-main-content" style={{ flex: 1 }}>
-        {/* Featured Section */}
-        <section className="featured-section">
-          <div className="section-header">
-            <div>
-              <h2>Publications Récentes</h2>
-              <p style={{ color: 'var(--agri-text-muted)' }}>Découvrez les nouveautés de nos producteurs</p>
-            </div>
-            <button className="view-btn" style={{ fontSize: '16px' }} onClick={() => navigate("/search/results")}>
-              Tout voir <ArrowRight size={18} />
+      {/* Main Content on Cream Background */}
+      <main className="lw-main">
+        {/* Split Row: Publications Récentes + Seller Banner */}
+        <section className="lw-split-section">
+          <div className="lw-recent-intro">
+            <span className="lw-eyebrow">PUBLICATIONS RÉCENTES</span>
+            <h2>Découvrez les nouveautés de nos créateurs</h2>
+            <button type="button" className="lw-gold-btn" onClick={() => navigate("/feed")}>
+              Tout voir <ArrowRight size={16} />
             </button>
           </div>
 
-          {loading ? (
-            <div style={{ display: 'flex', gap: '12px', padding: '8px 0', overflowX: 'hidden' }}>
-              {[1, 2, 3, 4].map(i => <div key={i} className="welcome-card-skeleton" />)}
+          <div className="lw-seller-banner">
+            <div className="lw-seller-banner-copy">
+              <h3>
+                Devenez acteur <span>du changement</span>
+              </h3>
+              <p>Vendez vos articles au meilleur prix sans intermédiaire.</p>
+              <div className="lw-seller-banner-actions">
+                <button type="button" className="lw-btn-gold-solid" onClick={() => navigate("/register")}>
+                  Ouvrir ma boutique
+                </button>
+                <button type="button" className="lw-btn-dark-outline" onClick={() => navigate("/feed")}>
+                  Parcourir le marché
+                </button>
+              </div>
             </div>
-          ) : (
-            <div className="welcome-h-lane" ref={laneRef}>
-              {items.map((item) => (
-                <div key={`${item.item_type}-${item.id}`} className="welcome-h-lane-item">
-                  <CompactProductCard
-                    product={{
-                      id: item.id,
-                      name: item.name || "Produit",
-                      price: item.price || 0,
-                      image: item.image || "",
-                      sellerName: item.shop_name || item.author_name || "",
-                      category: item.category,
-                    }}
-                  />
-                </div>
-              ))}
-
-              {/* Loading more skeleton */}
-              {loadingMore && (
-                <>
-                  <div className="welcome-card-skeleton" />
-                  <div className="welcome-card-skeleton" />
-                </>
-              )}
-
-              {/* Voir plus / end card */}
-              {!hasMore && items.length > 0 && (
-                <div className="welcome-see-more-card" onClick={() => navigate("/search/results")}>
-                  <ChevronRight size={28} />
-                  <span>Voir tout</span>
-                </div>
-              )}
+            <div className="lw-seller-banner-visual">
+              <img
+                src="https://images.unsplash.com/photo-1483985988635-76728fa9f63b?auto=format&fit=crop&w=700&q=80"
+                alt="Boutique mode LinhoStyle"
+              />
             </div>
-          )}
+          </div>
         </section>
 
-        {/* Promo Banner */}
-        <section className="promo-banner">
-          <div className="promo-text">
-            <h2 className="promo-title">Devenez acteur du changement</h2>
-            <p className="promo-subtitle">Vendez vos récoltes au meilleur prix sans intermédiaire.</p>
-            <div className="promo-actions">
-              <button
-                className="nav-btn primary promo-btn"
-                onClick={() => navigate("/register")}
-              >
-                Ouvrir ma boutique
-              </button>
-              <button
-                className="nav-btn secondary promo-btn-outline"
-                onClick={() => navigate("/search/results")}
-              >
-                Parcourir le marché
-              </button>
+        {/* Products Horizontal Lane */}
+        {(loading || items.length > 0) && (
+          <section className="lw-products-section">
+            {loading ? (
+              <div style={{ display: "flex", gap: "12px", overflowX: "hidden" }}>
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="welcome-card-skeleton" />
+                ))}
+              </div>
+            ) : (
+              <div className="welcome-h-lane" ref={laneRef}>
+                {items.map((item) => (
+                  <div key={`${item.item_type}-${item.id}`} className="welcome-h-lane-item">
+                    <CompactProductCard
+                      product={{
+                        id: item.id,
+                        name: item.name || "Produit",
+                        price: item.price || 0,
+                        image: item.image || "",
+                        sellerName: item.shop_name || item.author_name || "",
+                        category: item.category,
+                      }}
+                    />
+                  </div>
+                ))}
+                {loadingMore && (
+                  <>
+                    <div className="welcome-card-skeleton" />
+                    <div className="welcome-card-skeleton" />
+                  </>
+                )}
+                {!hasMore && items.length > 0 && (
+                  <div className="welcome-see-more-card" onClick={() => navigate("/search/results")}>
+                    <ChevronRight size={28} />
+                    <span>Voir tout</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Trust Reassurance Strip */}
+        <section className="lw-trust-strip">
+          <div className="lw-trust-item">
+            <div className="lw-trust-icon">
+              <ShieldCheck size={22} color="#171717" />
+            </div>
+            <div>
+              <strong>Paiement sécurisé</strong>
+              <span>Transactions fiables</span>
+            </div>
+          </div>
+          <div className="lw-trust-item">
+            <div className="lw-trust-icon">
+              <Truck size={22} color="#171717" />
+            </div>
+            <div>
+              <strong>Livraison rapide</strong>
+              <span>Partout au Cameroun</span>
+            </div>
+          </div>
+          <div className="lw-trust-item">
+            <div className="lw-trust-icon">
+              <Headphones size={22} color="#171717" />
+            </div>
+            <div>
+              <strong>Assistance 24/7</strong>
+              <span>Toujours à votre écoute</span>
+            </div>
+          </div>
+          <div className="lw-trust-item">
+            <div className="lw-trust-icon">
+              <Award size={22} color="#171717" />
+            </div>
+            <div>
+              <strong>Qualité garantie</strong>
+              <span>Des produits vérifiés</span>
             </div>
           </div>
         </section>

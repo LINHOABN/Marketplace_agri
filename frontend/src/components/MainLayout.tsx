@@ -73,12 +73,12 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     }, []);
 
     useEffect(() => {
-        if (currentUser) {
+        if (currentUser?.id) {
             fetchNotifications();
             const interval = setInterval(fetchNotifications, 60000);
             return () => clearInterval(interval);
         }
-    }, [currentUser, fetchNotifications]);
+    }, [currentUser?.id, fetchNotifications]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -94,22 +94,20 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                 setUnreadMessages(0);
             }
         };
-        if (currentUser) fetchData();
+        if (currentUser?.id) fetchData();
     }, [currentUser?.id]);
 
     useEffect(() => {
+        let lastY = window.scrollY;
         const handleScroll = () => {
             const currentScrollY = window.scrollY;
-            if (currentScrollY > lastScrollY && currentScrollY > 100) {
-                setHeaderHidden(true);
-            } else {
-                setHeaderHidden(false);
-            }
-            setLastScrollY(currentScrollY);
+            const shouldHide = currentScrollY > lastY && currentScrollY > 100;
+            setHeaderHidden((prev) => (prev === shouldHide ? prev : shouldHide));
+            lastY = currentScrollY;
         };
         window.addEventListener("scroll", handleScroll, { passive: true });
         return () => window.removeEventListener("scroll", handleScroll);
-    }, [lastScrollY]);
+    }, []);
 
     useEffect(() => {
         if (!socket) return;

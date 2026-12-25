@@ -95,6 +95,7 @@ export default function FeedPage() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  const categoriesLoadedRef = useRef(false);
 
   // Use persistent state for the selected tab
   const [selectedTab, setSelectedTab] = usePersistentState("feed_selected_tab", "Tous");
@@ -115,7 +116,7 @@ export default function FeedPage() {
 
     try {
       const requests: Promise<any>[] = [api.get(`/feed?page=${pageNum}&limit=20`)];
-      if (!append && categories.length === 0) {
+      if (!append && !categoriesLoadedRef.current) {
         requests.push(api.get("/categories").catch(() => ({ data: [] })));
       }
 
@@ -150,7 +151,10 @@ export default function FeedPage() {
         const sortedByPop = [...pageProducts].sort((a, b) => (b.likes || 0) - (a.likes || 0));
         setPopularProducts(sortedByPop.slice(0, 12));
         setNewProducts(pageProducts.slice(0, 12));
-        if (catRes?.data) setCategories(catRes.data);
+        if (catRes?.data) {
+          categoriesLoadedRef.current = true;
+          setCategories(catRes.data);
+        }
       }
 
       setHasMore(Boolean(feedRes.data.has_more));
@@ -163,7 +167,7 @@ export default function FeedPage() {
       setIsLoading(false);
       setIsLoadingMore(false);
     }
-  }, [categories.length]);
+  }, []);
 
   useEffect(() => {
     loadFeedPage(1, false);
@@ -183,13 +187,21 @@ export default function FeedPage() {
     return () => observer.disconnect();
   }, [hasMore, isLoading, isLoadingMore, page, loadFeedPage]);
 
-  // Save scroll position
+  // Save scroll position (throttled & passive)
   useEffect(() => {
+    let timeoutId: number | undefined;
     const handleScroll = () => {
-      sessionStorage.setItem("feed_scroll_pos", window.scrollY.toString());
+      if (timeoutId) return;
+      timeoutId = window.setTimeout(() => {
+        sessionStorage.setItem("feed_scroll_pos", window.scrollY.toString());
+        timeoutId = undefined;
+      }, 250);
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (timeoutId) clearTimeout(timeoutId);
+    };
   }, []);
 
   // ── Groupement par catégorie ──────────────────────────────────────────────────
