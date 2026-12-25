@@ -15,6 +15,7 @@ import {
   Tractor,
   Sprout,
   Egg,
+  Lightbulb,
   ShoppingBag
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -75,10 +76,10 @@ function shuffleArray(array: any[]) {
 
 // ── Conseils Mode ────────────────────────────────────────────────────────────
 const AGRI_TIPS = [
-  { emoji: "👗", title: "Bien choisir sa taille", text: "Vérifiez toujours les mesures exactes en centimètres avec le vendeur avant de commander." },
-  { emoji: "🧵", title: "Tissus camerounais", text: "Lavez le Ndop et le Wax à l'eau froide pour préserver l'éclat des couleurs." },
-  { emoji: "👟", title: "Neuf ou Friperie", text: "Utilisez le filtre État dans la recherche pour comparer les articles neufs et friperie." },
-  { emoji: "🛡️", title: "Achat sécurisé", text: "Vérifiez toujours l'article à la livraison avant de valider votre commande." },
+  { img: "/images/tip-size.jpg", title: "Bien choisir sa taille", text: "Vérifiez toujours les mesures exactes en centimètres avant de passer commande." },
+  { img: "/images/tip-tissus.jpg", title: "Tissus Camerounais", text: "Lavez le Ndop et le Wax à l'eau froide pour préserver l'éclat des couleurs." },
+  { img: "/images/tip-shoes.jpg", title: "Neuf ou Friperie", text: "Utilisez le filtre État dans la recherche pour comparer les articles neufs et friperie." },
+  { img: "/images/tip-secure.jpg", title: "Achat sécurisé", text: "Vérifiez toujours l'article à la livraison avant de valider votre commande." },
 ];
 
 export default function FeedPage() {
@@ -341,18 +342,34 @@ export default function FeedPage() {
                 ) : null
               )}
 
-              {/* Conseils agricoles */}
+              {/* Conseils Mode & Entretien */}
               {(tips.length > 0 || AGRI_TIPS.length > 0) && (
                 <div className="tips-section">
-                  <h3 className="section-title-feed">✨ Conseils Mode & Entretien</h3>
+                  <div className="tips-header-row">
+                    <h3 className="section-title-feed" style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+                      <Lightbulb size={20} color="#A68A64" />
+                      Conseils Mode & Entretien
+                    </h3>
+                    <div className="tips-header-line" />
+                    <button type="button" className="tips-see-more-btn" onClick={() => navigate("/search")}>
+                      Voir plus <ChevronRight size={15} />
+                    </button>
+                  </div>
                   <div className="tips-grid">
                     {(tips.length > 0 ? tips : AGRI_TIPS).map((tip, i) => (
-                      <div key={i} className="tip-card" style={{ animationDelay: `${i * 0.1}s` }}>
-                        <span className="tip-emoji">{tip.emoji}</span>
-                        <div>
+                      <div key={i} className="tip-card" onClick={() => navigate("/search")} style={{ animationDelay: `${i * 0.08}s`, cursor: 'pointer' }}>
+                        {tip.img ? (
+                          <img src={tip.img} alt={tip.title} className="tip-thumb" />
+                        ) : (
+                          <span className="tip-emoji">{tip.emoji}</span>
+                        )}
+                        <div className="tip-body">
                           <strong>{tip.title}</strong>
                           <p>{tip.text}</p>
                         </div>
+                        <span className="tip-arrow-circle" aria-hidden="true">
+                          <ChevronRight size={14} />
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -500,21 +517,26 @@ function HorizontalSection({ title, products, onSeeAll }: {
 function EmptyState({ category, onReset }: { category: string; onReset: () => void }) {
   const navigate = useNavigate();
   return (
-    <div className="empty-state">
-      <div className="empty-illustration" style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
-        <ShoppingBag size={40} color="#A68A64" />
+    <div className="empty-state-luxury">
+      <div className="empty-state-visual">
+        <img src="/images/empty-bag.jpg" alt="LinhoStyle Boutique" />
       </div>
-      <h4>Aucun produit en <em>{category}</em></h4>
-      <p>Soyez le premier à publier dans cette catégorie !</p>
-      <div className="empty-actions">
-        <button className="btn-publish" onClick={() => navigate("/product/create")}>
-          + Publier un produit
-        </button>
-        {category !== "Tous" && (
-          <button className="btn-explore" onClick={onReset}>
-            Explorer tout
+      <div className="empty-state-content">
+        <div className="empty-illustration" style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
+          <Package size={38} color="#A68A64" />
+        </div>
+        <h4>Aucun produit en <em>{category}</em></h4>
+        <p>Soyez le premier à publier dans cette catégorie !</p>
+        <div className="empty-actions">
+          <button className="btn-publish" onClick={() => navigate("/product/create")}>
+            + Publier un produit
           </button>
-        )}
+          {category !== "Tous" && (
+            <button className="btn-explore" onClick={onReset}>
+              Explorer tout
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

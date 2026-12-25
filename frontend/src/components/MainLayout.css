@@ -1520,3 +1520,49 @@
   background: #DC2626;
   transform: scale(1.1) rotate(-15deg);
 }
+
+@media (min-width: 1024px) {
+  .bottom-nav.permanent-collapsed-hover {
+    background: #171717 !important;
+    border-right: 1px solid #2E2B27 !important;
+    color: #E8E1D7;
+  }
+
+  .bottom-nav.permanent-collapsed-hover .sidebar-brand-desktop {
+    color: #D4B483;
+  }
+
+  .bottom-nav.permanent-collapsed-hover .sidebar-user-profile {
+    background: #24221F;
+    border-bottom: 1px solid #2E2B27;
+  }
+
+  .bottom-nav.permanent-collapsed-hover .sidebar-user-name {
+    color: #FFFFFF;
+  }
+
+  .bottom-nav.permanent-collapsed-hover .sidebar-role-text {
+    color: #D4B483;
+  }
+
+  .bottom-nav.permanent-collapsed-hover .desktop-only-menu .nav-item {
+    color: #E8E1D7;
+    border-radius: 12px;
+    margin: 2px 6px;
+  }
+
+  .bottom-nav.permanent-collapsed-hover .desktop-only-menu .nav-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+  }
+
+  .bottom-nav.permanent-collapsed-hover .desktop-only-menu .nav-item.active {
+    background: linear-gradient(135deg, #D4B483 0%, #A68A64 100%) !important;
+    color: #171717 !important;
+    font-weight: 800;
+  }
+
+  .bottom-nav.permanent-collapsed-hover .desktop-only-menu .nav-item.active::after {
+    display: none;
+  }
+}
