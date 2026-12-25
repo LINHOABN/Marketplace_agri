@@ -102,7 +102,9 @@ export default function WelcomePage() {
       <header className="lw-header">
         <div className="lw-header-inner">
           <div className="lw-brand" onClick={() => navigate("/")}>
-            <ShoppingBag size={26} color="#A68A64" />
+            <svg width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+              <path d="M14 5.5C14 3.5 15.6 2 17.5 2C19.4 2 20.5 3.6 19.8 5.2C19.3 6.3 18 6.8 16.5 7.4L14 8.5M14 8.5L3.2 15.4C2.1 16.1 2.6 17.8 3.9 17.8H24.1C25.4 17.8 25.9 16.1 24.8 15.4L14 8.5Z" stroke="#D4B483" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
             <span>LinhoStyle</span>
           </div>
 
@@ -190,7 +192,7 @@ export default function WelcomePage() {
 
           <div className="lw-hero-visual">
             <img
-              src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80"
+              src="/images/hero-models.jpg"
               alt="Mode élégante LinhoStyle"
               className="lw-hero-img"
             />
@@ -211,6 +213,9 @@ export default function WelcomePage() {
           </div>
 
           <div className="lw-seller-banner">
+            <div className="lw-seller-banner-visual">
+              <img src="/images/seller-rack.jpg" alt="Portant mode LinhoStyle" />
+            </div>
             <div className="lw-seller-banner-copy">
               <h3>
                 Devenez acteur <span>du changement</span>
@@ -225,11 +230,8 @@ export default function WelcomePage() {
                 </button>
               </div>
             </div>
-            <div className="lw-seller-banner-visual">
-              <img
-                src="https://images.unsplash.com/photo-1483985988635-76728fa9f63b?auto=format&fit=crop&w=700&q=80"
-                alt="Boutique mode LinhoStyle"
-              />
+            <div className="lw-seller-banner-visual lw-seller-bag">
+              <img src="/images/seller-bag.jpg" alt="Sac boutique LinhoStyle" />
             </div>
           </div>
         </section>

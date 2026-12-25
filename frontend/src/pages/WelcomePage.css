@@ -313,8 +313,8 @@
   border-radius: 20px;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  min-height: 220px;
+  grid-template-columns: 0.75fr 1.25fr 0.65fr;
+  min-height: 210px;
   border: 1px solid #2E2B27;
   box-shadow: 0 12px 30px rgba(23, 23, 23, 0.12);
 }
@@ -506,6 +506,10 @@
 
   .lw-seller-banner {
     grid-template-columns: 1fr;
+  }
+
+  .lw-seller-bag {
+    display: none;
   }
 
   .lw-seller-banner-visual {
