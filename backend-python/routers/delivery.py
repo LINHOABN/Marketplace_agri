@@ -79,7 +79,12 @@ async def get_available_missions(
             """)
             result = db.execute(query, {"d_id": current_user["id"]}).mappings().all()
 
-        return [dict(r) for r in result]
+        cleaned = []
+        for r in result:
+            d = dict(r)
+            d.pop("delivery_code", None)
+            cleaned.append(d)
+        return cleaned
     except Exception as e:
         print(f"Error available missions: {e}")
         raise HTTPException(
@@ -113,7 +118,12 @@ async def get_my_missions(
             """),
             {"d_id": current_user["id"]},
         ).mappings().all()
-        return [dict(r) for r in result]
+        cleaned = []
+        for r in result:
+            d = dict(r)
+            d.pop("delivery_code", None)
+            cleaned.append(d)
+        return cleaned
     except Exception as e:
         print(f"Error my missions: {e}")
         raise HTTPException(status_code=500, detail="Erreur missions actives.")
@@ -338,37 +348,45 @@ async def confirm_delivery(
             detail="Seul le livreur assigné ou le vendeur (pour retrait) peut valider le code."
         )
 
-    # 3. Valider le code (6 derniers chars du UUID sans tirets)
-    expected_code = order_id.replace("-", "")[-6:].upper()
-    if code_sent != expected_code:
+    # 3. Valider le code (code à 4 chiffres généré à la commande, ou 6 derniers chars pour anciennes commandes)
+    expected_4 = str(order.get("delivery_code") or "").strip().upper()
+    expected_6 = order_id.replace("-", "")[-6:].upper()
+    is_valid_code = (bool(expected_4) and code_sent == expected_4) or (code_sent == expected_6)
+    if not is_valid_code:
         raise HTTPException(
             status_code=400,
-            detail="Code invalide. Demandez le code correct à l'acheteur.",
+            detail="Code invalide. Demandez le code à 4 chiffres à l'acheteur.",
         )
 
     # 4. Gardes sur le statut
-    if order["status"] in ("completed", "cancelled"):
+    if order["status"] in ("delivered", "completed", "cancelled"):
         raise HTTPException(status_code=400, detail="Cette commande est déjà finalisée.")
-    if order["status"] == "dispute":
+    if order["status"] in ("dispute", "disputed"):
         raise HTTPException(status_code=400, detail="Fonds bloqués — litige en cours.")
 
     try:
-        # 5. Libérer l'escrow → crédite vendeur + livreur
-        result = release_order_escrow(db, order_id)
-
-        # 6. Récupérer les nouveaux soldes pour les retourner
-        seller_wallet = db.execute(
-            text("SELECT balance FROM wallets WHERE user_id = :u_id"),
-            {"u_id": order["seller_id"]},
-        ).mappings().first()
-
-        deliverer_wallet = db.execute(
-            text("SELECT balance FROM wallets WHERE user_id = :u_id"),
-            {"u_id": current_user["id"]},
-        ).mappings().first()
-
-        vendor_net      = result["vendor_net"]
-        deliverer_share = result["deliverer_share"]
+        # 5. Si paiement à la livraison : marquer livrée directement; sinon libérer l'escrow
+        seller_wallet = None
+        deliverer_wallet = None
+        if order.get("payment_on_delivery"):
+            db.execute(
+                text("UPDATE orders SET status = 'delivered', updated_at = NOW() WHERE id = :oid"),
+                {"oid": order_id},
+            )
+            vendor_net = float(order.get("seller_amount") or 0)
+            deliverer_share = float(order.get("delivery_fee") or 0)
+        else:
+            result = release_order_escrow(db, order_id)
+            vendor_net = result["vendor_net"]
+            deliverer_share = result["deliverer_share"]
+            seller_wallet = db.execute(
+                text("SELECT balance FROM wallets WHERE user_id = :u_id"),
+                {"u_id": order["seller_id"]},
+            ).mappings().first()
+            deliverer_wallet = db.execute(
+                text("SELECT balance FROM wallets WHERE user_id = :u_id"),
+                {"u_id": current_user["id"]},
+            ).mappings().first()
 
         # 7. Notifications en base
         notif_buyer = db.execute(text("""
@@ -489,6 +507,11 @@ async def list_my_drivers(current_user: dict = Depends(is_seller), db: Session =
             JOIN seller_driver_links l ON u.id = l.deliverer_id
             WHERE l.seller_id = :s_id
         """), {"s_id": seller_id}).mappings().all()
-        return [dict(r) for r in result]
+        cleaned = []
+        for r in result:
+            d = dict(r)
+            d.pop("delivery_code", None)
+            cleaned.append(d)
+        return cleaned
     except Exception:
         raise HTTPException(status_code=500, detail="Erreur récupération livreurs")

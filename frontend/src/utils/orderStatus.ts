@@ -1,12 +1,14 @@
 /** Libellés français des statuts de commande */
 export const ORDER_STATUS_LABELS: Record<string, string> = {
-  pending: "Payée / En attente",
-  accepted: "Acceptée — En préparation",
-  prepared: "Prête pour expédition",
-  shipped: "En transit / En route",
+  pending: "Reçue",
+  accepted: "Confirmée",
+  prepared: "En préparation",
+  in_progress: "En préparation",
+  shipped: "En livraison",
   delivered: "Livrée",
-  completed: "Transaction terminée",
-  disputed: "En litige",
+  completed: "Livrée",
+  disputed: "Litige",
+  dispute: "Litige",
   cancelled: "Annulée",
 };
 

@@ -5,6 +5,7 @@ from database import get_db
 from dependencies import get_current_user, get_db_authorized_roles
 from pydantic import BaseModel, ConfigDict
 from typing import Optional
+import secrets
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -75,12 +76,16 @@ async def create_order(req: OrderCreate, current_user: dict = Depends(get_curren
                 d_lat = buyer_coords["lat"]
                 d_lng = buyer_coords["lng"]
 
+        delivery_code = f"{secrets.randbelow(10000):04d}"
+        payment_on_delivery = req.payment_method in ("cash_on_delivery", "momo_on_delivery")
+
         query = text("""
             INSERT INTO orders (buyer_id, shop_id, product_id, quantity, total_amount, 
                                status, delivery_address, payment_method, delivery_lat, delivery_lng, 
-                               delivery_fee, commission_amount, seller_amount, negotiation_id, created_at)
+                               delivery_fee, commission_amount, seller_amount, negotiation_id,
+                               delivery_code, payment_on_delivery, inspect_before_pay, created_at)
             VALUES (:b_id, :s_id, :p_id, :q, :total, 'pending', :addr, :pay_m, :lat, :lng, 
-                    :d_fee, :comm, :s_amt, :n_id, NOW())
+                    :d_fee, :comm, :s_amt, :n_id, :d_code, :pod, TRUE, NOW())
             RETURNING *
         """)
         result = db.execute(query, {
@@ -96,7 +101,9 @@ async def create_order(req: OrderCreate, current_user: dict = Depends(get_curren
             "d_fee": delivery_fee,
             "comm": commission_amount,
             "s_amt": seller_amount,
-            "n_id": req.negotiation_id if req.negotiation_id else None
+            "n_id": req.negotiation_id if req.negotiation_id else None,
+            "d_code": delivery_code,
+            "pod": payment_on_delivery,
         }).mappings().first()
         
         db.commit()
@@ -133,7 +140,30 @@ async def get_order(id: str, current_user: dict = Depends(get_current_user), db:
     )
     if not is_owner:
         raise HTTPException(status_code=403, detail="Accès refusé à cette commande")
-    return result
+    res_dict = dict(result)
+    if str(result["buyer_id"]) != uid and "admin" not in roles:
+        res_dict["delivery_code"] = None
+    return res_dict
+
+
+@router.post("/{id}/cancel")
+async def cancel_order(id: str, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):
+    order = db.execute(
+        text("SELECT id, buyer_id, status FROM orders WHERE id = CAST(:id AS uuid)"),
+        {"id": id},
+    ).mappings().first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Commande introuvable")
+    if str(order["buyer_id"]) != str(current_user["id"]):
+        raise HTTPException(status_code=403, detail="Seul l'acheteur peut annuler cette commande.")
+    if order["status"] not in ("pending", "accepted"):
+        raise HTTPException(status_code=400, detail="Impossible d'annuler une commande déjà en préparation ou en livraison.")
+    db.execute(
+        text("UPDATE orders SET status = 'cancelled', updated_at = NOW() WHERE id = CAST(:id AS uuid)"),
+        {"id": id},
+    )
+    db.commit()
+    return {"success": True, "status": "cancelled"}
 
 @router.get("/")
 async def list_orders(role: Optional[str] = None, status: Optional[str] = None, current_user: dict = Depends(get_current_user), db: Session = Depends(get_db)):

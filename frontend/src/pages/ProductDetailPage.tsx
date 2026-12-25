@@ -13,8 +13,10 @@ import {
   Clock,
   ShieldCheck,
   Pencil,
+  Flag,
 } from "lucide-react";
 import ProductCard from "../components/ProductCard";
+import ReportModal from "../components/ReportModal";
 import { toast } from "react-hot-toast";
 import { API_URL } from "../config";
 import { useUser } from '../hooks/useUser';
@@ -41,6 +43,7 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
   const [similarProducts, setSimilarProducts] = useState<any[]>([]);
   const coords = useGeolocation();
 
@@ -262,6 +265,34 @@ export default function ProductDetailPage() {
               <span className="detail-price">{product.price?.toLocaleString()} FCFA</span>
               <span className="detail-unit">/ {product.unit || "unit"}</span>
             </div>
+
+            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", margin: "12px 0" }}>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(`Découvre ${product.name} à ${product.price?.toLocaleString()} FCFA sur LinhoStyle : ${window.location.href}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+                style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "#25D366", color: "#fff", borderColor: "#25D366", fontSize: "13px", padding: "8px 12px" }}
+              >
+                <Share2 size={16} /> Partager sur WhatsApp
+              </a>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setShowReportModal(true)}
+                style={{ display: "inline-flex", alignItems: "center", gap: "6px", color: "#DC2626", fontSize: "13px", padding: "8px 12px" }}
+              >
+                <Flag size={16} /> Signaler
+              </button>
+            </div>
+            {showReportModal && (
+              <ReportModal
+                targetType="product"
+                targetId={String(product.id)}
+                targetName={product.name}
+                onClose={() => setShowReportModal(false)}
+              />
+            )}
 
             <div className="dashboard-section detail-description">
               <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

@@ -44,8 +44,8 @@ export default function OrderCreationPage() {
   const [neighborhood, setNeighborhood] = useState("");
   const [landmark, setLandmark] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<
-    "momo" | "orange" | "wallet"
-  >("wallet");
+    "cash_on_delivery" | "momo_on_delivery" | "momo" | "orange" | "wallet"
+  >("cash_on_delivery");
   const [loading, setLoading] = useState(false);
   const [walletBalance, setWalletBalance] = useState(0);
   const [selectedCoords, setSelectedCoords] = useState<[number, number] | null>(null);
@@ -102,16 +102,21 @@ export default function OrderCreationPage() {
         }
       );
 
-      // Redirige vers le paiement sécurisé
-      navigate(`/payment/${res.data.id}`, {
-        state: {
-          order: {
-            id: res.data.id,
-            total_price: total,
-            method: paymentMethod,
+      if (paymentMethod === "cash_on_delivery" || paymentMethod === "momo_on_delivery") {
+        toast.success("Commande enregistrée ! Vous paierez à la livraison après vérification de l'article.");
+        navigate(`/order/tracking/${res.data.id}`);
+      } else {
+        // Redirige vers le paiement sécurisé
+        navigate(`/payment/${res.data.id}`, {
+          state: {
+            order: {
+              id: res.data.id,
+              total_price: total,
+              method: paymentMethod,
+            }
           }
-        }
-      });
+        });
+      }
     } catch (err: any) {
       console.error(err);
       const detail = err.response?.data?.detail || "Veuillez vérifier vos informations.";
@@ -138,7 +143,7 @@ export default function OrderCreationPage() {
           onSelect={(pos) => {
             setSelectedCoords(pos);
             setShowPicker(false);
-            if (!address) setAddress("Position sélectionnée sur la carte");
+            if (!neighborhood) setNeighborhood("Position sélectionnée sur la carte");
             toast.success("Position de livraison enregistrée !");
           }}
         />
@@ -286,6 +291,32 @@ export default function OrderCreationPage() {
               </div>
 
               <div className="payment-stack-premium">
+                {/* Espèces à la livraison */}
+                <div
+                  className={`payment-method-item ${paymentMethod === 'cash_on_delivery' ? 'selected' : ''}`}
+                  onClick={() => setPaymentMethod('cash_on_delivery')}
+                >
+                  <div className="method-icon wallet"><Truck size={20} /></div>
+                  <div className="method-info">
+                    <span className="method-name">Espèces à la livraison</span>
+                    <span className="method-desc">Vous voyez et vérifiez l'article avant de payer</span>
+                  </div>
+                  <div className="radio-circle"></div>
+                </div>
+
+                {/* Mobile Money à la livraison */}
+                <div
+                  className={`payment-method-item ${paymentMethod === 'momo_on_delivery' ? 'selected' : ''}`}
+                  onClick={() => setPaymentMethod('momo_on_delivery')}
+                >
+                  <div className="method-icon momo"><Smartphone size={20} /></div>
+                  <div className="method-info">
+                    <span className="method-name">Mobile Money à la livraison</span>
+                    <span className="method-desc">MTN MoMo ou Orange Money après vérification de l'article</span>
+                  </div>
+                  <div className="radio-circle"></div>
+                </div>
+
                 {/* Portefeuille */}
                 <div
                   className={`payment-method-item ${paymentMethod === 'wallet' ? 'selected' : ''}`}
@@ -372,21 +403,21 @@ export default function OrderCreationPage() {
               <button
                 className="btn-place-order"
                 disabled={loading}
-                onClick={() => {
-                  if (deliveryType === 'delivery' && !address.trim()) {
-                    toast.error("Veuillez saisir votre adresse de livraison exacte.");
-                    return;
-                  }
-                  handleConfirmOrder();
-                }}
+                onClick={handleConfirmOrder}
               >
-                {loading ? "Traitement..." : product.isNegotiated ? "Acheter au prix négocié" : "Procéder au paiement"}
+                {loading
+                  ? "Traitement..."
+                  : (paymentMethod === "cash_on_delivery" || paymentMethod === "momo_on_delivery")
+                    ? "Confirmer la commande"
+                    : product.isNegotiated
+                      ? "Acheter au prix négocié"
+                      : "Procéder au paiement"}
                 {!loading && <ArrowRight size={20} />}
               </button>
 
               <div className="security-guarantee">
                 <ShieldCheck size={20} />
-                <p>Paiement sécurisé par Séquestre LinhoStyle. Le vendeur ne reçoit les fonds qu'après votre validation.</p>
+                <p>L'acheteur vérifie l'article avant de payer. Un code secret à 4 chiffres confirme la livraison.</p>
               </div>
             </div>
           </div>

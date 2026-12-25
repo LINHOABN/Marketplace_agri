@@ -42,11 +42,23 @@ export default function SellerDashboard() {
     const handleAcceptOrder = async (orderId: string) => {
         try {
             await api.post(`/seller/orders/${orderId}/accept`);
-            toast.success("Commande acceptée — préparation en cours");
+            toast.success("Commande confirmée");
             const ordersRes = await api.get("/seller/orders");
             setOrders(ordersRes.data);
         } catch (err: any) {
-            const detail = err?.response?.data?.detail || "Impossible d'accepter la commande";
+            const detail = err?.response?.data?.detail || "Impossible de confirmer la commande";
+            toast.error(detail);
+        }
+    };
+
+    const handlePrepareOrder = async (orderId: string) => {
+        try {
+            await api.post(`/seller/orders/${orderId}/prepare`);
+            toast.success("Commande marquée en préparation");
+            const ordersRes = await api.get("/seller/orders");
+            setOrders(ordersRes.data);
+        } catch (err: any) {
+            const detail = err?.response?.data?.detail || "Impossible de mettre en préparation";
             toast.error(detail);
         }
     };
@@ -160,7 +172,17 @@ export default function SellerDashboard() {
                                                 style={{ fontSize: 12, padding: "6px 10px" }}
                                                 onClick={() => handleAcceptOrder(order.id)}
                                             >
-                                                Accepter
+                                                Confirmer
+                                            </button>
+                                        )}
+                                        {order.status === "accepted" && (
+                                            <button
+                                                type="button"
+                                                className="btn-secondary"
+                                                style={{ fontSize: 12, padding: "6px 10px" }}
+                                                onClick={() => handlePrepareOrder(order.id)}
+                                            >
+                                                En préparation
                                             </button>
                                         )}
                                         <button className="btn-icon" onClick={() => navigate(`/order/tracking/${order.id}`)}>

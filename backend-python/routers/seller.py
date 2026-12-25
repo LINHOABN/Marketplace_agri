@@ -131,7 +131,7 @@ async def accept_seller_order(
         db.commit()
 
         print(f"[SELLER] Order {order_id[:8]} accepted by seller {str(seller_id)[:8]}")
-        return {"success": True, "status": "accepted", "label": "Commande acceptée — En préparation"}
+        return {"success": True, "status": "accepted", "label": "Confirmée"}
 
     except HTTPException:
         raise
@@ -139,6 +139,38 @@ async def accept_seller_order(
         db.rollback()
         print(f"[SELLER] Accept order error: {e}")
         raise HTTPException(status_code=500, detail=f"Erreur technique: {str(e)}")
+
+
+@router.post("/orders/{order_id}/prepare")
+async def prepare_seller_order(
+    order_id: str,
+    current_user: dict = Depends(is_seller),
+    db: Session = Depends(get_db),
+):
+    """Vendeur passe la commande en préparation ('prepared')."""
+    seller_id = current_user["id"]
+    check = db.execute(
+        text("""
+            SELECT o.id, o.status, s.seller_id
+            FROM orders o
+            JOIN shops s ON o.shop_id = s.id
+            WHERE o.id = CAST(:o_id AS uuid)
+        """),
+        {"o_id": order_id},
+    ).mappings().first()
+    if not check:
+        raise HTTPException(status_code=404, detail="Commande introuvable")
+    if str(check["seller_id"]) != str(seller_id):
+        raise HTTPException(status_code=403, detail="Cette commande n'appartient pas à votre boutique")
+    if check["status"] not in ("pending", "accepted"):
+        raise HTTPException(status_code=400, detail="Statut incompatible avec la mise en préparation.")
+
+    db.execute(
+        text("UPDATE orders SET status = 'prepared', updated_at = NOW() WHERE id = CAST(:o_id AS uuid)"),
+        {"o_id": order_id},
+    )
+    db.commit()
+    return {"success": True, "status": "prepared", "label": "En préparation"}
 
 
 @router.get("/orders")

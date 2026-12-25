@@ -341,13 +341,14 @@ async def create_product_review(
         raise HTTPException(status_code=400, detail="La note doit être comprise entre 1 et 5.")
 
     try:
-        # Vérifier que l'utilisateur a au moins une commande pour ce produit
+        # Vérifier que l'utilisateur a au moins une commande LIVRÉE pour ce produit
         order_check = db.execute(
             text(
                 """
                 SELECT 1 FROM orders
                 WHERE buyer_id = :buyer_id
                   AND product_id = CAST(:product_id AS uuid)
+                  AND status IN ('delivered', 'completed')
                 LIMIT 1
                 """
             ),
@@ -357,7 +358,7 @@ async def create_product_review(
         if not order_check:
             raise HTTPException(
                 status_code=403,
-                detail="Vous devez avoir acheté ce produit pour laisser un avis.",
+                detail="Vous pouvez laisser un avis uniquement après la livraison de votre commande.",
             )
 
         # Insertion de l'avis

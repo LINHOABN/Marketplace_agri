@@ -12,8 +12,11 @@ import {
   Search,
   ShoppingCart,
   BadgeCheck,
+  Share2,
+  Flag,
 } from "lucide-react";
 import { useUser } from "../hooks/useUser";
+import ReportModal from "../components/ReportModal";
 import "./ShopPage.css";
 
 export default function ShopPage() {
@@ -24,6 +27,7 @@ export default function ShopPage() {
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeCategory, setActiveCategory] = useState("Tous");
+  const [showReportModal, setShowReportModal] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -114,14 +118,14 @@ export default function ShopPage() {
               </span>
             </div>
           </div>
-          <div className="shop-actions">
+          <div className="shop-actions" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {currentUser && String(currentUser.id) === String(shop.seller_id) ? (
               <button
                 className="btn btn-primary btn-contact-shop"
                 style={{ background: 'var(--text-muted)' }}
                 onClick={() => navigate("/seller/dashboard")}
               >
-                Grer ma boutique
+                Gérer ma boutique
               </button>
             ) : (
               <button
@@ -132,7 +136,32 @@ export default function ShopPage() {
                 <span>Contacter</span>
               </button>
             )}
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`Découvre la boutique ${shop.name} sur LinhoStyle : ${window.location.href}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#25D366', color: '#fff', borderColor: '#25D366' }}
+            >
+              <Share2 size={16} /> WhatsApp
+            </a>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setShowReportModal(true)}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#DC2626' }}
+            >
+              <Flag size={16} /> Signaler
+            </button>
           </div>
+          {showReportModal && (
+            <ReportModal
+              targetType="shop"
+              targetId={String(shop.id)}
+              targetName={shop.name}
+              onClose={() => setShowReportModal(false)}
+            />
+          )}
         </div>
       </section>
 

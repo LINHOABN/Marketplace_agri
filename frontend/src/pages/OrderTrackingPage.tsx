@@ -16,6 +16,7 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import io from "socket.io-client";
 import { useUser } from "../hooks/useUser";
+import { getOrderStatusLabel } from "../utils/orderStatus";
 import "./OrderTrackingPage.css";
 
 export default function OrderTrackingPage() {
@@ -61,6 +62,16 @@ export default function OrderTrackingPage() {
     }
   };
 
+  const handleCancelOrder = async () => {
+    try {
+      await api.post(`/orders/${orderId}/cancel`);
+      toast.success("Commande annulée.");
+      window.location.reload();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || "Impossible d'annuler cette commande.");
+    }
+  };
+
   const handleManualCodeSubmit = async () => {
     if (!deliveryCode.trim()) {
       toast.error("Veuillez saisir le code complet.");
@@ -92,19 +103,21 @@ export default function OrderTrackingPage() {
   if (!order) return <div className="tracking-error dashboard-wrapper">Commande introuvable</div>;
 
   const steps = [
-    { status: "pending", label: "Confirmé", icon: <Package size={22} /> },
-    { status: "shipped", label: "En route", icon: <Truck size={22} /> },
-    { status: "delivered", label: "Livré", icon: <CheckCircle size={22} /> },
-    { status: "completed", label: "Termine", icon: <ShieldCheck size={22} /> },
+    { status: "pending", label: "Reçue", icon: <Package size={22} /> },
+    { status: "accepted", label: "Confirmée", icon: <CheckCircle size={22} /> },
+    { status: "prepared", label: "En préparation", icon: <Package size={22} /> },
+    { status: "shipped", label: "En livraison", icon: <Truck size={22} /> },
+    { status: "delivered", label: "Livrée", icon: <ShieldCheck size={22} /> },
   ];
 
   const statusStepMap: Record<string, number> = {
-    "pending": 0,
-    "prepared": 0,
-    "accepted": 0,
-    "shipped": 1,
-    "delivered": 2,
-    "completed": 3,
+    pending: 0,
+    accepted: 1,
+    prepared: 2,
+    in_progress: 2,
+    shipped: 3,
+    delivered: 4,
+    completed: 4,
   };
 
   const currentStepIdx = statusStepMap[order.status] ?? -1;
@@ -151,21 +164,35 @@ export default function OrderTrackingPage() {
           </section>
 
           <div className="tracking-actions" style={{ marginTop: '2rem' }}>
-            {order.status === "delivered" && (
+            {(order.status === "cancelled" || order.status === "disputed" || order.status === "dispute") && (
+              <div className="dashboard-section" style={{ background: '#FEF2F2', border: '1px solid #FECACA', padding: '1rem', borderRadius: '12px', marginBottom: '1rem' }}>
+                <strong style={{ color: '#DC2626' }}>Statut : {getOrderStatusLabel(order.status)}</strong>
+              </div>
+            )}
+            {(order.status === "delivered" || order.status === "completed") && currentUser?.id === order.buyer_id && (
               <div className="dashboard-section" style={{ background: 'rgba(46, 125, 50, 0.05)', border: '1px dashed var(--primary)', padding: '1.5rem', borderRadius: '12px' }}>
-                <h4 style={{ color: 'var(--primary)', marginBottom: '10px' }}>Livraison effectue !</h4>
-                <p style={{ fontSize: '14px', marginBottom: '1.5rem' }}>Avez-vous bien reçu tous vos articles en bon état ?</p>
-                <div style={{ display: 'flex', gap: '1rem' }}>
+                <h4 style={{ color: 'var(--primary)', marginBottom: '10px' }}>Livraison effectuée !</h4>
+                <p style={{ fontSize: '14px', marginBottom: '1.5rem' }}>Avez-vous bien reçu votre article en bon état ?</p>
+                <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
                   <button
-                    className="btn btn-primary btn-confirm-all"
-                    onClick={handleConfirmReceipt}
+                    className="btn btn-primary"
+                    onClick={() => navigate("/review", { state: { orderId: order.id } })}
                     style={{ flex: 1 }}
                   >
-                    <ShieldCheck size={18} /> Confirmer la réception
+                    Laisser un avis
                   </button>
+                  {order.status === "delivered" && !order.payment_on_delivery && (
+                    <button
+                      className="btn btn-primary btn-confirm-all"
+                      onClick={handleConfirmReceipt}
+                      style={{ flex: 1 }}
+                    >
+                      <ShieldCheck size={18} /> Confirmer la réception
+                    </button>
+                  )}
                   <button
                     className="btn btn-dispute"
-                    onClick={() => navigate("/dispute")}
+                    onClick={() => navigate("/dispute", { state: { orderId: order.id } })}
                     style={{ flex: 1 }}
                   >
                     <AlertTriangle size={18} /> Signaler un litige
@@ -173,10 +200,15 @@ export default function OrderTrackingPage() {
                 </div>
               </div>
             )}
-            {order.status === "pending" && (
-              <button className="btn btn-cancel">
-                <XCircle size={18} /> Annuler la commande
-              </button>
+            {(order.status === "pending" || order.status === "accepted") && currentUser?.id === order.buyer_id && (
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <button className="btn btn-cancel" onClick={handleCancelOrder}>
+                  <XCircle size={18} /> Annuler la commande
+                </button>
+                <button className="btn btn-dispute" onClick={() => navigate("/dispute", { state: { orderId: order.id } })}>
+                  <AlertTriangle size={18} /> Signaler
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -213,32 +245,32 @@ export default function OrderTrackingPage() {
             </section>
           )}
 
-          {order.status !== 'completed' && (
+          {order.status !== 'completed' && order.status !== 'delivered' && order.status !== 'cancelled' && (
             <section className="confirmation-card">
               {currentUser?.id === order.buyer_id ? (
                 <>
-                  <h4 style={{ fontWeight: 800 }}>Votre code de réception</h4>
+                  <h4 style={{ fontWeight: 800 }}>Code de livraison (4 chiffres)</h4>
                   <div className="qr-wrapper">
                     <QRCodeSVG value={`ORDER-${order.id}`} size={180} />
-                    <div className="digits-code" style={{ fontSize: '2rem', letterSpacing: '0.2em', marginTop: '1rem', color: 'var(--primary)', fontWeight: 900 }}>
-                      {order.id?.slice(-6).toUpperCase()}
+                    <div className="digits-code" style={{ fontSize: '2.2rem', letterSpacing: '0.3em', marginTop: '1rem', color: 'var(--primary)', fontWeight: 900 }}>
+                      {order.delivery_code || order.id?.slice(-6).toUpperCase()}
                     </div>
                   </div>
                   <p className="hint" style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '1rem' }}>
-                    Montrez ce code au livreur (ou au vendeur) pour confirmer que vous avez bien reçu votre colis.
+                    Vérifiez votre article avant de payer, puis donnez ce code secret à 4 chiffres au livreur.
                   </p>
                 </>
               ) : (
                 <>
-                  <h4 style={{ fontWeight: 800 }}>Valider la réception</h4>
+                  <h4 style={{ fontWeight: 800 }}>Valider la livraison</h4>
                   <div className="manual-code-input-wrapper" style={{ marginTop: '1.5rem' }}>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                      Saisissez les 6 caractères du code fournis par l'acheteur pour finaliser la transaction.
+                      Saisissez le code à 4 chiffres communiqué par l'acheteur après vérification de l'article.
                     </p>
                     <input
                       type="text"
                       className="input-code-manual"
-                      placeholder="Ex: A1B2C3"
+                      placeholder="Ex: 4821"
                       maxLength={6}
                       value={deliveryCode}
                       onChange={(e) => setDeliveryCode(e.target.value.toUpperCase())}
@@ -258,7 +290,7 @@ export default function OrderTrackingPage() {
                     <button
                       className="btn btn-primary"
                       onClick={handleManualCodeSubmit}
-                      disabled={submittingCode || deliveryCode.length < 6}
+                      disabled={submittingCode || deliveryCode.length < 4}
                       style={{ width: '100%', height: '50px', fontWeight: 800 }}
                     >
                       {submittingCode ? "Validation en cours..." : "Valider la livraison"}

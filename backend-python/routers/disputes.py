@@ -24,11 +24,11 @@ async def create_dispute(req: DisputeCreate, current_user: dict = Depends(get_cu
         
         if not order:
             raise HTTPException(status_code=404, detail="Commande introuvable")
-        if order["status"] in ("cancelled", "dispute"):
+        if order["status"] in ("cancelled", "disputed"):
             raise HTTPException(status_code=400, detail="Impossible d'ouvrir un litige sur cette commande.")
 
         # Block Escrow
-        db.execute(text("UPDATE orders SET status = 'dispute' WHERE id = :id"), {"id": req.order_id})
+        db.execute(text("UPDATE orders SET status = 'disputed', updated_at = NOW() WHERE id = :id"), {"id": req.order_id})
 
         # Create Dispute
         result = db.execute(text("""

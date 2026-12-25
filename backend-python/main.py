@@ -43,7 +43,7 @@ except Exception as _bootstrap_err:
     import logging as _logging
     _logging.getLogger("main").error("Database bootstrap error at startup: %s", _bootstrap_err)
 
-from routers import feed, auth, media, products, posts, chat, orders, payments, wallet, ai, search, seller, shops, notifications, disputes, invoices, delivery, admin, system, admin_tips, categories, simulator, subscriptions
+from routers import feed, auth, media, products, posts, chat, orders, payments, wallet, ai, search, seller, shops, notifications, disputes, invoices, delivery, admin, system, admin_tips, categories, simulator, subscriptions, reports
 from fastapi import APIRouter
 
 api_router = APIRouter(prefix="/api")
@@ -75,6 +75,7 @@ api_router.include_router(admin_tips.router)
 api_router.include_router(categories.router)
 api_router.include_router(simulator.router)
 api_router.include_router(subscriptions.router)
+api_router.include_router(reports.router)
 
 app.include_router(api_router)
 

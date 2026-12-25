@@ -1,96 +1,113 @@
-import React, { useState } from "react";
-import { Flag, X, AlertTriangle, ShieldAlert, DollarSign, MessageCircleWarning, Ban } from "lucide-react";
-import "./ReportModal.css";
-import axios from "axios";
-import { API_URL } from "../config";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { AlertTriangle, X } from "lucide-react";
+import api from "../api";
 import toast from "react-hot-toast";
 
 interface ReportModalProps {
-  isOpen: boolean;
+  targetType: "product" | "shop" | "order";
   targetId: string;
-  targetType: "product" | "post" | "user";
+  targetName?: string;
   onClose: () => void;
 }
 
-const REASONS = [
-  { id: "scam", label: "Arnaque / Fraude", icon: <ShieldAlert size={18} /> },
-  { id: "fake", label: "Faux produit", icon: <AlertTriangle size={18} /> },
-  { id: "forbidden", label: "Contenu interdit", icon: <Ban size={18} /> },
-  { id: "spam", label: "Spam / Publicit abusive", icon: <MessageCircleWarning size={18} /> },
-  { id: "price", label: "Prix trompeur", icon: <DollarSign size={18} /> },
-  { id: "behavior", label: "Mauvais comportement", icon: <Flag size={18} /> },
-];
-
-export default function ReportModal({ isOpen, targetId, targetType, onClose }: ReportModalProps) {
-  const [selectedReason, setSelectedReason] = useState("");
+export default function ReportModal({ targetType, targetId, targetName, onClose }: ReportModalProps) {
+  const navigate = useNavigate();
+  const [reason, setReason] = useState("Contrefaçon ou article trompeur");
   const [details, setDetails] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  if (!isOpen) return null;
-
-  const handleSubmit = async () => {
-    if (!selectedReason) {
-      toast.error("Veuillez slectionner une raison.");
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = sessionStorage.getItem("access_token") || localStorage.getItem("access_token");
+    if (!token) {
+      toast.error("Connectez-vous pour signaler.");
+      navigate("/login");
       return;
     }
-    setLoading(true);
+    setSubmitting(true);
     try {
-      const token = localStorage.getItem("access_token");
-      await axios.post(
-        `${API_URL}/reports`,
-        { target_id: targetId, target_type: targetType, reason: selectedReason, details },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      toast.success("Signalement envoy aux administrateurs. Merci !");
+      await api.post("/reports", {
+        target_type: targetType,
+        target_id: targetId,
+        reason,
+        details,
+      });
+      toast.success("Signalement envoyé à notre équipe.");
       onClose();
-    } catch {
-      toast.error("Erreur lors de l'envoi du signalement.");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || "Impossible d'envoyer le signalement.");
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="report-overlay" onClick={onClose}>
-      <div className="report-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="report-header">
-          <div className="report-title">
-            <Flag size={22} color="#e53e3e" />
-            <h2>Signaler ce contenu</h2>
-          </div>
-          <button className="report-close" onClick={onClose}><X size={20} /></button>
-        </div>
-
-        <p className="report-subtitle">Pourquoi signalez-vous ce contenu ?</p>
-
-        <div className="reason-list">
-          {REASONS.map((r) => (
-            <button
-              key={r.id}
-              className={`reason-item ${selectedReason === r.id ? "selected" : ""}`}
-              onClick={() => setSelectedReason(r.id)}
-            >
-              {r.icon}
-              <span>{r.label}</span>
-              {selectedReason === r.id && <div className="reason-check"></div>}
-            </button>
-          ))}
-        </div>
-
-        <textarea
-          className="report-details"
-          placeholder="Détails supplémentaires (optionnel)..."
-          value={details}
-          onChange={(e) => setDetails(e.target.value)}
-          rows={3}
-        />
-
-        <div className="report-actions">
-          <button className="btn-report-cancel" onClick={onClose}>Annuler</button>
-          <button className="btn-report-submit" onClick={handleSubmit} disabled={loading}>
-            {loading ? "Envoi..." : "Envoyer le signalement"}
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "rgba(0,0,0,0.5)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        zIndex: 1000,
+        padding: "16px",
+      }}
+      onClick={onClose}
+    >
+      <div
+        style={{
+          background: "#fff",
+          borderRadius: "16px",
+          padding: "20px",
+          maxWidth: "420px",
+          width: "100%",
+          boxShadow: "0 12px 32px rgba(0,0,0,0.2)",
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+          <h3 style={{ margin: 0, display: "flex", alignItems: "center", gap: "8px", fontSize: "16px" }}>
+            <AlertTriangle size={18} color="#DC2626" /> Signaler {targetName ? `« ${targetName} »` : ""}
+          </h3>
+          <button type="button" onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer" }}>
+            <X size={20} />
           </button>
         </div>
+
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div>
+            <label style={{ display: "block", fontSize: "13px", fontWeight: 700, marginBottom: "6px" }}>Motif</label>
+            <select
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db" }}
+            >
+              <option value="Contrefaçon ou article trompeur">Contrefaçon ou article trompeur</option>
+              <option value="Prix abusif ou arnaque">Prix abusif ou arnaque</option>
+              <option value="Contenu inapproprié">Contenu inapproprié</option>
+              <option value="Vendeur non joignable / mauvais comportement">Vendeur non joignable / mauvais comportement</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+          <div>
+            <label style={{ display: "block", fontSize: "13px", fontWeight: 700, marginBottom: "6px" }}>Détails (facultatif)</label>
+            <textarea
+              rows={3}
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              placeholder="Décrivez brièvement le problème..."
+              style={{ width: "100%", padding: "10px", borderRadius: "8px", border: "1px solid #d1d5db" }}
+            />
+          </div>
+          <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+            <button type="button" className="btn btn-secondary" onClick={onClose}>Annuler</button>
+            <button type="submit" className="btn btn-primary" disabled={submitting} style={{ background: "#DC2626", borderColor: "#DC2626" }}>
+              {submitting ? "Envoi..." : "Envoyer le signalement"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
