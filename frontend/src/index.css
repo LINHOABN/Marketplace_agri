@@ -1,38 +1,34 @@
 :root {
-  /* AgriMarché — design tokens */
-  --primary: #1a7f37;
-  --primary-light: #22a04a;
-  --primary-dark: #145c28;
-  --primary-muted: rgba(26, 127, 55, 0.12);
+  /* LinhoStyle — Luxury Fashion Design Tokens */
+  --primary: #171717;
+  --primary-light: #2E2B27;
+  --primary-dark: #000000;
+  --primary-muted: rgba(23, 23, 23, 0.08);
 
-  --secondary: #e6a317;
-  --secondary-light: #f5c542;
+  --secondary: #A68A64;
+  --secondary-light: #C4AB89;
 
-  --background: #f4f7f5;
-  /* Un vert-de-gris très léger, plus chaleureux */
-  --background-subtle: #ebf2ed;
-  --surface: #ffffff;
-  --surface-hover: #f0f7f2;
-  --surface-active: #e6f0e9;
+  --background: #F5F0E8;
+  --background-subtle: #EDE6DA;
+  --surface: #FFFFFF;
+  --surface-hover: #FAF7F2;
+  --surface-active: #EFE9DF;
 
-  --text-main: #0f1410;
-  --text-muted: #5c6b60;
-  --text-light: #8a9a8f;
+  --text-main: #171717;
+  --text-muted: #5E5A54;
+  --text-secondary: #77736D;
+  --text-light: #77736D;
 
-  --border-color: #dbe4dc;
-  --border-focus: var(--primary);
+  --border-color: #E8E1D7;
+  --border-focus: #A68A64;
 
-  --danger: #dc2626;
-  --success: #16a34a;
-  --warning: #ea580c;
+  --danger: #B91C1C;
+  --success: #171717;
+  --warning: #A68A64;
 
-  --gradient-brand: linear-gradient(135deg, #1a7f37 0%, #115024 100%);
-  --gradient-surface: linear-gradient(180deg, #ffffff 0%, #f4f9f5 100%);
-  --gradient-mesh:
-    radial-gradient(at 0% 0%, rgba(26, 127, 55, 0.08) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(230, 163, 23, 0.05) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(26, 127, 55, 0.08) 0px, transparent 50%),
-    radial-gradient(at 0% 100%, rgba(230, 163, 23, 0.05) 0px, transparent 50%);
+  --gradient-brand: linear-gradient(135deg, #171717 0%, #2E2B27 100%);
+  --gradient-surface: linear-gradient(180deg, #FFFFFF 0%, #FAF7F2 100%);
+  --gradient-mesh: none;
 
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -44,15 +40,15 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  --shadow-xs: 0 1px 2px rgba(15, 20, 16, 0.04);
-  --shadow-sm: 0 2px 8px rgba(15, 20, 16, 0.06);
-  --shadow-md: 0 8px 30px rgba(15, 20, 16, 0.08);
-  --shadow-lg: 0 16px 48px rgba(20, 92, 40, 0.12);
-  --shadow-float: 0 20px 40px -12px rgba(15, 20, 16, 0.18);
-  --shadow-focus: 0 0 0 3px var(--primary-muted);
+  --shadow-xs: 0 1px 2px rgba(23, 23, 23, 0.04);
+  --shadow-sm: 0 2px 8px rgba(23, 23, 23, 0.06);
+  --shadow-md: 0 8px 30px rgba(23, 23, 23, 0.08);
+  --shadow-lg: 0 16px 48px rgba(23, 23, 23, 0.12);
+  --shadow-float: 0 20px 40px -12px rgba(23, 23, 23, 0.18);
+  --shadow-focus: 0 0 0 3px rgba(166, 138, 100, 0.28);
 
-  --glass-bg: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: #E8E1D7;
   --glass-blur: blur(16px);
 
   --radius-sm: 10px;
@@ -84,12 +80,6 @@ html {
 body {
   font-family: var(--font-sans);
   background-color: var(--background);
-  background-image:
-    var(--gradient-mesh),
-    radial-gradient(var(--border-color) 0.8px, transparent 0.8px);
-  background-size: 100% 100%, 24px 24px;
-  /* Taille de la grille de points */
-  background-attachment: fixed;
   color: var(--text-main);
   line-height: 1.6;
   font-size: 15px;
@@ -118,8 +108,8 @@ h5,
 h6 {
   font-weight: 800;
   letter-spacing: -0.025em;
-  color: white;
-  line-height: 1.1;
+  color: var(--text-main);
+  line-height: 1.2;
 }
 
 a {
@@ -182,31 +172,31 @@ textarea {
 
 .btn-primary {
   background: var(--primary);
-  color: white;
-  box-shadow: 0 4px 14px rgba(27, 94, 32, 0.25);
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(23, 23, 23, 0.16);
 }
 
 .btn-primary:hover {
   background: var(--primary-light);
-  box-shadow: 0 6px 20px rgba(20, 92, 40, 0.35);
+  box-shadow: 0 6px 20px rgba(23, 23, 23, 0.22);
   transform: translateY(-2px);
 }
 
 .btn-primary:focus-visible {
   outline: none;
-  box-shadow: var(--shadow-focus), 0 4px 14px rgba(20, 92, 40, 0.25);
+  box-shadow: var(--shadow-focus), 0 4px 14px rgba(23, 23, 23, 0.2);
 }
 
 .btn-secondary {
   background: var(--surface);
-  color: var(--primary-dark);
+  color: var(--text-main);
   border: 1.5px solid var(--border-color);
   box-shadow: var(--shadow-xs);
 }
 
 .btn-secondary:hover {
   background: var(--surface-hover);
-  border-color: var(--primary-light);
+  border-color: var(--secondary);
   transform: translateY(-1px);
 }
 
@@ -237,7 +227,7 @@ textarea {
 }
 
 .input-field:hover {
-  border-color: #b8c9bb;
+  border-color: var(--secondary);
 }
 
 .input-field:focus {
@@ -430,13 +420,14 @@ textarea {
 }
 
 .role-badge-generic.seller {
-  background: rgba(46, 125, 50, 0.1);
-  color: var(--primary);
+  background: #F5F0E8;
+  color: #171717;
+  border: 1px solid #E8E1D7;
 }
 
 .role-badge-generic.deliverer {
-  background: rgba(25, 118, 210, 0.1);
-  color: #1976D2;
+  background: #171717;
+  color: #FFFFFF;
 }
 
 .post-role-tag {
@@ -449,18 +440,20 @@ textarea {
 }
 
 .post-role-tag.seller {
-  background: rgba(46, 125, 50, 0.1);
-  color: var(--primary);
+  background: #F5F0E8;
+  color: #171717;
+  border: 1px solid #E8E1D7;
 }
 
 .post-role-tag.deliverer {
-  background: rgba(25, 118, 210, 0.1);
-  color: #1976D2;
+  background: #171717;
+  color: #FFFFFF;
 }
 
 .post-role-tag.buyer {
-  background: #f1f5f9;
-  color: #64748b;
+  background: #FAF7F2;
+  color: #5E5A54;
+  border: 1px solid #E8E1D7;
 }
 
 @media (max-width: 768px) {

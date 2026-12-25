@@ -117,7 +117,7 @@
 .step-dot.active {
   background: var(--primary);
   color: white;
-  box-shadow: 0 0 15px rgba(46, 125, 50, 0.3);
+  box-shadow: 0 0 15px rgba(23, 23, 23, 0.3);
 }
 
 .step-line {
@@ -242,13 +242,13 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 10px 20px rgba(46, 125, 50, 0.2);
+  box-shadow: 0 10px 20px rgba(23, 23, 23, 0.2);
   transition: all 0.3s;
 }
 
 .confirm-pay-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 15px 30px rgba(46, 125, 50, 0.25);
+  box-shadow: 0 15px 30px rgba(23, 23, 23, 0.25);
 }
 
 .confirm-pay-btn.recharge {

@@ -38,7 +38,7 @@
     left: 0;
     width: 30px;
     height: 2px;
-    background: var(--secondary, #e6a317);
+    background: var(--secondary, #A68A64);
 }
 
 .footer-column ul {
@@ -57,7 +57,7 @@
 }
 
 .footer-column ul li a:hover {
-    color: var(--secondary, #e6a317);
+    color: var(--secondary, #A68A64);
     padding-left: 5px;
 }
 
@@ -122,7 +122,7 @@
 }
 
 .footer-socials a:hover {
-    background: var(--secondary, #e6a317);
+    background: var(--secondary, #A68A64);
     transform: translateY(-4px);
     box-shadow: 0 8px 20px rgba(230, 163, 23, 0.3);
     border-color: transparent;

@@ -39,13 +39,13 @@
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  box-shadow: 0 8px 32px rgba(46, 125, 50, 0.05);
+  box-shadow: 0 8px 32px rgba(23, 23, 23, 0.05);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .kpi-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(46, 125, 50, 0.1);
+  box-shadow: 0 12px 40px rgba(23, 23, 23, 0.1);
   border-color: var(--primary-light);
 }
 
@@ -109,7 +109,7 @@
 
 .mgmt-pub-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 24px rgba(46, 125, 50, 0.1);
+  box-shadow: 0 12px 24px rgba(23, 23, 23, 0.1);
   border-color: var(--primary-light);
 }
 
@@ -143,8 +143,8 @@
 }
 
 .stock-status.in-stock {
-  background: #E8F5E9;
-  color: #2E7D32;
+  background: #F5F0E8;
+  color: #171717;
 }
 
 .stock-status.out-of-stock {
@@ -173,14 +173,14 @@
 }
 
 .m-badge.shipped {
-  background: #E8F5E9;
-  color: #2E7D32;
+  background: #F5F0E8;
+  color: #171717;
 }
 
 .m-badge.delivered,
 .m-badge.completed {
-  background: #F3E5F5;
-  color: #7B1FA2;
+  background: #171717;
+  color: #FFFFFF;
 }
 
 .m-badge.cancelled {

@@ -67,7 +67,7 @@
 .form-textarea:focus {
   background: var(--surface);
   border-color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(27, 94, 32, 0.08);
+  box-shadow: 0 0 0 4px rgba(23, 23, 23, 0.08);
   outline: none;
 }
 
@@ -90,7 +90,7 @@
 
 .media-upload-section:hover {
   border-color: var(--primary);
-  background: rgba(27, 94, 32, 0.02);
+  background: rgba(23, 23, 23, 0.02);
 }
 
 .upload-icon-wrapper {

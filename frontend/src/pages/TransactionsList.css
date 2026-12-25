@@ -7,7 +7,7 @@
   --admin-hover: #22263A;
   --admin-primary: #6366F1;
   --admin-primary-light: #818CF8;
-  --admin-success: #10B981;
+  --admin-success: #171717;
   --admin-warning: #F59E0B;
   --admin-danger: #EF4444;
   --adm-text-primary: #F8FAFC;
@@ -45,7 +45,7 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #6366F1, #8B5CF6);
+  background: #171717;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -103,14 +103,15 @@
 }
 
 .txlist-btn-primary {
-  background: linear-gradient(135deg, #6366F1, #8B5CF6);
-  color: white;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+  background: #171717;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(23, 23, 23, 0.18);
 }
 
 .txlist-btn-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.5);
+  background: #2E2B27;
+  box-shadow: 0 4px 14px rgba(23, 23, 23, 0.25);
 }
 
 .txlist-btn-primary:disabled {

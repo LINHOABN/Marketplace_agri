@@ -510,7 +510,7 @@ export default function CreateProductPage() {
               </li>
             </ul>
 
-            <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(46, 125, 50, 0.05)', borderRadius: '12px', border: '1px solid var(--primary-light)' }}>
+            <div style={{ marginTop: '2rem', padding: '1rem', background: 'rgba(23, 23, 23, 0.05)', borderRadius: '12px', border: '1px solid var(--primary-light)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                 <BadgeCheck size={18} color="var(--primary)" />
                 <span style={{ fontWeight: 800, fontSize: '13px', color: 'var(--primary)' }}>Vendeur de confiance</span>

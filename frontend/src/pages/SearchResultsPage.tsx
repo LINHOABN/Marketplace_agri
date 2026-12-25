@@ -145,7 +145,7 @@ export default function SearchResultsPage() {
                 </div>
               </div>
             ) : shops.length > 0 && (
-              <div className="no-exact-match-notice" style={{ padding: '2rem', background: 'rgba(46, 125, 50, 0.05)', borderRadius: '16px', marginBottom: '2rem', border: '1px dashed var(--primary-light)' }}>
+              <div className="no-exact-match-notice" style={{ padding: '2rem', background: 'rgba(23, 23, 23, 0.05)', borderRadius: '16px', marginBottom: '2rem', border: '1px dashed var(--primary-light)' }}>
                 <h3 style={{ margin: 0, color: 'var(--primary)', display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <Store size={24} /> Aucun produit exact trouvé
                 </h3>

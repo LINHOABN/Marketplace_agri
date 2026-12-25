@@ -120,7 +120,7 @@ export default function AdminWalletPage() {
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         background: t.amount > 0 ? '#ECFDF5' : '#FEF2F2',
-                                        color: t.amount > 0 ? '#10B981' : '#EF4444'
+                                        color: t.amount > 0 ? '#171717' : '#EF4444'
                                     }}>
                                         {t.amount > 0 ? <Plus size={20} /> : <ArrowUpRight size={20} />}
                                     </div>
@@ -131,7 +131,7 @@ export default function AdminWalletPage() {
                                     <div style={{
                                         fontWeight: 800,
                                         fontSize: '1.1rem',
-                                        color: t.amount > 0 ? '#10B981' : '#EF4444'
+                                        color: t.amount > 0 ? '#171717' : '#EF4444'
                                     }}>
                                         {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()} FCFA
                                     </div>

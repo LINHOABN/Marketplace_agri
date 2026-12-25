@@ -181,7 +181,7 @@
 .delivery-option-box.selected {
   border-color: var(--primary);
   background: #f0fff4;
-  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.1);
+  box-shadow: 0 4px 12px rgba(23, 23, 23, 0.1);
 }
 
 .option-icon {
@@ -277,7 +277,7 @@
 }
 
 .method-icon.wallet {
-  background: #2E7D32;
+  background: #171717;
 }
 
 .method-icon.momo {

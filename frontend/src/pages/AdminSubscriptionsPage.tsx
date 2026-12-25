@@ -129,7 +129,7 @@ export default function AdminSubscriptionsPage() {
                     </button>
                   </div>
                 ) : (
-                  <span style={{ fontWeight: 700, fontSize: "13px", color: r.status === "approved" ? "#16a34a" : "#dc2626" }}>
+                  <span style={{ fontWeight: 700, fontSize: "13px", color: r.status === "approved" ? "#171717" : "#dc2626" }}>
                     {r.status === "approved" ? "Validé" : `Refusé (${r.rejection_reason || ""})`}
                   </span>
                 )}

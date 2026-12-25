@@ -77,7 +77,7 @@ export default function CompactProductCard({ product }: CompactProductCardProps)
                         borderRadius: '0px'
                     }}
                 >
-                    <Heart size={14} fill={isLiked ? "#D32F2F" : "none"} color={isLiked ? "#D32F2F" : "#22C55E"} />
+                    <Heart size={14} fill={isLiked ? "#D32F2F" : "none"} color={isLiked ? "#D32F2F" : "#171717"} />
                     {likesCount > 0 && <span style={{ fontSize: '10px', fontWeight: '800', color: 'var(--text-main)' }}>{likesCount}</span>}
                 </button>
             </div>

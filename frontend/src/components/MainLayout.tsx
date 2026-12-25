@@ -227,7 +227,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                             width: 10,
                             height: 10,
                             borderRadius: '50%',
-                            background: isConnected ? '#22c55e' : '#ef4444',
+                            background: isConnected ? '#171717' : '#ef4444',
                             boxShadow: isConnected ? '0 0 8px rgba(34, 197, 94, 0.5)' : '0 0 8px rgba(239, 68, 68, 0.5)',
                             transition: 'all 0.3s'
                         }}

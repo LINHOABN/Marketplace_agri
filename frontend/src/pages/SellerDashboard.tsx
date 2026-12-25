@@ -87,8 +87,8 @@ export default function SellerDashboard() {
                 {/* KPI Grid */}
                 <section className="kpi-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
                     <div className="kpi-card">
-                        <div className="kpi-icon-wrapper" style={{ background: '#E8F5E9' }}>
-                            <BarChart3 color="#2E7D32" />
+                        <div className="kpi-icon-wrapper" style={{ background: '#F5F0E8' }}>
+                            <BarChart3 color="#171717" />
                         </div>
                         <div className="kpi-info">
                             <span>Revenus Totaux</span>
@@ -114,8 +114,8 @@ export default function SellerDashboard() {
                         </div>
                     </div>
                     <div className="kpi-card">
-                        <div className="kpi-icon-wrapper" style={{ background: '#F3E5F5' }}>
-                            <Wallet color="#7B1FA2" />
+                        <div className="kpi-icon-wrapper" style={{ background: '#F5F0E8' }}>
+                            <Wallet color="#171717" />
                         </div>
                         <div className="kpi-info">
                             <span>En Escrow</span>

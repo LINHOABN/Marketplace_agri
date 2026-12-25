@@ -7,7 +7,7 @@
   --admin-border: #2A2D3A;
   --admin-hover: #22263A;
   --admin-primary: #6366F1;
-  --admin-success: #10B981;
+  --admin-success: #171717;
   --admin-warning: #F59E0B;
   --admin-danger: #EF4444;
   --adm-text-primary: #F8FAFC;
@@ -65,9 +65,9 @@
 }
 
 .action-banner.success {
-  background: rgba(16,185,129,0.12);
-  border: 1px solid rgba(16,185,129,0.3);
-  color: #34D399;
+  background: rgba(166, 138, 100,0.12);
+  border: 1px solid rgba(166, 138, 100,0.3);
+  color: #A68A64;
 }
 
 .action-banner.error {
@@ -324,7 +324,7 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #6366F1, #8B5CF6);
+  background: #171717;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -335,7 +335,7 @@
 }
 
 .user-avatar.seller {
-  background: linear-gradient(135deg, #10B981, #059669);
+  background: linear-gradient(135deg, #171717, #171717);
 }
 
 .user-name {
@@ -577,7 +577,7 @@
 
 .modal-icon-danger   { background: rgba(239,68,68,0.15);  color: #EF4444; }
 .modal-icon-warning  { background: rgba(245,158,11,0.15); color: #F59E0B; }
-.modal-icon-success  { background: rgba(16,185,129,0.15); color: #10B981; }
+.modal-icon-success  { background: rgba(166, 138, 100,0.15); color: #171717; }
 
 .modal-title {
   font-size: 18px;

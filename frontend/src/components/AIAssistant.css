@@ -141,8 +141,8 @@
 }
 
 .agribot-action-btn {
-  border: 1px solid rgba(46, 125, 50, 0.4);
-  background: rgba(46, 125, 50, 0.08);
+  border: 1px solid rgba(23, 23, 23, 0.4);
+  background: rgba(23, 23, 23, 0.08);
   color: var(--primary);
   font-size: 12px;
   font-weight: 700;
@@ -152,7 +152,7 @@
 }
 
 .agribot-action-btn:hover {
-  background: rgba(46, 125, 50, 0.15);
+  background: rgba(23, 23, 23, 0.15);
 }
 
 .msg-bubble {

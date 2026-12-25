@@ -75,7 +75,7 @@
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, #171717, #171717);
   color: white;
   display: flex;
   align-items: center;
@@ -90,7 +90,7 @@
   bottom: 5px;
   right: 5px;
   background: white;
-  color: #10b981;
+  color: #171717;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -137,7 +137,7 @@
 .profile-id-box .btn-text {
   background: none;
   border: none;
-  color: #10b981;
+  color: #171717;
   font-weight: 700;
   font-size: 0.75rem;
   cursor: pointer;
@@ -169,7 +169,7 @@
 
 .badge.verified {
   background: #dcfce7;
-  color: #15803d;
+  color: #171717;
 }
 
 .badge.unverified {
@@ -231,7 +231,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #10b981;
+  color: #171717;
 }
 
 .menu-item .text h4 {
@@ -281,7 +281,7 @@
 
 .save-profile-btn {
   flex: 2;
-  background: #10b981;
+  background: #171717;
   color: white;
   border: none;
   padding: 0.75rem;

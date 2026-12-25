@@ -24,7 +24,7 @@ const houseIcon = L.divIcon({
 });
 
 const truckIcon = L.divIcon({
-    html: '<div style="background: #2E7D32; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3)"><i class="truck-icon">🚚</i></div>',
+    html: '<div style="background: #171717; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3)"><i class="truck-icon">🚚</i></div>',
     className: '',
     iconSize: [30, 30],
     iconAnchor: [15, 15]
@@ -84,7 +84,7 @@ export default function DeliveryMap({ delivererPos, shopPos, buyerPos }: Deliver
             {delivererPos && buyerPos && (
                 <Polyline
                     positions={[delivererPos, buyerPos]}
-                    color="#2E7D32"
+                    color="#171717"
                     dashArray="10, 10"
                     weight={4}
                 />

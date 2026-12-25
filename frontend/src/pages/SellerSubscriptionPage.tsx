@@ -245,7 +245,7 @@ export default function SellerSubscriptionPage() {
                 </div>
                 <span style={{
                   fontWeight: 700,
-                  color: r.status === "approved" ? "#16a34a" : r.status === "rejected" ? "#dc2626" : "#d97706"
+                  color: r.status === "approved" ? "#171717" : r.status === "rejected" ? "#dc2626" : "#d97706"
                 }}>
                   {r.status === "approved" ? "Validé" : r.status === "rejected" ? "Refusé" : "En attente"}
                 </span>

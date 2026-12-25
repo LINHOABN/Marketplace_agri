@@ -28,7 +28,7 @@ const getToken = () => localStorage.getItem('admin_token');
 
 const STATUS_CONFIG = {
   pending: { label: 'En attente', color: '#F59E0B', bg: '#FEF3C7', icon: Clock },
-  completed: { label: 'Complétée', color: '#10B981', bg: '#D1FAE5', icon: CheckCircle },
+  completed: { label: 'Complétée', color: '#171717', bg: '#F5F0E8', icon: CheckCircle },
   failed: { label: 'Échouée', color: '#EF4444', bg: '#FEE2E2', icon: XCircle },
 };
 
@@ -36,7 +36,7 @@ const TYPE_CONFIG = {
   deposit: { label: 'Dépôt', color: '#3B82F6' },
   withdrawal: { label: 'Retrait', color: '#8B5CF6' },
   escrow_lock: { label: 'Escrow bloqué', color: '#F59E0B' },
-  escrow_release: { label: 'Escrow libéré', color: '#10B981' },
+  escrow_release: { label: 'Escrow libéré', color: '#171717' },
   commission: { label: 'Commission', color: '#6366F1' },
   refund: { label: 'Remboursement', color: '#EC4899' },
 };

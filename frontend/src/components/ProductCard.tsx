@@ -174,7 +174,7 @@ export default function ProductCard({ product, onDeleted }: ProductCardProps) {
               borderRadius: '0px'
             }}
           >
-            <Heart size={20} fill={isLiked ? "#D32F2F" : "none"} color={isLiked ? "#D32F2F" : "#22C55E"} />
+            <Heart size={20} fill={isLiked ? "#D32F2F" : "none"} color={isLiked ? "#D32F2F" : "#171717"} />
             {likesCount > 0 && <span style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-main)' }}>{likesCount}</span>}
           </button>
 
@@ -280,11 +280,11 @@ export default function ProductCard({ product, onDeleted }: ProductCardProps) {
                 </button>
               </div>
             ) : currentUser?.role === "admin" ? (
-              <div style={{ width: "100%", textAlign: "center", color: "var(--primary)", fontWeight: 700, fontSize: "12px", padding: "6px", background: "rgba(46,125,50,0.1)", borderRadius: "6px" }}>
+              <div style={{ width: "100%", textAlign: "center", color: "var(--primary)", fontWeight: 700, fontSize: "12px", padding: "6px", background: "rgba(23, 23, 23,0.1)", borderRadius: "6px" }}>
                 Mode Admin : Liste consultable
               </div>
             ) : isDeliverer ? (
-              <div style={{ width: "100%", textAlign: "center", color: "var(--primary)", fontWeight: 700, fontSize: "12px", padding: "6px", background: "rgba(46,125,50,0.1)", borderRadius: "6px" }}>
+              <div style={{ width: "100%", textAlign: "center", color: "var(--primary)", fontWeight: 700, fontSize: "12px", padding: "6px", background: "rgba(23, 23, 23,0.1)", borderRadius: "6px" }}>
                 Mode Livreur : Achat désactivé
               </div>
             ) : (

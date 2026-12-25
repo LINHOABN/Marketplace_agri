@@ -66,7 +66,7 @@
 .user-avatar__badge.seller {
   background: var(--primary);
   /* Green */
-  box-shadow: 0 0 5px rgba(46, 125, 50, 0.4);
+  box-shadow: 0 0 5px rgba(23, 23, 23, 0.4);
 }
 
 .user-avatar__badge.deliverer {

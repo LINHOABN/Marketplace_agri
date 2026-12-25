@@ -130,7 +130,7 @@ export default function ConversationsPage({
       <main className="conv-list">
         {loading ? (
           <div style={{ textAlign: "center", padding: "60px" }}>
-            <Loader2 className="spinner" color="#2E7D32" size={32} />
+            <Loader2 className="spinner" color="#171717" size={32} />
           </div>
         ) : filtered.length > 0 ? (
           filtered.map((conv) => (

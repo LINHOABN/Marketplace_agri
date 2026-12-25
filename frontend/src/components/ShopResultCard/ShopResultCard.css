@@ -31,7 +31,7 @@
 }
 
 .shop-result-initials {
-    background: linear-gradient(135deg, #2e7d32 0%, #1b3a1e 100%);
+    background: linear-gradient(135deg, #171717 0%, #171717 100%);
     color: white;
     display: flex;
     align-items: center;
@@ -67,7 +67,7 @@
     margin: 8px 0 0;
     font-size: 0.85rem;
     color: var(--primary);
-    background: rgba(46, 125, 50, 0.05);
+    background: rgba(23, 23, 23, 0.05);
     padding: 4px 8px;
     border-radius: 6px;
     display: inline-block;
@@ -104,5 +104,5 @@
 }
 
 .shop-result-card:hover .shop-result-btn {
-    background: rgba(46, 125, 50, 0.08);
+    background: rgba(23, 23, 23, 0.08);
 }

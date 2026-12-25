@@ -99,7 +99,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #10b981;
+  color: #171717;
   flex-shrink: 0;
 }
 
@@ -148,7 +148,7 @@
 .session-badge-current {
   font-size: 0.625rem;
   background: #dcfce7;
-  color: #15803d;
+  color: #171717;
   padding: 0.125rem 0.5rem;
   border-radius: 9999px;
   margin-left: 0.5rem;
@@ -161,7 +161,7 @@
   background: #f8fafc;
   border: none;
   border-top: 1px solid #f1f5f9;
-  color: #10b981;
+  color: #171717;
   font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;

@@ -79,7 +79,7 @@ export default function MessengerPage() {
           <div className="no-chat-selected">
             <div
               style={{
-                background: "rgba(46, 125, 50, 0.05)",
+                background: "rgba(23, 23, 23, 0.05)",
                 width: "200px",
                 height: "200px",
                 display: "flex",

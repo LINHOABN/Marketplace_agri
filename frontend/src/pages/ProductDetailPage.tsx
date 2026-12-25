@@ -348,7 +348,7 @@ export default function ProductDetailPage() {
               <div className="seller-info-content">
                 <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 800, fontSize: "16px" }}>
                   {product.vendor_name || product.seller_name || "Vendeur LinhoStyle"}{" "}
-                  {product.vendor_is_verified && <BadgeCheck size={18} color="#2E7D32" fill="#E8F5E9" />}
+                  {product.vendor_is_verified && <BadgeCheck size={18} color="#171717" fill="#F5F0E8" />}
                 </div>
                 <div style={{ fontSize: "12px", color: "#666" }}>
                   Membre vérifié {product.shop_name ? `• Boutique ${product.shop_name}` : ""}
@@ -387,11 +387,11 @@ export default function ProductDetailPage() {
                   Modifier ce produit
                 </button>
               ) : currentUser?.role === "admin" ? (
-                <div style={{ width: "100%", textAlign: "center", color: "var(--primary)", fontWeight: 800, padding: "10px", background: "rgba(46,125,50,0.1)", borderRadius: "8px" }}>
+                <div style={{ width: "100%", textAlign: "center", color: "var(--primary)", fontWeight: 800, padding: "10px", background: "rgba(23, 23, 23,0.1)", borderRadius: "8px" }}>
                   Mode Administrateur : Liste consultable uniquement
                 </div>
               ) : currentUser?.role === "deliverer" ? (
-                <div style={{ width: "100%", textAlign: "center", color: "var(--primary)", fontWeight: 800, padding: "10px", background: "rgba(46,125,50,0.1)", borderRadius: "8px" }}>
+                <div style={{ width: "100%", textAlign: "center", color: "var(--primary)", fontWeight: 800, padding: "10px", background: "rgba(23, 23, 23,0.1)", borderRadius: "8px" }}>
                   Mode Livreur : Achat désactivé
                 </div>
               ) : (
@@ -423,7 +423,7 @@ export default function ProductDetailPage() {
               )}
             </div>
 
-            <div style={{ padding: '1.5rem', background: 'rgba(46, 125, 50, 0.05)', borderRadius: '12px', display: 'flex', gap: '12px', marginTop: '1rem' }}>
+            <div style={{ padding: '1.5rem', background: 'rgba(23, 23, 23, 0.05)', borderRadius: '12px', display: 'flex', gap: '12px', marginTop: '1rem' }}>
               <ShieldCheck color="var(--primary)" size={24} />
               <div>
                 <h5 style={{ margin: 0, fontWeight: 800, fontSize: '14px' }}>Garanti LinhoStyle</h5>

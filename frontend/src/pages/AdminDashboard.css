@@ -4,7 +4,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #f1f8e9 0%, #e8f5e9 100%);
+  background: linear-gradient(135deg, #F5F0E8 0%, #F5F0E8 100%);
   padding: 20px;
 }
 
@@ -20,7 +20,7 @@
 
 .login-header h2 {
   margin: 15px 0 5px;
-  color: #1b5e20;
+  color: #171717;
 }
 
 .login-header p {
@@ -41,7 +41,7 @@
 }
 
 .login-form .input-group:focus-within {
-  border-color: #2e7d32;
+  border-color: #171717;
   background: white;
 }
 
@@ -57,7 +57,7 @@
 .btn-login {
   width: 100%;
   padding: 15px;
-  background: #2e7d32;
+  background: #171717;
   color: white;
   border: none;
   border-radius: 12px;
@@ -69,7 +69,7 @@
 }
 
 .btn-login:hover {
-  background: #1b5e20;
+  background: #171717;
 }
 
 .login-error {
@@ -112,7 +112,7 @@
 .header-left h1 {
   font-size: 1.2rem;
   margin: 0;
-  color: #1b5e20;
+  color: #171717;
 }
 
 .header-right {
@@ -184,7 +184,7 @@
 }
 
 .kpi-card.premium {
-  border-left: 5px solid #2e7d32;
+  border-left: 5px solid #171717;
 }
 
 .kpi-card.warning {
@@ -283,10 +283,10 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  background: #f1f8e9;
+  background: #F5F0E8;
   border-radius: 10px;
   font-size: 0.9rem;
-  color: #2e7d32;
+  color: #171717;
 }
 
 .alert-item.high-priority {
@@ -361,10 +361,10 @@
 }
 
 .action-card.info {
-  background: linear-gradient(135deg, #1b5e20, #2e7d32);
+  background: linear-gradient(135deg, #171717, #171717);
   color: white;
   border: none;
-  box-shadow: 0 4px 15px rgba(27, 94, 32, 0.2);
+  box-shadow: 0 4px 15px rgba(23, 23, 23, 0.2);
 }
 
 .action-card.clickable {
@@ -373,7 +373,7 @@
 
 .action-card.clickable:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(27, 94, 32, 0.3);
+  box-shadow: 0 8px 20px rgba(23, 23, 23, 0.3);
 }
 
 .action-card.subtle {
@@ -410,7 +410,7 @@
 .btn-icon {
   background: none;
   border: none;
-  color: #2e7d32;
+  color: #171717;
   cursor: pointer;
   padding: 5px;
 }
@@ -480,7 +480,7 @@
 .detail-stat-card h3 {
   margin: 0;
   font-size: 1.2rem;
-  color: #1b5e20;
+  color: #171717;
 }
 
 .stat-rows {

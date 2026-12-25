@@ -80,7 +80,7 @@ export default function ShopPage() {
               style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
             />
           ) : (
-            <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, #1b3a1e 0%, #2e7d32 100%)' }} />
+            <div style={{ width: '100%', height: '100%', background: 'linear-gradient(135deg, #171717 0%, #171717 100%)' }} />
           )}
         </div>
         <div className="shop-profile-card">
@@ -91,7 +91,7 @@ export default function ShopPage() {
               className="shop-avatar"
             />
           ) : (
-            <div className="shop-avatar-placeholder" style={{ width: '120px', height: '120px', background: 'linear-gradient(135deg, #2e7d32 0%, #1b3a1e 100%)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '42px', borderRadius: '24px', fontWeight: 800, boxShadow: '0 8px 16px rgba(0,0,0,0.1)' }}>
+            <div className="shop-avatar-placeholder" style={{ width: '120px', height: '120px', background: 'linear-gradient(135deg, #171717 0%, #171717 100%)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '42px', borderRadius: '24px', fontWeight: 800, boxShadow: '0 8px 16px rgba(0,0,0,0.1)' }}>
               {getInitials(shop.name)}
             </div>
           )}
@@ -99,7 +99,7 @@ export default function ShopPage() {
             <div className="title-row">
               <h2>{shop.name}</h2>
               {shop.is_verified && (
-                <BadgeCheck size={24} color="var(--primary)" fill="rgba(46, 125, 50, 0.1)" />
+                <BadgeCheck size={24} color="var(--primary)" fill="rgba(23, 23, 23, 0.1)" />
               )}
             </div>
             <p className="shop-desc">

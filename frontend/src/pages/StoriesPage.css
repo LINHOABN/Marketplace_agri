@@ -115,13 +115,13 @@
     font-weight: 700;
     cursor: pointer;
     transition: all 0.3s;
-    box-shadow: 0 4px 12px rgba(26, 127, 55, 0.2);
+    box-shadow: 0 4px 12px rgba(23, 23, 23, 0.2);
 }
 
 .status-publish-btn:hover {
     background: var(--primary-light);
     transform: scale(1.05);
-    box-shadow: 0 6px 16px rgba(26, 127, 55, 0.3);
+    box-shadow: 0 6px 16px rgba(23, 23, 23, 0.3);
 }
 
 .status-publish-btn:disabled {
@@ -443,7 +443,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #1b5e20, #2e7d32, #4caf50);
+    background: linear-gradient(135deg, #171717, #171717, #171717);
     padding: 40px;
     color: white;
     font-size: 1.5rem;

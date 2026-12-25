@@ -170,7 +170,7 @@ export default function OrderTrackingPage() {
               </div>
             )}
             {(order.status === "delivered" || order.status === "completed") && currentUser?.id === order.buyer_id && (
-              <div className="dashboard-section" style={{ background: 'rgba(46, 125, 50, 0.05)', border: '1px dashed var(--primary)', padding: '1.5rem', borderRadius: '12px' }}>
+              <div className="dashboard-section" style={{ background: 'rgba(23, 23, 23, 0.05)', border: '1px dashed var(--primary)', padding: '1.5rem', borderRadius: '12px' }}>
                 <h4 style={{ color: 'var(--primary)', marginBottom: '10px' }}>Livraison effectuée !</h4>
                 <p style={{ fontSize: '14px', marginBottom: '1.5rem' }}>Avez-vous bien reçu votre article en bon état ?</p>
                 <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>

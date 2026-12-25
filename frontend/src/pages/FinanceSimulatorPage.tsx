@@ -109,7 +109,7 @@ export default function FinanceSimulatorPage() {
                         <p style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '5px' }}>Fonds bloqués en attente de livraison</p>
                     </div>
 
-                    <div style={{ background: 'white', padding: '1.5rem', borderRadius: '16px', boxShadow: '0 4px 6px rgba(0,0,0,0.05)', borderLeft: '6px solid #10b981' }}>
+                    <div style={{ background: 'white', padding: '1.5rem', borderRadius: '16px', boxShadow: '0 4px 6px rgba(0,0,0,0.05)', borderLeft: '6px solid #171717' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px', color: '#065f46' }}>
                             <Activity size={20} />
                             <span style={{ fontWeight: 800, textTransform: 'uppercase', fontSize: '0.75rem' }}>Revenus Plateforme (Commissions)</span>
@@ -140,7 +140,7 @@ export default function FinanceSimulatorPage() {
                             </div>
 
                             <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '0 0 1.5rem 0', fontSize: '1.1rem', fontWeight: 800 }}>
-                                <ArrowDownCircle color={operationType === 'deposit' ? "#10b981" : "#ef4444"} />
+                                <ArrowDownCircle color={operationType === 'deposit' ? "#171717" : "#ef4444"} />
                                 {operationType === 'deposit' ? "Simuler un Dépôt" : operationType === 'checkout' ? "Simuler un Paiement" : "Simuler un Retrait"}
                             </h3>
 
@@ -192,7 +192,7 @@ export default function FinanceSimulatorPage() {
                                 <button
                                     onClick={handleSimulation}
                                     disabled={actionLoading}
-                                    style={{ width: '100%', background: selectedStatusCode === 'SUCCESS' ? '#10b981' : '#ef4444', color: 'white', border: 'none', padding: '12px', borderRadius: '10px', fontWeight: 800, cursor: 'pointer', opacity: actionLoading ? 0.7 : 1 }}
+                                    style={{ width: '100%', background: selectedStatusCode === 'SUCCESS' ? '#171717' : '#ef4444', color: 'white', border: 'none', padding: '12px', borderRadius: '10px', fontWeight: 800, cursor: 'pointer', opacity: actionLoading ? 0.7 : 1 }}
                                 >
                                     {actionLoading ? "Traitement..." : `Exécuter le ${operationType}`}
                                 </button>
@@ -228,7 +228,7 @@ export default function FinanceSimulatorPage() {
                                         <div style={{
                                             width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
                                             background: t.type === 'deposit' ? '#ECFDF5' : t.type === 'escrow_lock' ? '#EFF6FF' : '#FFF7ED',
-                                            color: t.type === 'deposit' ? '#10B981' : t.type === 'escrow_lock' ? '#3B82F6' : '#F59E0B'
+                                            color: t.type === 'deposit' ? '#171717' : t.type === 'escrow_lock' ? '#3B82F6' : '#F59E0B'
                                         }}>
                                             {t.type === 'deposit' ? <ArrowDownCircle size={18} /> : t.type === 'escrow_lock' ? <Shield size={18} /> : <Activity size={18} />}
                                         </div>
@@ -240,7 +240,7 @@ export default function FinanceSimulatorPage() {
                                                 <span>{new Date(t.created_at).toLocaleTimeString()}</span>
                                             </div>
                                         </div>
-                                        <div style={{ fontWeight: 800, color: t.amount > 0 ? '#10b981' : '#ef4444' }}>
+                                        <div style={{ fontWeight: 800, color: t.amount > 0 ? '#171717' : '#ef4444' }}>
                                             {t.amount > 0 ? '+' : ''}{t.amount.toLocaleString()}
                                         </div>
                                     </div>

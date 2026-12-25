@@ -144,7 +144,7 @@ export default function RegisterPage() {
       </div>
       <div className="register-form-container">
         <div className="register-logo">
-          <Leaf size={32} color="#2E7D32" />
+          <Leaf size={32} color="#171717" />
           <span>LinhoStyle</span>
         </div>
         <div className="register-card">

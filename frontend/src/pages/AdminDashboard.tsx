@@ -12,7 +12,7 @@ import api from "../api";
 import { useUser } from "../hooks/useUser";
 import "./AdminDashboard.css";
 
-const COLORS = ["#2E7D32", "#1976D2", "#FFA000", "#D32F2F"];
+const COLORS = ["#171717", "#1976D2", "#FFA000", "#D32F2F"];
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -48,7 +48,7 @@ export default function AdminDashboard() {
     <div className="admin-dashboard-wrapper">
       <header className="admin-header">
         <div className="header-left">
-          <ShieldCheck color="#2E7D32" size={28} />
+          <ShieldCheck color="#171717" size={28} />
           <h1>Console d'Administration LinhoStyle</h1>
         </div>
         <div className="header-right">
@@ -63,7 +63,7 @@ export default function AdminDashboard() {
         {/* KPIs Section */}
         <section className="kpi-grid">
           <KPI
-            icon={<DollarSign size={24} color="#2e7d32" />}
+            icon={<DollarSign size={24} color="#171717" />}
             label="Volume Ventes (Mois)"
             value={`${stats?.revenue_month?.toLocaleString() || 0} F`}
             premium
@@ -142,7 +142,7 @@ export default function AdminDashboard() {
             <ChevronRight size={20} />
           </div>
 
-          <div className="action-card success clickable" style={{ flex: 1, minWidth: '300px', background: '#10B981', color: 'white' }} onClick={() => navigate("/admin/wallet")}>
+          <div className="action-card success clickable" style={{ flex: 1, minWidth: '300px', background: '#171717', color: 'white' }} onClick={() => navigate("/admin/wallet")}>
             <div className="action-icon" style={{ background: 'rgba(255,255,255,0.2)' }}><Layout color="white" /></div>
             <div className="action-text">
               <strong style={{ color: 'white' }}>Mon Portefeuille Admin</strong>
@@ -171,7 +171,7 @@ export default function AdminDashboard() {
                   <XAxis dataKey="date" fontSize={10} />
                   <YAxis fontSize={10} />
                   <Tooltip />
-                  <Line type="monotone" dataKey="count" stroke="#2E7D32" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
+                  <Line type="monotone" dataKey="count" stroke="#171717" strokeWidth={3} dot={{ r: 4 }} activeDot={{ r: 6 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>

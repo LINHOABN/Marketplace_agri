@@ -192,7 +192,7 @@ export default function AdminDetailPage() {
         <div className="header-title">
           {section === 'disputes' && <AlertCircle size={24} color="#d32f2f" />}
           {section === 'users' && <Users size={24} color="#1976d2" />}
-          {section === 'revenue' && <DollarSign size={24} color="#2e7d32" />}
+          {section === 'revenue' && <DollarSign size={24} color="#171717" />}
           <h1>{title}</h1>
         </div>
       </header>

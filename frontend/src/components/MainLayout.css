@@ -577,7 +577,7 @@
   color: var(--primary-dark);
   background: var(--primary-muted);
   font-weight: 800;
-  box-shadow: inset 0 0 0 1px rgba(26, 127, 55, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(23, 23, 23, 0.1);
 }
 
 .nav-item.active .nav-icon-wrapper {
@@ -796,8 +796,8 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: linear-gradient(135deg, rgba(46, 125, 50, 0.1), rgba(255, 160, 0, 0.1));
-  border: 1px solid rgba(46, 125, 50, 0.2);
+  background: linear-gradient(135deg, rgba(23, 23, 23, 0.1), rgba(255, 160, 0, 0.1));
+  border: 1px solid rgba(23, 23, 23, 0.2);
   border-radius: 12px;
   padding: 10px;
   color: var(--primary);
@@ -811,7 +811,7 @@
   background: linear-gradient(135deg, var(--primary), var(--secondary));
   color: white;
   transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+  box-shadow: 0 4px 15px rgba(23, 23, 23, 0.3);
 }
 
 .switch-role-btn-nav:active {
@@ -869,8 +869,8 @@
 }
 
 .role-dot.seller {
-  background: #2E7D32;
-  box-shadow: 0 0 8px rgba(46, 125, 50, 0.6);
+  background: #171717;
+  box-shadow: 0 0 8px rgba(23, 23, 23, 0.6);
 }
 
 .role-dot.deliverer {
@@ -993,7 +993,7 @@
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  border: 1.5px solid #2E7D32;
+  border: 1.5px solid #171717;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
@@ -1003,7 +1003,7 @@
   right: -2px;
   width: 18px;
   height: 18px;
-  background-color: #2E7D32;
+  background-color: #171717;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1249,14 +1249,14 @@
   background: #111827;
   color: #FFFFFF;
   border-radius: 24px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(16, 185, 129, 0.2);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(166, 138, 100, 0.2);
   z-index: 11000;
   padding: 32px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 24px;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  border: 1px solid rgba(166, 138, 100, 0.3);
   text-align: center;
   animation: scaleUpNotif 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -1287,7 +1287,7 @@
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.2);
+  background: rgba(166, 138, 100, 0.2);
   animation: pulseMoney 1.5s infinite ease-in-out;
 }
 
@@ -1295,13 +1295,13 @@
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: #10B981;
+  background: #171717;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   z-index: 2;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 4px 12px rgba(166, 138, 100, 0.3);
 }
 
 @keyframes pulseMoney {
@@ -1319,7 +1319,7 @@
 .payment-toast-title {
   font-size: 20px;
   font-weight: 800;
-  color: #10B981;
+  color: #171717;
   letter-spacing: 0.5px;
   margin: 0;
   animation: flashText 1s infinite alternate;
@@ -1327,11 +1327,11 @@
 
 @keyframes flashText {
   from {
-    text-shadow: 0 0 5px rgba(16, 185, 129, 0.2);
+    text-shadow: 0 0 5px rgba(166, 138, 100, 0.2);
   }
 
   to {
-    text-shadow: 0 0 15px rgba(16, 185, 129, 0.6);
+    text-shadow: 0 0 15px rgba(166, 138, 100, 0.6);
   }
 }
 
@@ -1379,17 +1379,17 @@
   padding: 12px;
   border-radius: 12px;
   border: none;
-  background: #10B981;
+  background: #171717;
   color: white;
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+  box-shadow: 0 4px 12px rgba(166, 138, 100, 0.2);
   transition: all 0.2s;
 }
 
 .btn-payment-action:hover {
-  background: #059669;
+  background: #171717;
   transform: translateY(-1px);
 }
 
@@ -1403,7 +1403,7 @@
   color: #f1f5f9;
   border: 1px solid #334155;
   border-radius: 20px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 20px rgba(46, 125, 50, 0.2);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 20px rgba(23, 23, 23, 0.2);
   padding: 16px 20px;
   display: flex;
   align-items: center;
@@ -1449,7 +1449,7 @@
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  box-shadow: 0 0 15px rgba(46, 125, 50, 0.4);
+  box-shadow: 0 0 15px rgba(23, 23, 23, 0.4);
   animation: avatarPulse 2s infinite;
 }
 
@@ -1502,12 +1502,12 @@
 }
 
 .btn-accept {
-  background: #10B981;
+  background: #171717;
   color: white;
 }
 
 .btn-accept:hover {
-  background: #059669;
+  background: #171717;
   transform: scale(1.1) rotate(15deg);
 }
 

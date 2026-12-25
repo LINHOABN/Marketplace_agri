@@ -117,7 +117,7 @@ export default function LoginPage() {
   return (
     <div className="login-standalone-container">
       <div className="login-logo" onClick={() => navigate("/")} style={{ cursor: "pointer" }}>
-        <Leaf size={32} color="#2E7D32" />
+        <Leaf size={32} color="#171717" />
         <span>LinhoStyle</span>
       </div>
 

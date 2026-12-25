@@ -48,14 +48,14 @@ const fmtDate = (iso) =>
 
 const STATUS_CONFIG = {
   pending: { label: 'En attente', color: '#F59E0B', bg: '#FEF3C7', icon: Clock },
-  completed: { label: 'Complétée', color: '#10B981', bg: '#D1FAE5', icon: CheckCircle },
+  completed: { label: 'Complétée', color: '#171717', bg: '#F5F0E8', icon: CheckCircle },
   failed: { label: 'Échouée', color: '#EF4444', bg: '#FEE2E2', icon: XCircle },
 };
 
 const TIMELINE_STEPS = [
   { type: 'escrow_lock', label: 'Escrow bloqué', icon: Shield, color: '#F59E0B' },
   { type: 'commission', label: 'Commission', icon: DollarSign, color: '#6366F1' },
-  { type: 'escrow_release', label: 'Escrow libéré', icon: Unlock, color: '#10B981' },
+  { type: 'escrow_release', label: 'Escrow libéré', icon: Unlock, color: '#171717' },
   { type: 'refund', label: 'Remboursement', icon: RefreshCcw, color: '#EC4899' },
 ];
 
@@ -86,7 +86,7 @@ const CopyButton = ({ text }) => {
   };
   return (
     <button className="copy-btn" onClick={handleCopy} title="Copier">
-      {copied ? <CheckCircle size={13} color="#10B981" /> : <Copy size={13} />}
+      {copied ? <CheckCircle size={13} color="#171717" /> : <Copy size={13} />}
     </button>
   );
 };

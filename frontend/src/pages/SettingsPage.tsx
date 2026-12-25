@@ -107,7 +107,7 @@ export default function SettingsPage() {
           <div className="settings-card">
             {currentUser.base_role && currentUser.base_role !== 'buyer' ? (
               <div className="status-info-row approved">
-                <Shield size={20} color="#2e7d32" />
+                <Shield size={20} color="#171717" />
                 <div className="row-info">
                   <h4>Compte {currentUser.base_role === 'seller' ? 'Vendeur' : 'Livreur'} Actif</h4>
                   <p>Votre statut pro est validé. Utilisez le switch sur votre profil pour basculer.</p>

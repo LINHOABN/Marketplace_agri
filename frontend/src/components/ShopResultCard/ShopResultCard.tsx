@@ -44,7 +44,7 @@ export default function ShopResultCard({ shop }: ShopResultCardProps) {
                 <div className="shop-result-info">
                     <div className="shop-result-name-row">
                         <h4 className="shop-result-name">{shop.name}</h4>
-                        <BadgeCheck size={16} color="var(--primary)" fill="rgba(46, 125, 50, 0.1)" />
+                        <BadgeCheck size={16} color="var(--primary)" fill="rgba(23, 23, 23, 0.1)" />
                     </div>
                     <p className="shop-result-seller">Par {shop.seller_name}</p>
                     {shop.specialties && (

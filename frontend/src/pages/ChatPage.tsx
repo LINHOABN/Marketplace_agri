@@ -1341,7 +1341,7 @@ export default function ChatPage({
                   </div>
 
                   {offerPrice && offerQuantity && (
-                    <div style={{ marginTop: '15px', padding: '12px', background: 'rgba(46,125,50,0.05)', borderRadius: '12px', textAlign: 'center' }}>
+                    <div style={{ marginTop: '15px', padding: '12px', background: 'rgba(23, 23, 23,0.05)', borderRadius: '12px', textAlign: 'center' }}>
                       <span style={{ fontSize: '12px', color: '#666', display: 'block' }}>Montant Total Proposé</span>
                       <strong style={{ fontSize: '18px', color: 'var(--primary)' }}>
                         {(Number(offerPrice) * Number(offerQuantity)).toLocaleString()} FCFA

@@ -95,7 +95,7 @@
   background: var(--primary);
   color: white;
   border-color: var(--primary);
-  box-shadow: 0 0 0 6px rgba(27, 94, 32, 0.1);
+  box-shadow: 0 0 0 6px rgba(23, 23, 23, 0.1);
 }
 
 .step-icon.done {

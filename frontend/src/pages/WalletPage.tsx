@@ -349,7 +349,7 @@ export default function WalletPage() {
                       onClick={() => setSelectedStatusCode(code)}
                       style={{
                         padding: '2px 6px', borderRadius: '4px', border: 'none',
-                        background: selectedStatusCode === code ? (code === 'SUCCESS' ? '#10B981' : '#EF4444') : '#eee',
+                        background: selectedStatusCode === code ? (code === 'SUCCESS' ? '#171717' : '#EF4444') : '#eee',
                         color: selectedStatusCode === code ? 'white' : '#666',
                         cursor: 'pointer', fontSize: '9px'
                       }}

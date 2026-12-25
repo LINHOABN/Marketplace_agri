@@ -92,8 +92,8 @@ export default function AdminRoleRequestsPage() {
                       <p style={{ margin: 0, color: '#64748b', fontSize: '14px' }}>{r.email} • {r.phone}</p>
                     </div>
                     <span style={{
-                      background: r.requested_role === 'seller' ? '#e8f5e9' : '#e3f2fd',
-                      color: r.requested_role === 'seller' ? '#2e7d32' : '#1976d2',
+                      background: r.requested_role === 'seller' ? '#F5F0E8' : '#e3f2fd',
+                      color: r.requested_role === 'seller' ? '#171717' : '#1976d2',
                       padding: '4px 12px',
                       borderRadius: '20px',
                       fontSize: '12px',
@@ -135,7 +135,7 @@ export default function AdminRoleRequestsPage() {
                   <button
                     type="button"
                     className="btn btn-primary"
-                    style={{ background: '#22c55e', border: 'none', padding: '12px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: 'white', fontWeight: 700 }}
+                    style={{ background: '#171717', border: 'none', padding: '12px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: 'white', fontWeight: 700 }}
                     onClick={() => decide(r.id, true)}
                   >
                     <Check size={18} /> Approuver

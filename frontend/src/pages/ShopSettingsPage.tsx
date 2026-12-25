@@ -112,7 +112,7 @@ export default function ShopSettingsPage() {
 
             <main className="dashboard-content" style={{ maxWidth: '650px', margin: '0 auto' }}>
                 {/* Section Bannière / Couverture */}
-                <div style={{ position: 'relative', width: '100%', height: '180px', borderRadius: 'var(--radius-md)', background: '#e8f5e9', marginBottom: '4rem', overflow: 'visible' }}>
+                <div style={{ position: 'relative', width: '100%', height: '180px', borderRadius: 'var(--radius-md)', background: '#F5F0E8', marginBottom: '4rem', overflow: 'visible' }}>
                     {bannerUrl ? (
                         <img
                             src={bannerUrl.startsWith('http') ? bannerUrl : `${API_URL}${bannerUrl}`}

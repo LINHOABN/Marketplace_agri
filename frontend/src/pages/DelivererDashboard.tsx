@@ -223,7 +223,7 @@ export default function DelivererDashboard() {
       {showScanModal && (
         <div className="modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
           <div className="modal-content" style={{ background: 'var(--surface)', padding: '2rem', borderRadius: '1.5rem', width: '100%', maxWidth: '400px', textAlign: 'center', border: '1px solid var(--border-color)' }}>
-            <div style={{ width: '64px', height: '64px', background: 'rgba(16, 185, 129, 0.1)', color: '#10b981', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
+            <div style={{ width: '64px', height: '64px', background: 'rgba(166, 138, 100, 0.1)', color: '#171717', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
               <QrCode size={32} />
             </div>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 900, marginBottom: '0.5rem' }}>Confirmer Livraison</h2>
@@ -242,7 +242,7 @@ export default function DelivererDashboard() {
             <div style={{ display: 'flex', gap: '12px' }}>
               <button
                 className="btn btn-primary"
-                style={{ flex: 2, background: '#10b981' }}
+                style={{ flex: 2, background: '#171717' }}
                 onClick={handleVerifyDelivery}
               >
                 Vérifier & Terminer
@@ -287,7 +287,7 @@ export default function DelivererDashboard() {
         {/* === SELLER LINK STATUS BANNER === */}
         {linkedSeller ? (
           <div style={{
-            background: "linear-gradient(135deg, #E8F5E9, #F1F8E9)",
+            background: "linear-gradient(135deg, #F5F0E8, #F5F0E8)",
             border: "1.5px solid #A5D6A7",
             borderRadius: "16px",
             padding: "1rem 1.5rem",
@@ -300,7 +300,7 @@ export default function DelivererDashboard() {
               <Store size={22} color="white" />
             </div>
             <div style={{ flex: 1 }}>
-              <p style={{ margin: 0, fontWeight: 900, fontSize: "15px", color: "#2E7D32" }}>
+              <p style={{ margin: 0, fontWeight: 900, fontSize: "15px", color: "#171717" }}>
                 ✅ Lié à : {linkedSeller.shop_name}
               </p>
               <p style={{ margin: 0, fontSize: "12px", color: "var(--text-muted)" }}>
@@ -349,7 +349,7 @@ export default function DelivererDashboard() {
                   style={{ flex: 1, padding: "10px 14px", borderRadius: "10px", border: "1.5px solid #FFB300", background: "white", fontSize: "13px" }}
                   onKeyDown={(e) => e.key === "Enter" && handleLinkToSeller()}
                 />
-                <button className="btn btn-primary" style={{ background: "#2E7D32", padding: "10px 20px" }} onClick={handleLinkToSeller}>
+                <button className="btn btn-primary" style={{ background: "#171717", padding: "10px 20px" }} onClick={handleLinkToSeller}>
                   Valider
                 </button>
               </div>
@@ -359,7 +359,7 @@ export default function DelivererDashboard() {
 
         <div className="kpi-grid">
           <div className="kpi-card">
-            <div className="kpi-icon-wrapper" style={{ color: "#2E7D32", background: "rgba(46, 125, 50, 0.1)" }}>
+            <div className="kpi-icon-wrapper" style={{ color: "#171717", background: "rgba(23, 23, 23, 0.1)" }}>
               <DollarSign size={24} />
             </div>
             <div className="kpi-info" onClick={() => navigate("/wallet")}>
@@ -483,7 +483,7 @@ export default function DelivererDashboard() {
                         </button>
                       )}
                       {m.status === 'shipped' && (
-                        <button className="btn btn-primary" style={{ flex: 1, background: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontWeight: 800 }} onClick={() => { setActiveOrderId(m.id); setShowScanModal(true); }}>
+                        <button className="btn btn-primary" style={{ flex: 1, background: '#171717', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontWeight: 800 }} onClick={() => { setActiveOrderId(m.id); setShowScanModal(true); }}>
                           <QrCode size={18} /> Scanner le Code
                         </button>
                       )}

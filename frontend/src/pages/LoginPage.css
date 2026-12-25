@@ -9,7 +9,7 @@
   padding: var(--space-6) var(--space-4);
   background: var(--background);
   background-image: var(--gradient-mesh),
-    radial-gradient(ellipse 70% 60% at 50% 100%, rgba(26, 127, 55, 0.12), transparent);
+    radial-gradient(ellipse 70% 60% at 50% 100%, rgba(23, 23, 23, 0.12), transparent);
   background-attachment: fixed;
 }
 
