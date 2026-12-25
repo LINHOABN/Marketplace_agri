@@ -27,12 +27,51 @@ export default function CreateProductPage() {
     description: "",
     category_id: "",
     price: "",
-    quantity: "",
-    unit: "kg",
-    location: "Position actuelle",
+    quantity: "1",
+    unit: "piece",
+    condition: "neuf",
+    sizes: [] as string[],
+    colors: [] as string[],
+    city: "Douala",
+    neighborhood: "",
+    location: "",
     latitude: null as number | null,
     longitude: null as number | null,
   });
+
+  const [showProposeCat, setShowProposeCat] = useState(false);
+  const [proposedCatName, setProposedCatName] = useState("");
+  const [proposedParentId, setProposedParentId] = useState("");
+  const [isProposingCat, setIsProposingCat] = useState(false);
+
+  const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "Taille unique"];
+  const COLOR_OPTIONS = ["Noir", "Blanc", "Rouge", "Bleu", "Vert", "Jaune", "Or", "Marron", "Rose", "Beige", "Multicolore"];
+
+  const toggleChip = (field: "sizes" | "colors", val: string) => {
+    setFormData((prev) => {
+      const list = Array.isArray(prev[field]) ? prev[field] : [];
+      const next = list.includes(val) ? list.filter((x: string) => x !== val) : [...list, val];
+      return { ...prev, [field]: next };
+    });
+  };
+
+  const handleProposeCategory = async () => {
+    if (!proposedCatName.trim()) return;
+    setIsProposingCat(true);
+    try {
+      const res = await api.post("/categories/propose", {
+        name: proposedCatName.trim(),
+        parent_id: proposedParentId || null,
+      });
+      toast.success(res.data?.message || "Catégorie proposée à l'administrateur !");
+      setProposedCatName("");
+      setShowProposeCat(false);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.detail || "Impossible de proposer cette catégorie.");
+    } finally {
+      setIsProposingCat(false);
+    }
+  };
 
   const [selectedMedias, setSelectedMedias] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -106,13 +145,13 @@ export default function CreateProductPage() {
   React.useEffect(() => {
     const fetchCats = async () => {
       try {
-        const res = await api.get("/search/categories");
-        setCategories(res.data);
-        if (res.data.length > 0 && !formData.category_id) {
+        const res = await api.get("/categories/");
+        setCategories(res.data || []);
+        if (res.data?.length > 0 && !formData.category_id) {
           setFormData(prev => ({ ...prev, category_id: res.data[0].id }));
         }
       } catch (err) {
-        console.error("Erreur catgories");
+        console.error("Erreur catégories");
       }
     };
     fetchCats();
@@ -172,7 +211,9 @@ export default function CreateProductPage() {
         ...formData,
         name: formData.title,
         price: parseFloat(formData.price),
-        quantity_available: parseFloat(formData.quantity),
+        quantity_available: parseFloat(formData.quantity || "1"),
+        unit: "piece",
+        location: [formData.city, formData.neighborhood].filter(Boolean).join(", ") || "Cameroun",
         media_urls: mediaUrls,
       });
 
@@ -211,11 +252,11 @@ export default function CreateProductPage() {
 
           <form onSubmit={handleSubmitForm}>
             <div className="form-group" style={{ position: "relative" }} ref={dropdownRef}>
-              <label className="form-label">Quel produit vendez-vous ?</label>
+              <label className="form-label">Nom de l'article</label>
               <div className="search-bar-wrapper" style={{ margin: 0, width: '100%' }}>
                 <input
                   className="form-input"
-                  placeholder="Ex: Sac de Mas, Poulets, Tomates..."
+                  placeholder="Ex: Robe wax cintrée, Baskets blanches, Sac en cuir..."
                   value={formData.title}
                   onChange={(e) => handleTitleChange(e.target.value)}
                   onFocus={() => { if (suggestions.length > 0) setShowSuggestions(true); }}
@@ -223,34 +264,69 @@ export default function CreateProductPage() {
                   autoComplete="off"
                 />
               </div>
-              {isLoadingSuggestions && (
-                <div style={{ position: 'absolute', right: '12px', top: '40px' }}>
-                  <Loader2 className="spinner" size={16} />
-                </div>
-              )}
-              {showSuggestions && (
-                <div className="autocomplete-dropdown">
-                  {suggestions.map((sug, i) => (
-                    <div key={i} className="suggestion-item" onClick={() => handleSelectSuggestion(sug)}>
-                      <span className="suggestion-name">{sug.label}</span>
-                      <span className="suggestion-category-tag">{sug.domain}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">Catgorie du produit</label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <label className="form-label" style={{ margin: 0 }}>Catégorie & Sous-catégorie</label>
+                <button
+                  type="button"
+                  onClick={() => setShowProposeCat(!showProposeCat)}
+                  style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '12px', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline' }}
+                >
+                  + Proposer une catégorie
+                </button>
+              </div>
               <select
                 className="form-input"
                 value={formData.category_id}
                 onChange={(e) => setFormData({ ...formData, category_id: e.target.value })}
               >
                 {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  <React.Fragment key={cat.id}>
+                    <option value={cat.id}>{cat.name}</option>
+                    {Array.isArray(cat.subcategories) && cat.subcategories.map((sub: any) => (
+                      <option key={sub.id} value={sub.id}>— {sub.name}</option>
+                    ))}
+                  </React.Fragment>
                 ))}
               </select>
+
+              {showProposeCat && (
+                <div style={{ marginTop: '10px', padding: '12px', background: '#f8fafc', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+                  <p style={{ margin: '0 0 8px', fontSize: '12px', fontWeight: 700 }}>Proposer une nouvelle catégorie à l'admin :</p>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="Ex: Boubou brodé"
+                      value={proposedCatName}
+                      onChange={(e) => setProposedCatName(e.target.value)}
+                      style={{ flex: 1, minWidth: '160px' }}
+                    />
+                    <select
+                      className="form-input"
+                      value={proposedParentId}
+                      onChange={(e) => setProposedParentId(e.target.value)}
+                      style={{ flex: 1, minWidth: '160px' }}
+                    >
+                      <option value="">Catégorie principale</option>
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>Sous-catégorie de : {c.name}</option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleProposeCategory}
+                      disabled={isProposingCat || !proposedCatName.trim()}
+                      className="btn btn-primary"
+                      style={{ padding: '10px 16px' }}
+                    >
+                      {isProposingCat ? "..." : "Envoyer"}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="form-group">
@@ -258,7 +334,7 @@ export default function CreateProductPage() {
               <textarea
                 className="form-textarea"
                 rows={4}
-                placeholder="Dcrivez l'origine, la fracheur, la varit..."
+                placeholder="Décrivez la matière, la coupe, la marque, les mensurations..."
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 required
@@ -267,9 +343,10 @@ export default function CreateProductPage() {
 
             <div className="price-unit-row">
               <div className="form-group">
-                <label className="form-label">Prix unitaire (FCFA)</label>
+                <label className="form-label">Prix (FCFA)</label>
                 <input
                   type="number"
+                  min="100"
                   className="form-input"
                   value={formData.price}
                   onChange={(e) => setFormData({ ...formData, price: e.target.value })}
@@ -277,25 +354,104 @@ export default function CreateProductPage() {
                 />
               </div>
               <div className="form-group">
-                <label className="form-label">Unit de mesure</label>
+                <label className="form-label">État de l'article</label>
                 <select
                   className="form-input"
-                  value={formData.unit}
-                  onChange={(e) => setFormData({ ...formData, unit: e.target.value })}
+                  value={formData.condition}
+                  onChange={(e) => setFormData({ ...formData, condition: e.target.value })}
                 >
-                  <option value="kg">kilogramme (kg)</option>
-                  <option value="tonnes">Tonnes (T)</option>
-                  <option value="sac">Sac</option>
-                  <option value="seau">Seau</option>
-                  <option value="unit">Unit / Tte</option>
+                  <option value="neuf">Neuf</option>
+                  <option value="friperie">Friperie</option>
                 </select>
               </div>
             </div>
 
             <div className="form-group">
-              <label className="form-label">Quantit en stock</label>
+              <label className="form-label">Tailles disponibles</label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {SIZE_OPTIONS.map((sz) => {
+                  const active = (formData.sizes || []).includes(sz);
+                  return (
+                    <button
+                      type="button"
+                      key={sz}
+                      onClick={() => toggleChip("sizes", sz)}
+                      style={{
+                        padding: '6px 12px',
+                        borderRadius: '6px',
+                        border: active ? '1.5px solid var(--primary)' : '1px solid var(--border-color)',
+                        background: active ? 'var(--primary-muted)' : 'transparent',
+                        color: active ? 'var(--primary)' : 'var(--text-main)',
+                        fontWeight: active ? 700 : 500,
+                        fontSize: '13px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {sz}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Couleurs</label>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {COLOR_OPTIONS.map((col) => {
+                  const active = (formData.colors || []).includes(col);
+                  return (
+                    <button
+                      type="button"
+                      key={col}
+                      onClick={() => toggleChip("colors", col)}
+                      style={{
+                        padding: '6px 12px',
+                        borderRadius: '6px',
+                        border: active ? '1.5px solid var(--primary)' : '1px solid var(--border-color)',
+                        background: active ? 'var(--primary-muted)' : 'transparent',
+                        color: active ? 'var(--primary)' : 'var(--text-main)',
+                        fontWeight: active ? 700 : 500,
+                        fontSize: '13px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {col}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="price-unit-row">
+              <div className="form-group">
+                <label className="form-label">Ville</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Ex: Douala, Yaoundé, Bafoussam..."
+                  value={formData.city}
+                  onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Quartier</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Ex: Akwa, Bastos, Bonapriso..."
+                  value={formData.neighborhood}
+                  onChange={(e) => setFormData({ ...formData, neighborhood: e.target.value })}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Quantité en stock</label>
               <input
                 type="number"
+                min="1"
                 className="form-input"
                 value={formData.quantity}
                 onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}

@@ -233,7 +233,7 @@ export default function ProductDetailPage() {
         <div className="product-info-side">
           <div className="detail-content">
             <div className="detail-category">
-              {product.category_name || "PRODUITS FERMIERS"}
+              {product.category_name || "MODE"} • {product.condition === "friperie" ? "FRIPERIE" : "NEUF"}
             </div>
             <h1 className="detail-title">
               {product.name.replace(/\.(jpg|jpeg|png|webp|mp4|mov)$/i, "").replace(/_/g, " ")}
@@ -268,16 +268,42 @@ export default function ProductDetailPage() {
                 <Clock size={18} color="var(--primary)" /> Détails du produit
               </h3>
               <p>{product.description || "Aucune description fournie pour ce produit."}</p>
-              <div style={{ display: 'flex', gap: '20px', marginTop: '1.5rem', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', marginTop: '1.5rem', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
                 <div>
-                  <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block' }}>Stock Disponible</span>
-                  <strong style={{ fontSize: '15px' }}>{product.quantity_available} {product.unit}</strong>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block' }}>État</span>
+                  <strong style={{ fontSize: '15px' }}>{product.condition === "friperie" ? "Friperie" : "Neuf"}</strong>
+                </div>
+                <div>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block' }}>Stock disponible</span>
+                  <strong style={{ fontSize: '15px' }}>{product.quantity_available}</strong>
                 </div>
                 <div>
                   <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block' }}>Localisation</span>
-                  <strong style={{ fontSize: '15px' }}>{product.city || ""}</strong>
+                  <strong style={{ fontSize: '15px' }}>
+                    {[product.city, product.neighborhood].filter(Boolean).join(", ") || "Cameroun"}
+                  </strong>
                 </div>
               </div>
+              {Array.isArray(product.sizes) && product.sizes.length > 0 && (
+                <div style={{ marginTop: '12px' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Tailles</span>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {product.sizes.map((sz: string) => (
+                      <span key={sz} style={{ padding: '4px 10px', border: '1px solid var(--border-color)', borderRadius: '6px', fontSize: '12px', fontWeight: 700 }}>{sz}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {Array.isArray(product.colors) && product.colors.length > 0 && (
+                <div style={{ marginTop: '12px' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>Couleurs</span>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {product.colors.map((col: string) => (
+                      <span key={col} style={{ padding: '4px 10px', background: 'var(--primary-muted)', color: 'var(--primary)', borderRadius: '6px', fontSize: '12px', fontWeight: 700 }}>{col}</span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="seller-card">

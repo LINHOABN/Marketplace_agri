@@ -12,6 +12,20 @@ export default function AdminSettingsPage() {
 
     // Form states
     const [commissionRate, setCommissionRate] = useState("0.05");
+    const [proposals, setProposals] = useState<any[]>([]);
+    const [approvedCats, setApprovedCats] = useState<any[]>([]);
+    const [mergeTargets, setMergeTargets] = useState<Record<string, string>>({});
+
+    const fetchCategoryData = async () => {
+        try {
+            const [propRes, catRes] = await Promise.all([
+                api.get("/categories/proposals"),
+                api.get("/categories/?include_subcategories=false"),
+            ]);
+            setProposals(propRes.data || []);
+            setApprovedCats(catRes.data || []);
+        } catch { }
+    };
 
     useEffect(() => {
         const fetchSettings = async () => {
@@ -28,7 +42,30 @@ export default function AdminSettingsPage() {
             }
         };
         fetchSettings();
+        fetchCategoryData();
     }, []);
+
+    const handleApproveProposal = async (id: string) => {
+        try {
+            await api.post(`/categories/proposals/${id}/approve`);
+            toast.success("Catégorie validée !");
+            fetchCategoryData();
+        } catch {
+            toast.error("Erreur validation");
+        }
+    };
+
+    const handleMergeProposal = async (id: string) => {
+        const targetId = mergeTargets[id] || approvedCats[0]?.id;
+        if (!targetId) return;
+        try {
+            await api.post(`/categories/proposals/${id}/merge`, { target_category_id: targetId });
+            toast.success("Catégorie fusionnée !");
+            fetchCategoryData();
+        } catch {
+            toast.error("Erreur fusion");
+        }
+    };
 
     const handleSave = async (key: string, value: string) => {
         setIsSaving(true);
@@ -98,6 +135,50 @@ export default function AdminSettingsPage() {
 
                 <section style={{ marginTop: '2rem', padding: '1rem', background: '#fff9c4', borderRadius: '12px', borderLeft: '5px solid #fbc02d', color: '#827717', fontSize: '14px' }}>
                     <strong>Note :</strong> Les changements de taux n'affectent pas les transactions passées déjà enregistrées en base de données, mais uniquement l'affichage des revenus prévisionnels et les calculs futurs.
+                </section>
+
+                <section className="settings-section" style={{ background: 'white', padding: '2rem', borderRadius: '12px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', marginTop: '2rem' }}>
+                    <h2 style={{ margin: '0 0 1rem', fontSize: '1.25rem', fontWeight: 800 }}>Propositions de catégories ({proposals.length})</h2>
+                    {proposals.length === 0 ? (
+                        <p style={{ color: '#64748b', margin: 0 }}>Aucune nouvelle catégorie en attente.</p>
+                    ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                            {proposals.map((p) => (
+                                <div key={p.id} style={{ border: '1px solid #e2e8f0', padding: '14px', borderRadius: '8px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
+                                    <div>
+                                        <strong>{p.name}</strong>
+                                        {p.parent_name && <span style={{ fontSize: '12px', color: '#64748b', marginLeft: '8px' }}>(sous-catégorie de {p.parent_name})</span>}
+                                        <div style={{ fontSize: '12px', color: '#64748b' }}>Proposée par : {p.proposed_by_name || 'Vendeur'}</div>
+                                    </div>
+                                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                        <button
+                                            className="btn btn-primary"
+                                            style={{ padding: '8px 14px', fontSize: '13px' }}
+                                            onClick={() => handleApproveProposal(p.id)}
+                                        >
+                                            Valider
+                                        </button>
+                                        <select
+                                            value={mergeTargets[p.id] || approvedCats[0]?.id || ""}
+                                            onChange={(e) => setMergeTargets({ ...mergeTargets, [p.id]: e.target.value })}
+                                            style={{ padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '13px' }}
+                                        >
+                                            {approvedCats.map((c) => (
+                                                <option key={c.id} value={c.id}>Fusionner avec : {c.name}</option>
+                                            ))}
+                                        </select>
+                                        <button
+                                            className="btn btn-secondary"
+                                            style={{ padding: '8px 14px', fontSize: '13px' }}
+                                            onClick={() => handleMergeProposal(p.id)}
+                                        >
+                                            Fusionner
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    )}
                 </section>
             </main>
         </div>

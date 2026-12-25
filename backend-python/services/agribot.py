@@ -1,6 +1,6 @@
 """
 LinhoBot — logique métier assistant IA LinhoStyle.
-OpenAI ou Gemini si clé configurée, sinon réponses locales (agriculture Cameroun).
+OpenAI ou Gemini si clé configurée, sinon réponses locales (mode au Cameroun).
 """
 from __future__ import annotations
 
@@ -12,19 +12,19 @@ import httpx
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
-SYSTEM_PROMPT = """Tu es LinhoBot, l'assistant officiel d'LinhoStyle (marketplace agricole au Cameroun).
+SYSTEM_PROMPT = """Tu es LinhoBot, l'assistant officiel de LinhoStyle (marketplace de mode au Cameroun : vêtements, chaussures, sacs, accessoires, beauté, tissus traditionnels).
 
 Règles :
 - Réponds en français, de façon claire et concise (2 à 6 phrases sauf si l'utilisateur demande plus).
-- Domaines : agriculture, élevage, pêche, maraîchage, prix du marché, commandes LinhoStyle, livraison, paiement sécurisé (escrow), rôles acheteur/vendeur/livreur.
-- Ne invente pas de prix précis ; oriente vers le catalogue et la négociation sur la plateforme.
-- Si la question est hors sujet, redirige poliment vers l'agriculture ou l'utilisation d'LinhoStyle.
+- Domaines : mode, tailles, état neuf/friperie, tissus camerounais (Ndop, Toghu, Kaba), commandes LinhoStyle, livraison, paiement, rôles acheteur/vendeur/livreur.
+- N'invente pas de prix précis ; oriente vers le catalogue et la négociation sur la plateforme.
+- Si la question est hors sujet, redirige poliment vers la mode ou l'utilisation de LinhoStyle.
 - Ton chaleureux, professionnel ; tu peux utiliser occasionnellement une expression locale camerounaise légère."""
 
 SUGGESTIONS_DEFAULT = [
-    "Comment acheter en toute sécurité sur LinhoStyle ?",
-    "Quelles cultures planter en saison des pluies ?",
-    "Comment devenir vendeur sur la plateforme ?",
+    "Comment trouver ma taille sur LinhoStyle ?",
+    "Comment filtrer entre articles neufs et friperie ?",
+    "Comment devenir vendeur de mode sur la plateforme ?",
     "Comment suivre ma commande ?",
 ]
 

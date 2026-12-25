@@ -21,6 +21,8 @@ export default function SearchResultsPage() {
   const query = searchParams.get('q') || '';
   const category = searchParams.get('cat') || '';
   const region = searchParams.get('region') || '';
+  const size = searchParams.get('size') || '';
+  const condition = searchParams.get('condition') || '';
   const minPrice = searchParams.get('min') || '';
   const maxPrice = searchParams.get('max') || '';
 
@@ -39,7 +41,7 @@ export default function SearchResultsPage() {
         const latParam = coords?.lat ? `&lat=${coords.lat}` : "";
         const lngParam = coords?.lng ? `&lng=${coords.lng}` : "";
         const res = await axios.get(
-          `${API_URL}/search/?q=${encodeURIComponent(query)}&category=${encodeURIComponent(category)}&region=${encodeURIComponent(region)}&min_price=${minPrice}&max_price=${maxPrice}&sort=${sortBy}${latParam}${lngParam}`,
+          `${API_URL}/search/?q=${encodeURIComponent(query)}&category=${encodeURIComponent(category)}&city=${encodeURIComponent(region)}&size=${encodeURIComponent(size)}&condition=${encodeURIComponent(condition)}&min_price=${minPrice}&max_price=${maxPrice}&sort=${sortBy}${latParam}${lngParam}`,
           token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
         );
 
@@ -72,7 +74,7 @@ export default function SearchResultsPage() {
       }
     };
     fetchResults();
-  }, [query, category, region, minPrice, maxPrice, sortBy, coords?.lat, coords?.lng]);
+  }, [query, category, region, size, condition, minPrice, maxPrice, sortBy, coords?.lat, coords?.lng]);
 
   // Save scroll position
   useEffect(() => {
@@ -107,7 +109,7 @@ export default function SearchResultsPage() {
       </header>
 
       <div className="results-toolbar dashboard-content" style={{ paddingBottom: '0' }}>
-        <button className="tool-btn"><Filter size={18} /> Affiner</button>
+        <button className="tool-btn" onClick={() => navigate('/search')}><Filter size={18} /> Affiner</button>
         <button className="tool-btn" onClick={() => setSortBy(sortBy === 'price_asc' ? 'price_desc' : 'price_asc')}>
           <ArrowUpDown size={18} /> Trier par {sortBy === 'price_asc' ? 'prix croissant' : sortBy === 'price_desc' ? 'prix décroissant' : 'pertinence'}
         </button>

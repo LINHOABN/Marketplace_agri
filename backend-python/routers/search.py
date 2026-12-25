@@ -10,6 +10,7 @@ from utils.text_normalize import fold_accents
 import math
 from typing import Optional
 from dependencies import get_optional_user
+from utils.text_normalize import fold_accents
 
 router = APIRouter(prefix="/search", tags=["search"])
 
@@ -139,6 +140,9 @@ async def search_all(
     q: str = "",
     category: str = "",
     region: str = "",
+    city: str = "",
+    size: str = "",
+    condition: str = "",
     min_price: Optional[str] = Query(None),
     max_price: Optional[str] = Query(None),
     lat: Optional[float] = Query(None),
@@ -147,7 +151,7 @@ async def search_all(
     current_user: Optional[dict] = Depends(get_optional_user),
     db: Session = Depends(get_db),
 ):
-    """Recherche des produits avec filtres et tris (global si q/cat/region vides)."""
+    """Recherche mode tolérante aux accents et petites fautes, avec filtres catégorie/taille/prix/ville/état."""
 
     params: dict = {}
     user_id = current_user["id"] if current_user else None
@@ -155,25 +159,55 @@ async def search_all(
     conditions = ["1=1"]
 
     if q:
-        conditions.append(
-            """(
-                p.name ILIKE :q
-                OR p.description ILIKE :q
-                OR c.name ILIKE :q
-                OR s.name ILIKE :q
-            )"""
-        )
-        params["q"] = f"%{q}%"
+        norm_q = fold_accents(q.strip().lower())
+        tokens = [t for t in norm_q.split() if len(t) >= 2]
+        # Tolérance aux accents via translate() + tolérance aux petites fautes via préfixes/sous-chaînes de 3+ chars
+        accent_from = "àâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ"
+        accent_to = "aaaeeeeiioouuucaaaeeeeiioouuuc"
+        params["accent_from"] = accent_from
+        params["accent_to"] = accent_to
+
+        token_clauses = []
+        for idx, tok in enumerate(tokens[:4]):
+            key = f"tok_{idx}"
+            params[key] = f"%{tok}%"
+            sub_clauses = [
+                f"LOWER(translate(COALESCE(p.name,''), :accent_from, :accent_to)) LIKE :{key}",
+                f"LOWER(translate(COALESCE(p.description,''), :accent_from, :accent_to)) LIKE :{key}",
+                f"LOWER(translate(COALESCE(c.name,''), :accent_from, :accent_to)) LIKE :{key}",
+                f"LOWER(translate(COALESCE(s.name,''), :accent_from, :accent_to)) LIKE :{key}",
+            ]
+            # Tolérance aux petites fautes (ex: 'chemise' vs 'chemis' ou 'baskete' -> préfixe 4 chars)
+            if len(tok) >= 5:
+                pkey = f"ptok_{idx}"
+                params[pkey] = f"%{tok[:4]}%"
+                sub_clauses.append(f"LOWER(translate(COALESCE(p.name,''), :accent_from, :accent_to)) LIKE :{pkey}")
+            token_clauses.append(f"({' OR '.join(sub_clauses)})")
+
+        if token_clauses:
+            conditions.append(f"({' AND '.join(token_clauses)})")
+        else:
+            conditions.append("LOWER(translate(COALESCE(p.name,''), :accent_from, :accent_to)) LIKE :q_raw")
+            params["q_raw"] = f"%{norm_q}%"
 
     if category:
-        conditions.append("LOWER(COALESCE(c.name, '')) LIKE LOWER(:cat)")
+        conditions.append("(LOWER(COALESCE(c.name, '')) LIKE LOWER(:cat) OR LOWER(COALESCE(cp.name, '')) LIKE LOWER(:cat))")
         params["cat"] = f"%{category}%"
 
-    if region:
+    city_filter = (city or region).strip()
+    if city_filter:
         conditions.append(
-            "(LOWER(COALESCE(u.location, '')) LIKE :region OR LOWER(COALESCE(p.location, '')) LIKE :region)"
+            "(LOWER(COALESCE(p.city, '')) LIKE :city OR LOWER(COALESCE(u.location, '')) LIKE :city OR LOWER(COALESCE(p.location, '')) LIKE :city)"
         )
-        params["region"] = f"%{region.lower()}%"
+        params["city"] = f"%{city_filter.lower()}%"
+
+    if size and size.strip():
+        conditions.append("EXISTS (SELECT 1 FROM unnest(COALESCE(p.sizes, '{}')) sz WHERE LOWER(sz) = LOWER(:size))")
+        params["size"] = size.strip()
+
+    if condition and condition.strip().lower() in ("neuf", "friperie"):
+        conditions.append("LOWER(COALESCE(p.condition, 'neuf')) = :condition")
+        params["condition"] = condition.strip().lower()
 
     # Safe float parsing to handle empty query string values cleanly
     min_val = None
@@ -214,6 +248,8 @@ async def search_all(
     query = text(f"""
         SELECT p.id, p.name, p.price, p.unit, p.image_url, p.image_url as image,
                p.quantity_available, p.shop_id, p.latitude, p.longitude,
+               COALESCE(p.sizes, '{{}}') AS sizes, COALESCE(p.colors, '{{}}') AS colors,
+               COALESCE(p.condition, 'neuf') AS condition, COALESCE(p.city, p.location) AS city, p.neighborhood,
                c.name as category_name, s.name as shop_name,
                u.id as seller_id, u.full_name as sellerName,
                'product' as item_type,
@@ -221,6 +257,7 @@ async def search_all(
                COALESCE((SELECT EXISTS(SELECT 1 FROM product_likes WHERE product_id = p.id AND user_id = CAST(:user_id AS uuid))), false) AS is_liked
         FROM products p
         LEFT JOIN categories c ON p.category_id = c.id
+        LEFT JOIN categories cp ON c.parent_id = cp.id
         LEFT JOIN shops s ON p.shop_id = s.id
         LEFT JOIN users u ON s.seller_id = u.id
         WHERE {" AND ".join(conditions)}

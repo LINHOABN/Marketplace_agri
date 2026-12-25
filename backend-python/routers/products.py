@@ -35,21 +35,31 @@ class ProductCreate(BaseModel):
     category_id: Optional[str] = None
     price: float
     quantity_available: float = 0
-    unit: Optional[str] = "pièce" # Unité de vente (Crate, Kg, Sac, etc.)
-    media_urls: List[str] = []    # Liste des URLs d'images
+    unit: Optional[str] = "piece"
+    media_urls: List[str] = []
     location: Optional[str] = None
+    city: Optional[str] = None
+    neighborhood: Optional[str] = None
+    sizes: List[str] = []
+    colors: List[str] = []
+    condition: Optional[str] = "neuf"
     latitude: Optional[float] = None
     longitude: Optional[float] = None
 
 class ProductUpdate(BaseModel):
-    name: str  # Frontend sends 'name' in JSON body for put
+    name: str
     description: Optional[str] = None
     category_id: Optional[str] = None
     price: float
     quantity_available: float = 0
-    unit: Optional[str] = "pièce"
+    unit: Optional[str] = "piece"
     media_urls: List[str] = []
     image_url: Optional[str] = None
+    city: Optional[str] = None
+    neighborhood: Optional[str] = None
+    sizes: Optional[List[str]] = None
+    colors: Optional[List[str]] = None
+    condition: Optional[str] = None
 
 
 class ReviewCreate(BaseModel):
@@ -88,7 +98,12 @@ async def get_product(id: str, db: Session = Depends(get_db)):
             p.image_url,
             p.media_urls,
             p.quantity_available,
-            p.location AS city,
+            p.location,
+            COALESCE(p.city, p.location) AS city,
+            p.neighborhood,
+            COALESCE(p.sizes, '{}') AS sizes,
+            COALESCE(p.colors, '{}') AS colors,
+            COALESCE(p.condition, 'neuf') AS condition,
             p.latitude,
             p.longitude,
             p.shop_id,
@@ -159,26 +174,37 @@ async def create_product(req: ProductCreate, current_user: dict = Depends(is_sel
         
         # S'assurer que category_id est None si vide (pour éviter l'erreur de cast UUID)
         cat_id = req.category_id if req.category_id and req.category_id.strip() else None
+        cond = req.condition if req.condition in ("neuf", "friperie") else "neuf"
+        loc_str = req.location or (", ".join(filter(None, [req.city, req.neighborhood])) or "Cameroun")
 
         product_query = text("""
             INSERT INTO products (shop_id, name, description, price, unit, image_url, media_urls, 
-                                 quantity_available, category_id, location, latitude, longitude)
+                                 quantity_available, category_id, location, city, neighborhood,
+                                 sizes, colors, condition, latitude, longitude)
             VALUES (:shop_id, :name, :description, :price, :unit, :image_url, :media_urls, 
-                    :quantity, CAST(:cat_id AS uuid), :loc, :lat, :lng)
+                    :quantity, CAST(:cat_id AS uuid), :loc, :city, :neighborhood,
+                    :sizes, :colors, :condition, :lat, :lng)
             RETURNING *
         """)
         
+        raw_unit = (req.unit or "piece").strip().lower()
+        norm_unit = "piece" if raw_unit in ("pièce", "piece", "unité", "unit", "") else raw_unit
         result = db.execute(product_query, {
             "shop_id": shop_id,
             "name": req.title,
             "description": req.description,
             "price": req.price,
-            "unit": req.unit,
+            "unit": norm_unit,
             "image_url": main_image,
             "media_urls": req.media_urls,
             "quantity": req.quantity_available,
             "cat_id": cat_id,
-            "loc": req.location,
+            "loc": loc_str,
+            "city": req.city,
+            "neighborhood": req.neighborhood,
+            "sizes": req.sizes or [],
+            "colors": req.colors or [],
+            "condition": cond,
             "lat": req.latitude,
             "lng": req.longitude
         }).mappings().first()
@@ -246,6 +272,7 @@ async def update_product(
     try:
         # S'assurer que category_id est None si vide (pour éviter l'erreur de cast UUID)
         cat_id = req.category_id if req.category_id and req.category_id.strip() else None
+        cond = req.condition if req.condition in ("neuf", "friperie") else None
 
         update_query = text("""
             UPDATE products
@@ -256,7 +283,13 @@ async def update_product(
                 image_url = :image_url, 
                 media_urls = :media_urls, 
                 quantity_available = :quantity, 
-                category_id = CAST(:cat_id AS uuid)
+                category_id = CAST(:cat_id AS uuid),
+                city = COALESCE(:city, city),
+                neighborhood = COALESCE(:neighborhood, neighborhood),
+                sizes = COALESCE(:sizes, sizes),
+                colors = COALESCE(:colors, colors),
+                condition = COALESCE(:condition, condition),
+                updated_at = NOW()
             WHERE id = CAST(:id AS uuid)
         """)
         
@@ -264,11 +297,16 @@ async def update_product(
             "name": req.name,
             "description": req.description,
             "price": req.price,
-            "unit": req.unit,
+            "unit": req.unit or "pièce",
             "image_url": req.image_url,
             "media_urls": req.media_urls,
             "quantity": req.quantity_available,
             "cat_id": cat_id,
+            "city": req.city,
+            "neighborhood": req.neighborhood,
+            "sizes": req.sizes,
+            "colors": req.colors,
+            "condition": cond,
             "id": id
         })
         

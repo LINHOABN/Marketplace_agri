@@ -28,6 +28,8 @@ export default function SearchPage() {
   // Filtres persistants
   const [selectedCat, setSelectedCat] = usePersistentState("search_cat", "");
   const [region, setRegion] = usePersistentState("search_region", "");
+  const [selectedSize, setSelectedSize] = usePersistentState("search_size", "");
+  const [selectedCondition, setSelectedCondition] = usePersistentState("search_condition", "");
   const [priceRange, setPriceRange] = usePersistentState("search_price_range", { min: 0, max: 500000 });
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
 
@@ -81,6 +83,8 @@ export default function SearchPage() {
     if (q) params.set("q", q);
     if (selectedCat) params.set("cat", selectedCat);
     if (region.trim()) params.set("region", region.trim());
+    if (selectedSize) params.set("size", selectedSize);
+    if (selectedCondition) params.set("condition", selectedCondition);
     if (priceRange.max < 500000) params.set("max", String(priceRange.max));
     if (priceRange.min > 0) params.set("min", String(priceRange.min));
     return `/search/results?${params.toString()}`;
@@ -88,7 +92,7 @@ export default function SearchPage() {
 
   const handleSearch = (searchTerm: string) => {
     const q = searchTerm || query;
-    const hasActiveFilters = selectedCat || region.trim() || priceRange.min > 0 || priceRange.max < 500000;
+    const hasActiveFilters = selectedCat || region.trim() || selectedSize || selectedCondition || priceRange.min > 0 || priceRange.max < 500000;
     if (!q.trim() && !hasActiveFilters) return;
 
     // Save to recent
@@ -129,7 +133,7 @@ export default function SearchPage() {
           <Search size={20} color="var(--text-muted)" />
           <input
             type="text"
-            placeholder="Tomates, porcs, bœufs..."
+            placeholder="Robe, baskets, sac à main, pagne..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSearch(query)}
@@ -173,11 +177,11 @@ export default function SearchPage() {
             <div className="filter-group">
               <label>
                 <MapPin size={14} style={{ marginRight: '6px' }} />
-                Zone / Région : <strong>{region || "Toutes"}</strong>
+                Ville : <strong>{region || "Toutes"}</strong>
               </label>
               <input
                 type="text"
-                placeholder="ex: Yaoundé, Douala, Littoral..."
+                placeholder="ex: Douala, Yaoundé, Bafoussam..."
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
                 style={{
@@ -191,6 +195,33 @@ export default function SearchPage() {
                   fontFamily: 'inherit',
                 }}
               />
+            </div>
+            <div style={{ display: 'flex', gap: '12px', marginTop: '14px', flexWrap: 'wrap' }}>
+              <div style={{ flex: 1, minWidth: '140px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>Taille</label>
+                <select
+                  value={selectedSize}
+                  onChange={(e) => setSelectedSize(e.target.value)}
+                  style={{ width: '100%', padding: '10px', border: '1.5px solid var(--border-color)', background: 'var(--surface)' }}
+                >
+                  <option value="">Toutes tailles</option>
+                  {["XS", "S", "M", "L", "XL", "XXL", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "Taille unique"].map(sz => (
+                    <option key={sz} value={sz}>{sz}</option>
+                  ))}
+                </select>
+              </div>
+              <div style={{ flex: 1, minWidth: '140px' }}>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>État</label>
+                <select
+                  value={selectedCondition}
+                  onChange={(e) => setSelectedCondition(e.target.value)}
+                  style={{ width: '100%', padding: '10px', border: '1.5px solid var(--border-color)', background: 'var(--surface)' }}
+                >
+                  <option value="">Neuf & Friperie</option>
+                  <option value="neuf">Neuf</option>
+                  <option value="friperie">Friperie</option>
+                </select>
+              </div>
             </div>
             <div className="filter-group" style={{ marginTop: '16px' }}>
               <label>

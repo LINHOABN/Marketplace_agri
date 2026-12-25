@@ -33,13 +33,14 @@ const ICON_MAP: Record<string, React.ReactNode> = {
 };
 
 const CATEGORY_KEYWORDS: Record<string, string[]> = {
-  "Agriculture": ["maïs", "mil", "sorgho", "blé", "riz", "céréale", "culture", "champ", "récolte", "manioc"],
-  "Maraichage": ["tomate", "oignon", "carotte", "chou", "laitue", "épinard", "haricot", "piment", "légume"],
-  "Élevage": ["bœuf", "vache", "mouton", "chèvre", "porc", "cochon", "poulet", "volaille", "lapin", "viande"],
-  "Pêche": ["poisson", "tilapia", "carpe", "crevette", "pêche", "filet"],
-  "Produits naturels": ["miel", "huile de palme", "cacao", "café", "épice", "mangue", "fruit", "ananas"],
-  "Matériel": ["tracteur", "outil", "machine", "pompe", "arrosage", "engrais", "pesticide"],
-  "Semences": ["graines", "semis", "bouture", "pépinière", "plants"],
+  "Femme": ["robe", "jupe", "chemisier", "ensemble", "tailleur", "lingerie"],
+  "Homme": ["chemise", "polo", "t-shirt", "costume", "veste", "jean"],
+  "Enfant": ["enfant", "bébé", "fille", "garçon", "layette"],
+  "Chaussures": ["chaussure", "basket", "talon", "sandale", "mocassin", "escarpin"],
+  "Sacs": ["sac", "pochette", "valise", "cartable"],
+  "Accessoires": ["montre", "bijou", "lunette", "ceinture", "chapeau", "casquette"],
+  "Beauté": ["parfum", "maquillage", "perruque", "mèche", "crème", "soin"],
+  "Tissus et tenues traditionnelles": ["ndop", "toghu", "kaba", "wax", "pagne", "bazin", "boubou"],
 };
 
 function guessCategory(name: string, catName?: string): string {
@@ -48,7 +49,7 @@ function guessCategory(name: string, catName?: string): string {
   for (const [cat, kws] of Object.entries(CATEGORY_KEYWORDS)) {
     if (kws.some((k) => lower.includes(k))) return cat;
   }
-  return "Agriculture";
+  return "Femme";
 }
 
 // ── Aide : URL des images (compatible Proxy /uploads) ─────────────────────────
@@ -71,12 +72,12 @@ function shuffleArray(array: any[]) {
   return newArr;
 }
 
-// ── Conseil agricoles statiques (pas de fausse stat, juste utiles) ─────────────
+// ── Conseils Mode ────────────────────────────────────────────────────────────
 const AGRI_TIPS = [
-  { emoji: "🌽", title: "Saison du maïs", text: "La période idéale de semis est mars–avril, après les premières pluies." },
-  { emoji: "🐄", title: "Santé animale", text: "Vaccinez vos bovins contre la fièvre aphteuse chaque année." },
-  { emoji: "🌿", title: "Compostage", text: "Un compost bien fait enrichit votre sol naturellement sans engrais chimique." },
-  { emoji: "🐟", title: "Pisciculture", text: "Renouvelez l'eau du bassin toutes les 2 semaines pour éviter les maladies." },
+  { emoji: "👗", title: "Bien choisir sa taille", text: "Vérifiez toujours les mesures exactes en centimètres avec le vendeur avant de commander." },
+  { emoji: "🧵", title: "Tissus camerounais", text: "Lavez le Ndop et le Wax à l'eau froide pour préserver l'éclat des couleurs." },
+  { emoji: "👟", title: "Neuf ou Friperie", text: "Utilisez le filtre État dans la recherche pour comparer les articles neufs et friperie." },
+  { emoji: "🛡️", title: "Achat sécurisé", text: "Vérifiez toujours l'article à la livraison avant de valider votre commande." },
 ];
 
 export default function FeedPage() {
@@ -214,7 +215,7 @@ export default function FeedPage() {
       <div className="feed-sticky-top">
         <div className="search-pill" onClick={() => navigate("/search")} role="button" tabIndex={0}>
           <Search size={16} />
-          <span>Rechercher un produit, animal, semence…</span>
+          <span>Rechercher un vêtement, chaussure, sac…</span>
         </div>
       </div>
 
@@ -330,7 +331,7 @@ export default function FeedPage() {
               {/* Conseils agricoles */}
               {(tips.length > 0 || AGRI_TIPS.length > 0) && (
                 <div className="tips-section">
-                  <h3 className="section-title-feed">📚 Conseils agricoles</h3>
+                  <h3 className="section-title-feed">✨ Conseils Mode & Entretien</h3>
                   <div className="tips-grid">
                     {(tips.length > 0 ? tips : AGRI_TIPS).map((tip, i) => (
                       <div key={i} className="tip-card" style={{ animationDelay: `${i * 0.1}s` }}>
