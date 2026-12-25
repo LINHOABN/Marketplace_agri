@@ -488,7 +488,9 @@ function EmptyState({ category, onReset }: { category: string; onReset: () => vo
   const navigate = useNavigate();
   return (
     <div className="empty-state">
-      <div className="empty-illustration">🌾</div>
+      <div className="empty-illustration" style={{ display: 'flex', justifyContent: 'center', marginBottom: '8px' }}>
+        <ShoppingBag size={40} color="#A68A64" />
+      </div>
       <h4>Aucun produit en <em>{category}</em></h4>
       <p>Soyez le premier à publier dans cette catégorie !</p>
       <div className="empty-actions">

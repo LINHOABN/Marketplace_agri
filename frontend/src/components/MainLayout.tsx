@@ -12,7 +12,7 @@ import {
     Phone,
     ShieldCheck,
     Bell,
-    Leaf,
+    ShoppingBag,
     MoreHorizontal,
     PlusCircle
 } from "lucide-react";
@@ -217,7 +217,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
                 </div>
 
                 <div className="header-center" onClick={() => navigate("/feed")}>
-                    <Leaf size={24} className="mobile-logo-icon" />
+                    <ShoppingBag size={24} className="mobile-logo-icon" />
                     <span className="global-logo-text">LinhoStyle</span>
                 </div>
                 <div className="header-right" style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, alignItems: 'center' }}>
@@ -276,7 +276,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
             <aside className="bottom-nav permanent-collapsed-hover">
                 <div className="sidebar-brand-desktop" onClick={() => navigate("/feed")}>
-                    <span className="logo-short"><Leaf size={28} /></span>
+                    <span className="logo-short"><ShoppingBag size={26} /></span>
                     <span className="logo-full">LinhoStyle</span>
                 </div>
 

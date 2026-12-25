@@ -1,4 +1,4 @@
-import { Leaf, Send, MessageCircle, Globe } from 'lucide-react';
+import { ShoppingBag, Send, MessageCircle, Globe } from 'lucide-react';
 import './Footer.css';
 
 const Footer: React.FC = () => {
@@ -8,7 +8,7 @@ const Footer: React.FC = () => {
                 <div className="footer-columns">
                     {/* Colonne 1: À propos */}
                     <div className="footer-column">
-                        <h3>À propos d'LinhoStyle</h3>
+                        <h3>À propos de LinhoStyle</h3>
                         <ul>
                             <li><a href="/about">Qui sommes-nous ?</a></li>
                             <li><a href="/mission">Notre mission</a></li>
@@ -18,9 +18,9 @@ const Footer: React.FC = () => {
                         </ul>
                     </div>
 
-                    {/* Colonne 2: Marché Agricole */}
+                    {/* Colonne 2: Marketplace Mode */}
                     <div className="footer-column">
-                        <h3>Marché Agricole</h3>
+                        <h3>Marketplace Mode</h3>
                         <ul>
                             <li><a href="/search?type=product">Acheter</a></li>
                             <li><a href="/seller/setup">Vendre</a></li>
@@ -46,9 +46,9 @@ const Footer: React.FC = () => {
                     <div className="footer-column">
                         <h3>Ressources</h3>
                         <ul>
-                            <li><a href="/tips">Conseils agricoles</a></li>
+                            <li><a href="/tips">Tendances & Conseils</a></li>
                             <li><a href="/blog">Blog</a></li>
-                            <li><a href="/news">Actualités agricoles</a></li>
+                            <li><a href="/news">Nouveautés Mode</a></li>
                             <li><a href="/guide-vendeur">Guide du vendeur</a></li>
                             <li><a href="/guide-acheteur">Guide de l'acheteur</a></li>
                         </ul>
@@ -60,11 +60,11 @@ const Footer: React.FC = () => {
                 <div className="footer-bottom-content">
                     <div className="footer-info">
                         <div className="footer-logo">
-                            <Leaf size={24} />
+                            <ShoppingBag size={22} color="#A68A64" />
                             <span>LinhoStyle © 2026</span>
                         </div>
                         <p className="mission-text">
-                            Plateforme numérique de mise en relation entre producteurs, éleveurs et acheteurs.
+                            Marketplace de mode au Cameroun : vêtements, chaussures, sacs, accessoires et beauté.
                         </p>
                     </div>
 
