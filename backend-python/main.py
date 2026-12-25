@@ -37,9 +37,11 @@ app.state.socket_users = socket_users
 
 from services.db_bootstrap import ensure_database_ready
 
-@app.on_event("startup")
-def on_startup():
+try:
     ensure_database_ready()
+except Exception as _bootstrap_err:
+    import logging as _logging
+    _logging.getLogger("main").error("Database bootstrap error at startup: %s", _bootstrap_err)
 
 from routers import feed, auth, media, products, posts, chat, orders, payments, wallet, ai, search, seller, shops, notifications, disputes, invoices, delivery, admin, system, admin_tips, categories, simulator, subscriptions
 from fastapi import APIRouter
