@@ -18,6 +18,7 @@ class SettingsUpdate(BaseModel):
     value: str
 
 from dependencies import is_admin
+from services.subscriptions import grant_launch_offer_if_eligible
 
 @router.get("/stats")
 async def get_admin_stats(admin: dict = Depends(is_admin), db: Session = Depends(get_db)):
@@ -190,6 +191,7 @@ async def decide_role_request(
                         """),
                         {"u_id": req["user_id"]},
                     )
+                grant_launch_offer_if_eligible(db, str(req["user_id"]))
 
         db.commit()
         return {"success": True, "status": new_status}

@@ -60,6 +60,8 @@ const ShopSettingsPage = lazy(() => import("./pages/ShopSettingsPage"));
 const AdminSettingsPage = lazy(() => import("./pages/AdminSettingsPage"));
 const AdminWalletPage = lazy(() => import("./pages/AdminWalletPage"));
 const FinanceSimulatorPage = lazy(() => import("./pages/FinanceSimulatorPage"));
+const SellerSubscriptionPage = lazy(() => import("./pages/SellerSubscriptionPage"));
+const AdminSubscriptionsPage = lazy(() => import("./pages/AdminSubscriptionsPage"));
 
 import api from "./api";
 
@@ -171,8 +173,10 @@ function App() {
         <Route path="/admin/settings" element={<ProtectedRoute requireAdmin><MainLayout><AdminSettingsPage /></MainLayout></ProtectedRoute>} />
         <Route path="/admin/wallet" element={<ProtectedRoute requireAdmin><MainLayout><AdminWalletPage /></MainLayout></ProtectedRoute>} />
         <Route path="/admin/finance-simulator" element={<ProtectedRoute requireAdmin><MainLayout><FinanceSimulatorPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/admin/subscriptions" element={<ProtectedRoute requireAdmin><MainLayout><AdminSubscriptionsPage /></MainLayout></ProtectedRoute>} />
         <Route path="/profile" element={<AppLayout><ProfilePage /></AppLayout>} />
         <Route path="/seller/dashboard" element={<ProtectedRoute allowedRoles={['seller']}><MainLayout><SellerDashboard /></MainLayout></ProtectedRoute>} />
+        <Route path="/seller/subscription" element={<ProtectedRoute allowedRoles={['seller']}><MainLayout><SellerSubscriptionPage /></MainLayout></ProtectedRoute>} />
         <Route path="/deliverer/dashboard" element={<ProtectedRoute allowedRoles={['deliverer']}><MainLayout><DelivererDashboard /></MainLayout></ProtectedRoute>} />
         <Route path="/wallet" element={<AppLayout><WalletPage /></AppLayout>} />
         <Route path="/stories" element={<AppLayout><StoriesPage /></AppLayout>} />

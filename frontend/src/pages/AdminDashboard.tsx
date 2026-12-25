@@ -115,6 +115,14 @@ export default function AdminDashboard() {
               <button className="btn-link" onClick={() => navigate("/admin/role-requests")} style={{ marginLeft: 'auto', fontSize: '12px', background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', fontWeight: 600 }}>Voir l'historique</button>
             </div>
           )}
+          <div className="action-card info clickable" style={{ flex: 1, minWidth: '280px' }} onClick={() => navigate("/admin/subscriptions")}>
+            <div className="action-icon"><DollarSign color="white" /></div>
+            <div className="action-text">
+              <strong>Abonnements & Paiements MoMo</strong>
+              <span>Valider les paiements vendeurs et gérer les formules</span>
+            </div>
+            <ChevronRight size={20} />
+          </div>
 
           <div className="action-card info clickable" style={{ flex: 1, minWidth: '300px', background: 'var(--primary)', color: 'white' }} onClick={() => navigate("/admin/tips")}>
             <div className="action-icon" style={{ background: 'rgba(255,255,255,0.2)' }}><AlertCircle color="white" /></div>

@@ -65,7 +65,8 @@ async def get_feed(
             LEFT JOIN like_stats lk ON lk.product_id = p.id
             LEFT JOIN product_likes ul ON ul.product_id = p.id AND ul.user_id = CAST(:user_id AS uuid)
             WHERE p.quantity_available > 0
-            ORDER BY p.created_at DESC
+              AND COALESCE(p.is_hidden, FALSE) = FALSE
+            ORDER BY COALESCE(p.is_sponsored, FALSE) DESC, p.created_at DESC
             LIMIT :limit OFFSET :offset
         """)
         products_result = db.execute(products_query, {"limit": limit, "offset": offset, "user_id": user_id}).mappings().all()
@@ -262,7 +263,8 @@ async def get_new_products(
             JOIN users u ON s.seller_id = u.id
             LEFT JOIN categories c ON p.category_id = c.id
             WHERE p.quantity_available > 0
-            ORDER BY p.created_at DESC
+              AND COALESCE(p.is_hidden, FALSE) = FALSE
+            ORDER BY COALESCE(p.is_sponsored, FALSE) DESC, p.created_at DESC
             LIMIT :limit
         """)
         rows = db.execute(query, {"limit": limit, "user_id": user_id}).mappings().all()

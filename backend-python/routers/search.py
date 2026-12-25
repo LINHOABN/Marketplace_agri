@@ -156,7 +156,7 @@ async def search_all(
     params: dict = {}
     user_id = current_user["id"] if current_user else None
     params["user_id"] = user_id
-    conditions = ["1=1"]
+    conditions = ["COALESCE(p.is_hidden, FALSE) = FALSE"]
 
     if q:
         norm_q = fold_accents(q.strip().lower())

@@ -25,6 +25,7 @@ from dependencies import get_current_user, is_seller
 from pydantic import BaseModel
 from typing import List, Optional
 from routers.search import calculate_haversine
+from services.subscriptions import enforce_product_limits
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -150,7 +151,8 @@ async def create_product(req: ProductCreate, current_user: dict = Depends(is_sel
     le système en crée une automatiquement pour lui.
     """
     seller_id = current_user["id"]
-    
+    enforce_product_limits(db, str(seller_id), len(req.media_urls or []), is_new_product=True)
+
     try:
         # 1. Vérification si le vendeur possède déjà une boutique
         shop_query = text("SELECT id FROM shops WHERE seller_id = :seller_id")
@@ -268,7 +270,9 @@ async def update_product(
     
     if not product:
         raise HTTPException(status_code=403, detail="Accès refusé ou produit introuvable.")
-        
+
+    enforce_product_limits(db, str(user_id), len(req.media_urls or []), is_new_product=False)
+
     try:
         # S'assurer que category_id est None si vide (pour éviter l'erreur de cast UUID)
         cat_id = req.category_id if req.category_id and req.category_id.strip() else None

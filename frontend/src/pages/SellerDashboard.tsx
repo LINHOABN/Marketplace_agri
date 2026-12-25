@@ -58,7 +58,10 @@ export default function SellerDashboard() {
             <header className="seller-header">
                 <Store size={28} color="var(--primary)" />
                 <h1>Tableau de bord Vendeur</h1>
-                <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px' }}>
+                <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                    <button className="btn-secondary" onClick={() => navigate("/seller/subscription")} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        Abonnement
+                    </button>
                     <button className="btn-secondary" onClick={() => navigate("/seller/shop-settings")} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <Store size={18} /> Boutique
                     </button>
