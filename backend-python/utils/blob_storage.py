@@ -10,7 +10,7 @@ import httpx
 
 BLOB_READ_WRITE_TOKEN = os.getenv("BLOB_READ_WRITE_TOKEN", "")
 BLOB_API_BASE = "https://blob.vercel-storage.com"
-BLOB_API_VERSION = "7"
+BLOB_API_VERSION = "12"
 DEFAULT_TIMEOUT = 120.0
 
 
@@ -19,7 +19,11 @@ def is_blob_configured() -> bool:
 
 
 def _put_blob(client: httpx.Client, url: str, headers: dict, data: bytes, access_mode: str) -> httpx.Response:
-    req_headers = {**headers, "x-access": access_mode, "access": access_mode}
+    req_headers = {
+        **headers,
+        "x-vercel-blob-access": access_mode,
+        "x-access": access_mode,
+    }
     return client.put(url, headers=req_headers, content=data)
 
 
