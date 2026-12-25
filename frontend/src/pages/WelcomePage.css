@@ -39,6 +39,16 @@
   letter-spacing: -0.02em;
 }
 
+.lw-brand-name {
+  color: #D4B483;
+}
+
+.lw-header-sep {
+  width: 1px;
+  height: 24px;
+  background-color: #2E2B27;
+}
+
 .lw-nav-links {
   display: flex;
   align-items: center;
@@ -46,7 +56,7 @@
 }
 
 .lw-nav-pill.active {
-  background-color: #A68A64;
+  background-color: #D4B483;
   color: #171717;
   border: none;
   padding: 8px 18px;
@@ -80,6 +90,7 @@
 }
 
 .lw-icon-btn {
+  position: relative;
   background: transparent;
   border: none;
   color: #E8E1D7;
@@ -91,6 +102,23 @@
   justify-content: center;
   cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
+}
+
+.lw-badge-dot {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  min-width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #D4B483;
+  color: #171717;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
 }
 
 .lw-icon-btn:hover {
@@ -122,19 +150,61 @@
 .lw-hero {
   background-color: #171717;
   color: #FFFFFF;
-  padding: 48px 0 64px;
+  padding: 64px 0 96px;
   position: relative;
   overflow: hidden;
+  min-height: 460px;
+  display: flex;
+  align-items: center;
+}
+
+.lw-hero-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 58%;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+.lw-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #171717 0%,
+    #171717 41%,
+    rgba(23, 23, 23, 0.82) 55%,
+    rgba(23, 23, 23, 0.28) 76%,
+    rgba(23, 23, 23, 0.08) 100%
+  );
+  z-index: 1;
 }
 
 .lw-hero-inner {
+  position: relative;
+  z-index: 2;
   max-width: 1240px;
+  width: 100%;
   margin: 0 auto;
   padding: 0 24px;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 32px;
-  align-items: center;
+}
+
+.lw-hero-copy {
+  max-width: 660px;
+}
+
+.lw-hero-wave {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 54px;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .lw-hero-badge {
@@ -472,11 +542,20 @@
 
 /* Responsive */
 @media (max-width: 960px) {
-  .lw-nav-links {
+  .lw-nav-links,
+  .lw-header-sep {
     display: none;
   }
 
-  .lw-hero-inner,
+  .lw-hero-bg {
+    width: 100%;
+    opacity: 0.35;
+  }
+
+  .lw-hero-overlay {
+    background: linear-gradient(180deg, rgba(23, 23, 23, 0.72) 0%, #171717 100%);
+  }
+
   .lw-split-section {
     grid-template-columns: 1fr;
   }

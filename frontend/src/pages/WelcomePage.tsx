@@ -105,18 +105,20 @@ export default function WelcomePage() {
             <svg width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
               <path d="M14 5.5C14 3.5 15.6 2 17.5 2C19.4 2 20.5 3.6 19.8 5.2C19.3 6.3 18 6.8 16.5 7.4L14 8.5M14 8.5L3.2 15.4C2.1 16.1 2.6 17.8 3.9 17.8H24.1C25.4 17.8 25.9 16.1 24.8 15.4L14 8.5Z" stroke="#D4B483" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span>LinhoStyle</span>
+            <span className="lw-brand-name">LinhoStyle</span>
           </div>
+
+          <div className="lw-header-sep" />
 
           <nav className="lw-nav-links">
             <button type="button" className="lw-nav-pill active" onClick={() => navigate("/")}>
               Accueil
             </button>
             <button type="button" className="lw-nav-link" onClick={() => navigate("/feed")}>
-              Boutique
+              Boutique ▾
             </button>
             <button type="button" className="lw-nav-link" onClick={() => navigate("/search")}>
-              Catégories
+              Catégories ▾
             </button>
             <button type="button" className="lw-nav-link" onClick={() => navigate("/about")}>
               À propos
@@ -132,10 +134,13 @@ export default function WelcomePage() {
             </button>
             <button type="button" className="lw-icon-btn" aria-label="Favoris" onClick={() => navigate("/feed")}>
               <Heart size={19} />
+              <span className="lw-badge-dot">0</span>
             </button>
             <button type="button" className="lw-icon-btn" aria-label="Commandes" onClick={() => navigate("/history")}>
               <ShoppingBag size={19} />
+              <span className="lw-badge-dot">0</span>
             </button>
+            <div className="lw-header-sep" />
             <button type="button" className="lw-login-btn" onClick={() => navigate("/login")}>
               <User size={16} />
               <span>Connexion</span>
@@ -146,10 +151,12 @@ export default function WelcomePage() {
 
       {/* Editorial Hero Section */}
       <section className="lw-hero">
+        <div className="lw-hero-bg" style={{ backgroundImage: "url('/images/hero-models.jpg')" }} />
+        <div className="lw-hero-overlay" />
         <div className="lw-hero-inner">
           <div className="lw-hero-copy">
             <div className="lw-hero-badge">
-              <Crown size={14} color="#A68A64" />
+              <Crown size={14} color="#D4B483" />
               <span>Mode • Élégance • Confiance</span>
             </div>
 
@@ -189,15 +196,10 @@ export default function WelcomePage() {
               </button>
             </div>
           </div>
-
-          <div className="lw-hero-visual">
-            <img
-              src="/images/hero-models.jpg"
-              alt="Mode élégante LinhoStyle"
-              className="lw-hero-img"
-            />
-          </div>
         </div>
+        <svg className="lw-hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,18 C320,68 920,0 1440,36 L1440,70 L0,70 Z" fill="#F5F0E8" />
+        </svg>
       </section>
 
       {/* Main Content on Cream Background */}
