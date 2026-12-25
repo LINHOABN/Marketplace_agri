@@ -14,7 +14,8 @@ import {
   Fish,
   Tractor,
   Sprout,
-  Egg
+  Egg,
+  ShoppingBag
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import CompactProductCard from "../components/CompactProductCard";
@@ -233,7 +234,7 @@ export default function FeedPage() {
             className={`cat-tab ${selectedTab === cat.name ? "active" : ""}`}
             onClick={() => setSelectedTab(cat.name)}
           >
-            {ICON_MAP[cat.icon_url] || <Leaf size={20} />} {cat.name}
+            {ICON_MAP[cat.icon_url] || <ShoppingBag size={20} />} {cat.name}
           </button>
         ))}
       </div>
