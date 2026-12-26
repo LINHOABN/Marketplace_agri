@@ -120,6 +120,9 @@ export default function ProductDetailPage() {
   const formatUrl = (url: string) => {
     if (!url) return "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=800";
     if (url.startsWith("http")) return url;
+    if (url.startsWith("/api/") && API_URL.endsWith("/api")) {
+      return `${API_URL.slice(0, -4)}${url}`;
+    }
     return `${API_URL}${url}`;
   };
 
@@ -155,14 +158,45 @@ export default function ProductDetailPage() {
     <div className="product-detail-wrapper dashboard-wrapper">
       {isLightboxOpen && (
         <div className="lightbox-overlay" onClick={() => setIsLightboxOpen(false)}>
-          <button className="lightbox-close"><X size={32} /></button>
+          <button type="button" className="lightbox-close" aria-label="Fermer" onClick={() => setIsLightboxOpen(false)}>
+            <X size={28} />
+          </button>
+          {medias.length > 1 && (
+            <button
+              type="button"
+              className="lightbox-nav left"
+              aria-label="Photo précédente"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveSlide((prev) => (prev > 0 ? prev - 1 : medias.length - 1));
+              }}
+            >
+              <ChevronLeft size={28} />
+            </button>
+          )}
           <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
             {isVideoUrl(medias[activeSlide]) ? (
               <video src={medias[activeSlide]} controls autoPlay className="lightbox-media" />
             ) : (
-              <img src={medias[activeSlide]} className="lightbox-media" alt="Full view" />
+              <img src={medias[activeSlide]} className="lightbox-media" alt={`${product.name} — photo ${activeSlide + 1}`} />
             )}
+            <div className="lightbox-counter">
+              {activeSlide + 1} / {medias.length}
+            </div>
           </div>
+          {medias.length > 1 && (
+            <button
+              type="button"
+              className="lightbox-nav right"
+              aria-label="Photo suivante"
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveSlide((prev) => (prev < medias.length - 1 ? prev + 1 : 0));
+              }}
+            >
+              <ChevronRight size={28} />
+            </button>
+          )}
         </div>
       )}
 
@@ -181,56 +215,61 @@ export default function ProductDetailPage() {
 
       <div className="product-split-layout dashboard-content">
         <div className="product-gallery-side">
-          <div className="gallery-container">
-            <div className="gallery-main-view" onClick={() => setIsLightboxOpen(true)}>
-              <div className="gallery-carousel" style={{ transform: `translateX(-${activeSlide * 100}%)` }}>
-                {medias.map((url: string, idx: number) => (
-                  <div key={idx} className="gallery-item-wrapper">
-                    {isVideoUrl(url) ? (
-                      <video src={url} className="gallery-item" controls muted playsInline />
-                    ) : (
-                      <img src={url} className="gallery-item" alt="Product" />
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {medias.length > 1 && (
-                <>
+          {(() => {
+            const totalMedias = medias.length;
+            const visibleCount = Math.min(totalMedias, 5);
+            const extraCount = totalMedias - visibleCount;
+            const visibleMedias = medias.slice(0, visibleCount);
+            const gridClass = `multi-gallery-grid count-${visibleCount}`;
+            return (
+              <div className="multi-gallery-wrapper">
+                <div className={gridClass}>
+                  {visibleMedias.map((url: string, idx: number) => {
+                    const isLastWithMore = idx === visibleCount - 1 && extraCount > 0;
+                    return (
+                      <div
+                        key={idx}
+                        className={`multi-gallery-tile tile-${idx} ${isLastWithMore ? "has-more" : ""}`}
+                        onClick={
+                          isLastWithMore
+                            ? () => {
+                                setActiveSlide(idx);
+                                setIsLightboxOpen(true);
+                              }
+                            : undefined
+                        }
+                        role={isLastWithMore ? "button" : undefined}
+                        tabIndex={isLastWithMore ? 0 : undefined}
+                      >
+                        {isVideoUrl(url) ? (
+                          <video src={url} className="multi-gallery-media" controls muted playsInline />
+                        ) : (
+                          <img src={url} className="multi-gallery-media" alt={`${product.name} — photo ${idx + 1}`} />
+                        )}
+                        {isLastWithMore && (
+                          <div className="multi-gallery-more-overlay">
+                            <span>+{extraCount} photo{extraCount > 1 ? "s" : ""}</span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {totalMedias > 1 && (
                   <button
-                    className="nav-arrow left"
-                    onClick={(e) => { e.stopPropagation(); setActiveSlide(prev => prev > 0 ? prev - 1 : medias.length - 1); }}
+                    type="button"
+                    className="btn-view-all-photos"
+                    onClick={() => {
+                      setActiveSlide(0);
+                      setIsLightboxOpen(true);
+                    }}
                   >
-                    <ChevronLeft size={24} />
+                    Voir toutes les photos ({totalMedias})
                   </button>
-                  <button
-                    className="nav-arrow right"
-                    onClick={(e) => { e.stopPropagation(); setActiveSlide(prev => prev < medias.length - 1 ? prev + 1 : 0); }}
-                  >
-                    <ChevronRight size={24} />
-                  </button>
-                </>
-              )}
-            </div>
-
-            {medias.length > 1 && (
-              <div className="thumbnails-row">
-                {medias.map((url: string, idx: number) => (
-                  <div
-                    key={idx}
-                    className={`thumb-item ${idx === activeSlide ? "active" : ""}`}
-                    onClick={() => setActiveSlide(idx)}
-                  >
-                    {isVideoUrl(url) ? (
-                      <div className="thumb-video-placeholder"><ShoppingBag size={14} /></div>
-                    ) : (
-                      <img src={url} alt="thumbnail" />
-                    )}
-                  </div>
-                ))}
+                )}
               </div>
-            )}
-          </div>
+            );
+          })()}
         </div>
 
         <div className="product-info-side">
