@@ -6,13 +6,20 @@ import api from "../api";
 import toast from "react-hot-toast";
 
 interface ReportModalProps {
-  targetType: "product" | "shop" | "order";
-  targetId: string;
+  isOpen?: boolean;
+  targetType?: "product" | "shop" | "order";
+  targetId?: string;
   targetName?: string;
   onClose: () => void;
 }
 
-export default function ReportModal({ targetType, targetId, targetName, onClose }: ReportModalProps) {
+export default function ReportModal({
+  isOpen = true,
+  targetType = "product",
+  targetId = "",
+  targetName,
+  onClose,
+}: ReportModalProps) {
   const navigate = useNavigate();
   const [reason, setReason] = useState("Contrefaçon ou article trompeur");
   const [details, setDetails] = useState("");
@@ -58,6 +65,8 @@ export default function ReportModal({ targetType, targetId, targetName, onClose 
       setSubmitting(false);
     }
   };
+
+  if (!isOpen) return null;
 
   return createPortal(
     <div
