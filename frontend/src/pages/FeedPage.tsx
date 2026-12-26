@@ -26,6 +26,7 @@ import CompactProductCard from "../components/CompactProductCard";
 import Footer from "../components/Footer/Footer";
 import { usePersistentState } from "../hooks/usePersistentState";
 import { useUser } from "../hooks/useUser";
+import { API_URL } from "../config";
 import "./FeedPage.css";
 
 // ── Correspondance catégorie → icône par défaut ──────────────────────────────
@@ -58,14 +59,17 @@ function guessCategory(name: string, catName?: string): string {
   return "Femme";
 }
 
-// ── Aide : URL des images (compatible Proxy /uploads) ─────────────────────────
+// ── Aide : URL des images (compatible Vercel Blob privé + Proxy /uploads) ─────
 function getImageUrl(url: string) {
   if (!url) return "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=800";
   if (url.startsWith("http")) return url;
-  // On privilégie le passage direct par /uploads (proxifié dans vite.config.ts)
-  if (url.startsWith("/uploads")) return url;
-  // Sinon au cas où c'est juste le nom du fichier
-  return `/uploads/${url}`;
+  if (url.startsWith("/api/") && API_URL.endsWith("/api")) {
+    return `${API_URL.slice(0, -4)}${url}`;
+  }
+  if (url.startsWith("/media/") || url.startsWith("/uploads")) {
+    return `${API_URL}${url}`;
+  }
+  return `${API_URL}/uploads/${url}`;
 }
 
 // ── Aide : Randomisation ──────────────────────────────────────────────────────
