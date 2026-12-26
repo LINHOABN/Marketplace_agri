@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import api from "../api";
 import {
-  Leaf,
+  ShoppingBag,
   AlertTriangle,
   Loader2,
   Eye,
@@ -13,9 +13,9 @@ import { useUser } from "../hooks/useUser";
 import "./RegisterPage.css";
 
 const CAROUSEL_IMAGES = [
-  "https://images.unsplash.com/photo-1483985988635-f93a335b8e11?auto=format&fit=crop&w=1000&q=80",
-  "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1000&q=80",
-  "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1000&q=80",
+  "/images/hero-models.jpg",
+  "/images/seller-rack.jpg",
+  "/images/seller-bag.jpg",
 ];
 
 const CAROUSEL_TEXTS = [
@@ -148,7 +148,7 @@ export default function RegisterPage() {
       </div>
       <div className="register-form-container">
         <div className="register-logo">
-          <Leaf size={32} color="#171717" />
+          <ShoppingBag size={30} color="#A68A64" />
           <span>LinhoStyle</span>
         </div>
         <div className="register-card">
