@@ -141,6 +141,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
     let menuItems = [
         { icon: <Home size={26} />, label: "Accueil", path: "/feed" },
+        { icon: <ShoppingBag size={26} />, label: "Panier", path: "/cart" },
         { icon: <PlusCircle size={26} />, label: "Stories", path: "/stories" },
         { icon: <MessageSquare size={26} />, label: "Messages", path: "/conversations" },
         { icon: <Wallet size={26} />, label: "Portefeuille", path: "/wallet" },

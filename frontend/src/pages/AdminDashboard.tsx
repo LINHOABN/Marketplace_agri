@@ -20,19 +20,22 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState<any>(null);
   const [charts, setCharts] = useState<any>(null);
   const [disputes, setDisputes] = useState<any[]>([]);
+  const [visitStats, setVisitStats] = useState<{ today: number; last_7_days: number; total: number } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [statsRes, chartRes, disputesRes] = await Promise.all([
+        const [statsRes, chartRes, disputesRes, visitsRes] = await Promise.all([
           api.get("/admin/stats"),
           api.get("/admin/stats/charts"),
-          api.get("/admin/disputes")
+          api.get("/admin/disputes"),
+          api.get("/admin/visit-stats").catch(() => ({ data: null }))
         ]);
         setStats(statsRes.data);
         setCharts(chartRes.data);
         setDisputes(disputesRes.data);
+        setVisitStats(visitsRes.data);
       } catch (error) {
         console.error("Failed to fetch admin data", error);
       } finally {
@@ -86,6 +89,11 @@ export default function AdminDashboard() {
             label="Nouv. Utilisateurs (7j)"
             value={stats?.active_users_7d || 0}
             onClick={() => navigate("/admin/detail/users")}
+          />
+          <KPI
+            icon={<Activity size={24} color="#A68A64" />}
+            label="Visites (Aujourd'hui / 7j)"
+            value={visitStats ? `${visitStats.today} / ${visitStats.last_7_days}` : "—"}
           />
           <KPI
             icon={<AlertCircle size={24} color="#d32f2f" />}
