@@ -461,3 +461,106 @@
     aspect-ratio: 4 / 4;
   }
 }
+
+
+/* ── Independent scrollable columns on desktop ── */
+@media (min-width: 1101px) {
+  .product-split-layout {
+    align-items: start;
+    padding-bottom: 24px;
+  }
+
+  .product-gallery-side,
+  .product-info-side {
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 6px;
+  }
+
+  .product-gallery-side::-webkit-scrollbar,
+  .product-info-side::-webkit-scrollbar {
+    width: 6px;
+  }
+  .product-gallery-side::-webkit-scrollbar-thumb,
+  .product-info-side::-webkit-scrollbar-thumb {
+    background: #D8CFC2;
+    border-radius: 999px;
+  }
+}
+
+/* ── Proper Fullscreen Lightbox ── */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(15, 15, 15, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.lightbox-close {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 100002;
+}
+
+.lightbox-content {
+  max-width: min(92vw, 1000px);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-media {
+  max-width: 100%;
+  max-height: 78vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  display: block;
+}
+
+/* ── Mobile button & text overflow fixes (Android) ── */
+@media (max-width: 768px) {
+  .detail-title {
+    font-size: 1.55rem;
+    word-break: break-word;
+  }
+
+  .product-split-layout {
+    padding: 74px 12px 110px;
+    gap: 1.25rem;
+  }
+
+  .fixed-actions {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .fixed-actions .btn,
+  .fixed-actions button {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+    font-size: 13px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "../api";
 import {
@@ -49,23 +50,34 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     const fetchProduct = async () => {
+      setLoading(true);
       try {
         const res = await api.get(`/products/${id}`);
         setProduct(res.data);
-
-        // Charger les produits similaires
-        const latParam = coords?.lat ? `?lat=${coords.lat}` : "";
-        const lngParam = coords?.lng ? `&lng=${coords.lng}` : "";
-        const simRes = await api.get(`/products/${id}/similar${latParam}${lngParam}`);
-        setSimilarProducts(simRes.data);
       } catch (err) {
-        console.error("Erreur chargement produit ou similaires");
+        console.error("Erreur chargement produit");
       } finally {
         setLoading(false);
       }
     };
     fetchProduct();
-    window.scrollTo(0, 0); // Revenir en haut quand on change de produit
+    window.scrollTo(0, 0);
+  }, [id]);
+
+  useEffect(() => {
+    const fetchSimilar = async () => {
+      try {
+        const params = new URLSearchParams();
+        if (coords?.lat) params.set("lat", String(coords.lat));
+        if (coords?.lng) params.set("lng", String(coords.lng));
+        const qs = params.toString() ? `?${params.toString()}` : "";
+        const simRes = await api.get(`/products/${id}/similar${qs}`);
+        setSimilarProducts(simRes.data);
+      } catch {
+        // ignore similar products failure
+      }
+    };
+    fetchSimilar();
   }, [id, coords?.lat, coords?.lng]);
 
   const handleStartChat = async () => {
@@ -156,49 +168,51 @@ export default function ProductDetailPage() {
 
   return (
     <div className="product-detail-wrapper dashboard-wrapper">
-      {isLightboxOpen && (
-        <div className="lightbox-overlay" onClick={() => setIsLightboxOpen(false)}>
-          <button type="button" className="lightbox-close" aria-label="Fermer" onClick={() => setIsLightboxOpen(false)}>
-            <X size={28} />
-          </button>
-          {medias.length > 1 && (
-            <button
-              type="button"
-              className="lightbox-nav left"
-              aria-label="Photo précédente"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveSlide((prev) => (prev > 0 ? prev - 1 : medias.length - 1));
-              }}
-            >
-              <ChevronLeft size={28} />
+      {isLightboxOpen &&
+        createPortal(
+          <div className="lightbox-overlay" onClick={() => setIsLightboxOpen(false)}>
+            <button type="button" className="lightbox-close" aria-label="Fermer" onClick={() => setIsLightboxOpen(false)}>
+              <X size={28} />
             </button>
-          )}
-          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
-            {isVideoUrl(medias[activeSlide]) ? (
-              <video src={medias[activeSlide]} controls autoPlay className="lightbox-media" />
-            ) : (
-              <img src={medias[activeSlide]} className="lightbox-media" alt={`${product.name} — photo ${activeSlide + 1}`} />
+            {medias.length > 1 && (
+              <button
+                type="button"
+                className="lightbox-nav left"
+                aria-label="Photo précédente"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveSlide((prev) => (prev > 0 ? prev - 1 : medias.length - 1));
+                }}
+              >
+                <ChevronLeft size={28} />
+              </button>
             )}
-            <div className="lightbox-counter">
-              {activeSlide + 1} / {medias.length}
+            <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+              {isVideoUrl(medias[activeSlide]) ? (
+                <video src={medias[activeSlide]} controls autoPlay className="lightbox-media" />
+              ) : (
+                <img src={medias[activeSlide]} className="lightbox-media" alt={`${product.name} — photo ${activeSlide + 1}`} />
+              )}
+              <div className="lightbox-counter">
+                {activeSlide + 1} / {medias.length}
+              </div>
             </div>
-          </div>
-          {medias.length > 1 && (
-            <button
-              type="button"
-              className="lightbox-nav right"
-              aria-label="Photo suivante"
-              onClick={(e) => {
-                e.stopPropagation();
-                setActiveSlide((prev) => (prev < medias.length - 1 ? prev + 1 : 0));
-              }}
-            >
-              <ChevronRight size={28} />
-            </button>
-          )}
-        </div>
-      )}
+            {medias.length > 1 && (
+              <button
+                type="button"
+                className="lightbox-nav right"
+                aria-label="Photo suivante"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveSlide((prev) => (prev < medias.length - 1 ? prev + 1 : 0));
+                }}
+              >
+                <ChevronRight size={28} />
+              </button>
+            )}
+          </div>,
+          document.body
+        )}
 
       <div className="detail-top-nav">
         <button className="nav-back-inner" onClick={() => navigate(-1)}>
