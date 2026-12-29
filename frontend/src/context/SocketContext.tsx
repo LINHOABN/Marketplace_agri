@@ -68,6 +68,11 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         });
 
         newSocket.on("new-message", (data: any) => {
+            // Ne jamais notifier l'expéditeur de son propre message
+            const senderId = data?.sender_id ? String(data.sender_id) : "";
+            if (senderId && senderId === String(currentUser.id)) {
+                return;
+            }
             const sender = data.sender_name || "un interlocuteur";
             const body = data.content || "Vous avez reçu un nouveau message sur LinhoStyle.";
             playNotificationSound("message");
