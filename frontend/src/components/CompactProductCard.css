@@ -16,7 +16,7 @@
 .feed-masonry-grid .compact-product-card {
     width: 100%;
     flex-shrink: initial;
-    border-radius: 12px;
+    border-radius: 6px;
     border: 1px solid #E8E1D7;
     background: #FFFFFF;
 }

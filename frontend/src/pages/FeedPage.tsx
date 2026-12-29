@@ -191,8 +191,8 @@ export default function FeedPage() {
         if (!entries[0].isIntersecting) return;
         if (hasMore && !isLoadingMore) {
           loadFeedPage(page + 1, true);
-        } else if (!hasMore && allProducts.length > 0 && cycleCount < 15) {
-          // Répétition intelligente par cycles complets : A→B→C puis A→B→C (aucun doublon dans un même cycle)
+        } else if (!hasMore && allProducts.length > 0) {
+          // Défilement infini continu par cycles complets : A→B→C puis A→B→C
           setCycleCount((prev) => prev + 1);
         }
       },
