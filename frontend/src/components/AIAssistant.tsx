@@ -83,13 +83,58 @@ export default function AIAssistant() {
     setMascotState((prev) => (prev === "speaking" ? "idle" : prev));
   };
 
+  const cleanTextForSpeech = (raw: string): string => {
+    return raw
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/\*\*(.*?)\*\*/g, "$1")
+      .replace(/\*(.*?)\*/g, "$1")
+      .replace(/`([^`]*)`/g, "$1")
+      .replace(/[→•#*_~]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  };
+
+  const pickMaleFrenchVoice = (): SpeechSynthesisVoice | null => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const frVoices = voices.filter((v) => v.lang.toLowerCase().startsWith("fr"));
+    if (frVoices.length === 0) return null;
+    const maleHints = [
+      "thomas",
+      "paul",
+      "henri",
+      "daniel",
+      "antoine",
+      "nicolas",
+      "pierre",
+      "frédéric",
+      "frederic",
+      "bernard",
+      "remy",
+      "rémy",
+      "mathieu",
+      "claude",
+      "male",
+      "homme",
+    ];
+    const preferred = frVoices.find((v) =>
+      maleHints.some((hint) => v.name.toLowerCase().includes(hint))
+    );
+    return preferred || frVoices[0];
+  };
+
   const speakText = (text: string) => {
     if (!voiceEnabled) return;
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const spoken = cleanTextForSpeech(text);
+    if (!spoken) return;
     try {
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
+      const utterance = new SpeechSynthesisUtterance(spoken);
       utterance.lang = "fr-FR";
+      const maleVoice = pickMaleFrenchVoice();
+      if (maleVoice) utterance.voice = maleVoice;
+      utterance.pitch = 0.88;
       utterance.rate = voiceRate;
       utterance.volume = voiceVolume;
       utterance.onstart = () => {

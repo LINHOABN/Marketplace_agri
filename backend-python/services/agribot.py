@@ -128,16 +128,14 @@ def _detect_intent(message: str) -> str:
         return "greeting"
     if re.search(r"\b(commande|suivre|statut|mes achats|achat)\b", msg):
         return "orders"
-    if re.search(r"\b(payer|paiement|escrow|sécuris|securis|litige|rembourse)\b", msg):
+    if re.search(r"\b(payer|paiement|escrow|sécuris|securis|litige|rembourse|momo|orange)\b", msg):
         return "payment"
     if re.search(r"\b(vendeur|vendre|publier|boutique|produit)\b", msg):
         return "sell"
     if re.search(r"\b(livreur|livraison|mission|en route|livré|livre)\b", msg):
         return "delivery"
-    if re.search(r"\b(maïs|mais|riz|manioc|plantain|tomate|oignon|culture|semis)\b", msg):
-        return "crop"
-    if re.search(r"\b(élevage|elevage|poulet|bœuf|boeuf|vache|chèvre|chevre|porc)\b", msg):
-        return "livestock"
+    if re.search(r"\b(taille|vetement|vêtement|chaussure|sac|robe|pantalon|friperie|ndop|wax|tissu|mode)\b", msg):
+        return "fashion"
     if re.search(r"\b(pas d.?argent|sans argent|gratuit|budget)\b", msg):
         return "budget"
     return "general"
@@ -163,17 +161,12 @@ def _intent_actions(intent: str, role: str | None) -> list[dict[str, str]]:
             {"label": "Tableau livreur", "type": "route", "value": "/deliverer/dashboard"},
             {"label": "Voir commandes", "type": "route", "value": "/history"},
         ],
-        "crop": [
-            {"label": "Rechercher produits", "type": "route", "value": "/search"},
-            {"label": "Voir le fil agricole", "type": "route", "value": "/feed"},
-        ],
-        "livestock": [
-            {"label": "Rechercher sur le marché", "type": "route", "value": "/search"},
-            {"label": "Ouvrir le chat vendeurs", "type": "route", "value": "/conversations"},
+        "fashion": [
+            {"label": "Rechercher un article", "type": "route", "value": "/search"},
+            {"label": "Voir le catalogue", "type": "route", "value": "/feed"},
         ],
         "budget": [
-            {"label": "Conseils gratuits", "type": "hint", "value": "Utilise LinhoBot en mode local, sans clé API."},
-            {"label": "Explorer produits", "type": "route", "value": "/feed"},
+            {"label": "Explorer les articles", "type": "route", "value": "/feed"},
         ],
     }
     actions = actions_map.get(intent, [{"label": "Aller au fil", "type": "route", "value": "/feed"}])
@@ -191,66 +184,55 @@ def _local_reply(message: str, context: str = "") -> str:
 
     if re.search(r"\b(bonjour|salut|hello|bonsoir)\b", msg):
         return (
-            "Bonjour ! Je suis LinhoBot, votre assistant LinhoStyle. "
-            "Je peux vous aider sur les cultures, l'élevage, les achats sécurisés "
-            "et l'utilisation de la plateforme. Que souhaitez-vous savoir ?"
+            "Bonjour ! Je suis Linho, ton assistant sur LinhoStyle. "
+            "Je peux t'aider sur la mode, les commandes, les paiements Mobile Money, "
+            "les livraisons et l'utilisation de la plateforme. Que souhaites-tu faire ?"
         )
 
     if re.search(r"\b(commande|suivre|livraison|statut)\b", msg):
         return (
-            "Pour suivre une commande : allez dans **Profil → Mes achats** (acheteur) "
-            "ou **Tableau de bord vendeur** (vendeur). Les statuts vont de la confirmation "
-            "à la préparation, l'expédition et la livraison. Le paiement reste en séquestre "
-            "(escrow) jusqu'à réception."
+            "Pour suivre une commande : va dans Profil puis Mes achats (acheteur) "
+            "ou dans ton Tableau de bord vendeur. Les statuts vont de la confirmation "
+            "à la préparation, l'expédition et la livraison. Le paiement reste protégé "
+            "jusqu'à la réception."
             + ctx
         )
 
-    if re.search(r"\b(payer|paiement|escrow|sécuris|securis|argent)\b", msg):
+    if re.search(r"\b(payer|paiement|escrow|sécuris|securis|argent|momo|orange)\b", msg):
         return (
-            "Sur LinhoStyle, votre paiement est protégé : l'argent est bloqué en escrow "
-            "jusqu'à ce que vous confirmiez la réception (ou que la livraison soit validée). "
-            "En cas de litige, utilisez le centre de réclamation depuis votre commande."
+            "Sur LinhoStyle, tu peux payer par Mobile Money (MTN MoMo ou Orange Money) "
+            "en utilisant le bouton Payer avec le code USSD pré-rempli, puis en envoyant "
+            "la preuve de paiement. En cas de litige, utilise le centre de réclamation depuis ta commande."
             + ctx
         )
 
     if re.search(r"\b(vendeur|vendre|boutique|publier|produit)\b", msg):
         return (
-            "Pour vendre : demandez le rôle **vendeur** dans votre profil, puis "
-            "**Créer un produit** avec photos, prix et stock. Une boutique est créée "
-            "automatiquement si vous n'en avez pas encore."
+            "Pour vendre : active le rôle vendeur dans ton profil, configure tes numéros "
+            "MTN MoMo et Orange Money dans Paramètres de ma boutique, puis publie tes articles "
+            "de mode avec photos, prix en FCFA, tailles, couleurs et état."
             + ctx
         )
 
-    if re.search(r"\b(maïs|mais|riz|manioc|plantain|tomate|oignon)\b", msg):
+    if re.search(r"\b(taille|vetement|vêtement|chaussure|sac|robe|pantalon|friperie|ndop|wax|tissu|mode)\b", msg):
         return (
-            "Pour le maraîchage au Cameroun, adaptez la variété à votre zone (Centre, Littoral, "
-            "Ouest, etc.) et à la saison. Sur LinhoStyle, comparez les offres locales et "
-            "discutez avec le vendeur via le chat avant d'acheter."
-            + ctx
-        )
-
-    if re.search(r"\b(élevage|elevage|poulet|bœuf|vache|chèvre|porc)\b", msg):
-        return (
-            "L'élevage demande alimentation, hygiène et suivi sanitaire régulier. "
-            "Vous trouverez animaux et intrants sur le fil d'actualité et la recherche LinhoStyle. "
-            "Privilégiez les vendeurs vérifiés et les avis clients."
+            "Sur LinhoStyle, utilise la recherche et les filtres pour choisir la catégorie, "
+            "la taille, la ville et l'état (neuf ou friperie). Tu peux aussi discuter directement "
+            "avec le vendeur via la messagerie pour vérifier les mesures avant de commander."
             + ctx
         )
 
     if re.search(r"\b(livreur|livraison|mission)\b", msg):
         return (
-            "En tant que livreur : consultez **Missions** pour accepter une course, "
-            "passez le statut à **en route** puis **livré** pour déclencher la libération "
-            "des fonds escrow (vendeur et livreur)."
+            "En tant que livreur : consulte tes missions pour accepter une course, "
+            "passe le statut à en livraison puis livré avec le code à 4 chiffres remis par l'acheteur."
             + ctx
         )
 
     return (
-        "Merci pour votre question. En mode hors-ligne, je peux vous orienter sur "
-        "les commandes, les paiements sécurisés, la vente et les cultures au Cameroun. "
-        "Pour une réponse plus détaillée, configurez une clé **OPENAI_API_KEY** ou "
-        "**GEMINI_API_KEY** côté serveur. "
-        "Sinon, précisez votre besoin (ex. « comment acheter du maïs » ou « statut commande »)."
+        "Je suis en mode local pour le moment : je peux te guider sur le catalogue mode, "
+        "le panier, les commandes, les paiements Mobile Money, les boutiques et les livraisons. "
+        "Précise ta demande, par exemple : « ouvre mon panier » ou « comment payer par Mobile Money »."
         + ctx
     )
 
