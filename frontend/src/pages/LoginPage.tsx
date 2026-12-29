@@ -78,9 +78,9 @@ export default function LoginPage() {
 
       if (access_token) {
         // Isolation de la session (Onglet actuel)
-        sessionStorage.setItem("access_token", access_token);
-        if (refresh_token) sessionStorage.setItem("refresh_token", refresh_token);
-        if (session_id) sessionStorage.setItem("session_id", session_id);
+        localStorage.setItem("access_token", access_token);
+        if (refresh_token) localStorage.setItem("refresh_token", refresh_token);
+        if (session_id) localStorage.setItem("session_id", session_id);
 
         await refreshUser();
         const fromPath = (location.state as { from?: string } | null)?.from;

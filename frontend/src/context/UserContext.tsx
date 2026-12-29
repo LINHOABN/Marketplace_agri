@@ -73,7 +73,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const refreshUser = async () => {
     try {
       setFetchError(false);
-      const token = sessionStorage.getItem("access_token");
+      const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
 
       if (!token) {
         setCurrentUser(null);
@@ -86,6 +86,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     } catch (err: any) {
       const status = err?.response?.status;
       if (status === 401 || status === 403) {
+        localStorage.removeItem("access_token");
         sessionStorage.removeItem("access_token");
         setCurrentUser(null);
       } else if (!err?.response) {
@@ -115,9 +116,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
       const res = await api.post("/auth/switch-role", { new_role: newRole });
       const { access_token, refresh_token, session_id } = res.data;
 
-      if (access_token) sessionStorage.setItem("access_token", access_token);
-      if (refresh_token) sessionStorage.setItem("refresh_token", refresh_token);
-      if (session_id) sessionStorage.setItem("session_id", session_id);
+      if (access_token) localStorage.setItem("access_token", access_token);
+      if (refresh_token) localStorage.setItem("refresh_token", refresh_token);
+      if (session_id) localStorage.setItem("session_id", session_id);
 
       await refreshUser();
     } catch (err: any) {
@@ -130,6 +131,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
     try {
       await api.post("/auth/logout");
     } catch { }
+    localStorage.removeItem("access_token");
+    localStorage.removeItem("refresh_token");
+    localStorage.removeItem("session_id");
     sessionStorage.removeItem("access_token");
     sessionStorage.removeItem("refresh_token");
     sessionStorage.removeItem("session_id");

@@ -78,9 +78,9 @@ export default function RegisterPage() {
       });
       const { access_token, refresh_token, session_id, user } = response.data;
       if (access_token) {
-        sessionStorage.setItem("access_token", access_token);
-        if (refresh_token) sessionStorage.setItem("refresh_token", refresh_token);
-        if (session_id) sessionStorage.setItem("session_id", session_id);
+        localStorage.setItem("access_token", access_token);
+        if (refresh_token) localStorage.setItem("refresh_token", refresh_token);
+        if (session_id) localStorage.setItem("session_id", session_id);
 
         await refreshUser();
         if (user) {

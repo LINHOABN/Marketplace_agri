@@ -23,8 +23,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             return;
         }
 
-        // Prefer sessionStorage (multi-account) over localStorage
-        const token = sessionStorage.getItem("access_token");
+        // Persistant token (reste connecté jusqu'au clic sur Déconnexion)
+        const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
 
         if (!token) return;
 
