@@ -287,12 +287,13 @@ async def _call_gemini(
 
     async with httpx.AsyncClient(timeout=45.0) as client:
         for m_name in candidate_models:
-            url = (
-                f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent"
-                f"?key={api_key}"
-            )
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent"
             res = await client.post(
                 url,
+                headers={
+                    "x-goog-api-key": api_key,
+                    "Content-Type": "application/json",
+                },
                 json={
                     "systemInstruction": {"parts": [{"text": system}]},
                     "contents": contents,
