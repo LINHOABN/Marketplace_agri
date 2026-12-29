@@ -66,7 +66,7 @@ export default function SearchPage() {
     }
     const delayDebounce = setTimeout(async () => {
       try {
-        const token = sessionStorage.getItem("access_token");
+        const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
         const headers: Record<string, string> = {};
         if (token) headers["Authorization"] = `Bearer ${token}`;
         const res = await axios.get(`${API_URL}/search/suggest?q=${query}`, { headers });

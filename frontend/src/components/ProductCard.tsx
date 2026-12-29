@@ -61,7 +61,7 @@ export default function ProductCard({ product, onDeleted }: ProductCardProps) {
   };
 
   const handleLike = async () => {
-    const token = sessionStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
     if (!token) {
       toast.error("Connectez-vous pour aimer ce produit.");
       navigate("/login", { state: { from: `/product/${product.id}` } });
@@ -87,7 +87,7 @@ export default function ProductCard({ product, onDeleted }: ProductCardProps) {
   };
 
   const handleStartChat = async () => {
-    const token = sessionStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
     if (!token) {
       toast.error("Connectez-vous pour discuter avec le vendeur.");
       navigate("/login", { state: { from: `/product/${product.id}` } });

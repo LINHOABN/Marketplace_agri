@@ -89,7 +89,7 @@ export default function ProductDetailPage() {
   }, [id, coords?.lat, coords?.lng]);
 
   const handleStartChat = async () => {
-    const token = sessionStorage.getItem("access_token");
+    const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
     if (!token) {
       navigate("/login");
       return;
@@ -530,7 +530,7 @@ export default function ProductDetailPage() {
                     className="btn btn-primary btn-buy-detail"
                     disabled={product.quantity_available <= 0}
                     onClick={() => {
-                      const token = sessionStorage.getItem("access_token");
+                      const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
                       if (!token) {
                         navigate("/login", { state: { from: `/order/create/${product.id}` } });
                         return;

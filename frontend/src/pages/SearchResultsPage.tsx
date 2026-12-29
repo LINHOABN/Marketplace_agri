@@ -37,7 +37,7 @@ export default function SearchResultsPage() {
     const fetchResults = async () => {
       setLoading(true);
       try {
-        const token = sessionStorage.getItem("access_token");
+        const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
         const latParam = coords?.lat ? `&lat=${coords.lat}` : "";
         const lngParam = coords?.lng ? `&lng=${coords.lng}` : "";
         const res = await axios.get(

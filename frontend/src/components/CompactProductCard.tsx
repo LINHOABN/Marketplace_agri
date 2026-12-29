@@ -25,7 +25,7 @@ export default function CompactProductCard({ product }: CompactProductCardProps)
     const [likesCount, setLikesCount] = useState(product.likes || 0);
 
     const handleLike = async () => {
-        const token = sessionStorage.getItem("access_token");
+        const token = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
         if (!token) {
             toast.error("Connectez-vous pour aimer ce produit.");
             navigate("/login", { state: { from: `/product/${product.id}` } });
