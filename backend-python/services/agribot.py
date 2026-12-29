@@ -180,7 +180,7 @@ def _intent_actions(intent: str, role: str | None) -> list[dict[str, str]]:
 def _local_reply(message: str, context: str = "") -> str:
     """Réponses utiles sans API externe."""
     msg = message.lower().strip()
-    ctx = f"\n{context}" if context else ""
+    ctx = ""
 
     if re.search(r"\b(bonjour|salut|hello|bonsoir)\b", msg):
         return (
