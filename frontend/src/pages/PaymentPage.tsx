@@ -169,6 +169,7 @@ export default function PaymentPage() {
                   <div className="recharge-pay-form">
                     <ManualMomoPaymentBox
                       requestType="recharge"
+                      orderId={order.id}
                       amountFcfa={Math.max(100, Math.round(order.total_price - (walletBalance || 0)))}
                       title={`Payer par Mobile Money (${Math.max(100, Math.round(order.total_price - (walletBalance || 0))).toLocaleString()} FCFA)`}
                       onSubmitted={() => {

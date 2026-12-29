@@ -7,6 +7,7 @@ interface ManualMomoPaymentBoxProps {
   requestType: "subscription" | "recharge";
   planCode?: string;
   amountFcfa?: number;
+  orderId?: string | number;
   title: string;
   onSubmitted: () => void;
   onCancel: () => void;
@@ -16,6 +17,7 @@ export default function ManualMomoPaymentBox({
   requestType,
   planCode,
   amountFcfa,
+  orderId,
   title,
   onSubmitted,
   onCancel,
@@ -37,6 +39,7 @@ export default function ManualMomoPaymentBox({
         plan_code: planCode,
         amount_fcfa: amountFcfa,
         operator: op,
+        order_id: orderId ? String(orderId) : undefined,
       });
       setInstructions(res.data.instructions);
     } catch (err: any) {

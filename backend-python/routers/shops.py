@@ -15,6 +15,9 @@ class ShopUpdate(BaseModel):
     banner_url: Optional[str] = None
     lat: Optional[float] = None
     lng: Optional[float] = None
+    momo_name: Optional[str] = None
+    momo_mtn: Optional[str] = None
+    momo_orange: Optional[str] = None
 
 @router.get("/{id}")
 async def get_shop(id: str, db: Session = Depends(get_db)):
@@ -70,8 +73,8 @@ async def update_my_shop(update_data: ShopUpdate, current_user: dict = Depends(i
     if not shop:
         # Création automatique si inexistante
         db.execute(text("""
-            INSERT INTO shops (seller_id, name, description, logo_url, banner_url, lat, lng, created_at)
-            VALUES (:u_id, :name, :desc, :logo, :banner, :lat, :lng, NOW())
+            INSERT INTO shops (seller_id, name, description, logo_url, banner_url, lat, lng, momo_name, momo_mtn, momo_orange, created_at)
+            VALUES (:u_id, :name, :desc, :logo, :banner, :lat, :lng, :momo_name, :momo_mtn, :momo_orange, NOW())
         """), {
             "u_id": user_id,
             "name": update_data.name or "Ma Boutique",
@@ -79,7 +82,10 @@ async def update_my_shop(update_data: ShopUpdate, current_user: dict = Depends(i
             "logo": update_data.logo_url,
             "banner": update_data.banner_url,
             "lat": update_data.lat,
-            "lng": update_data.lng
+            "lng": update_data.lng,
+            "momo_name": update_data.momo_name,
+            "momo_mtn": update_data.momo_mtn,
+            "momo_orange": update_data.momo_orange
         })
     else:
         # Mise à jour
@@ -103,6 +109,15 @@ async def update_my_shop(update_data: ShopUpdate, current_user: dict = Depends(i
         if update_data.lng is not None:
             fields.append("lng = :lng")
             params["lng"] = update_data.lng
+        if update_data.momo_name is not None:
+            fields.append("momo_name = :momo_name")
+            params["momo_name"] = update_data.momo_name
+        if update_data.momo_mtn is not None:
+            fields.append("momo_mtn = :momo_mtn")
+            params["momo_mtn"] = update_data.momo_mtn
+        if update_data.momo_orange is not None:
+            fields.append("momo_orange = :momo_orange")
+            params["momo_orange"] = update_data.momo_orange
             
         if fields:
             query = text(f"UPDATE shops SET {', '.join(fields)}, updated_at = NOW() WHERE id = :s_id")

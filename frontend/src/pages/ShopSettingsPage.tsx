@@ -13,6 +13,9 @@ export default function ShopSettingsPage() {
     const [logoUrl, setLogoUrl] = useState("");
     const [bannerUrl, setBannerUrl] = useState("");
     const [shopCoords, setShopCoords] = useState<[number, number] | null>(null);
+    const [momoName, setMomoName] = useState("");
+    const [momoMtn, setMomoMtn] = useState("");
+    const [momoOrange, setMomoOrange] = useState("");
     const [showPicker, setShowPicker] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -27,6 +30,16 @@ export default function ShopSettingsPage() {
                 if (res.data.shop_banner) setBannerUrl(res.data.shop_banner);
                 if (res.data.lat && res.data.lng) {
                     setShopCoords([res.data.lat, res.data.lng]);
+                }
+                if (res.data.id) {
+                    try {
+                        const shopRes = await api.get(`/shops/${res.data.id}`);
+                        if (shopRes.data.momo_name) setMomoName(shopRes.data.momo_name);
+                        if (shopRes.data.momo_mtn) setMomoMtn(shopRes.data.momo_mtn);
+                        if (shopRes.data.momo_orange) setMomoOrange(shopRes.data.momo_orange);
+                    } catch {
+                        // Ignore if shop doesn't exist yet
+                    }
                 }
             } catch (err) {
                 console.error(err);
@@ -78,7 +91,10 @@ export default function ShopSettingsPage() {
                 logo_url: logoUrl,
                 banner_url: bannerUrl,
                 lat: shopCoords ? shopCoords[0] : null,
-                lng: shopCoords ? shopCoords[1] : null
+                lng: shopCoords ? shopCoords[1] : null,
+                momo_name: momoName.trim(),
+                momo_mtn: momoMtn.trim(),
+                momo_orange: momoOrange.trim()
             });
             toast.success("Informations boutique enregistrées!");
             navigate("/seller/dashboard");
@@ -238,6 +254,48 @@ export default function ShopSettingsPage() {
                     <p style={{ marginTop: '5px', fontSize: '11px', color: '#888' }}>
                         Cela permet aux livreurs de trouver exactement votre point de vente.
                     </p>
+                </div>
+
+                <div className="form-group" style={{ marginBottom: '2rem', padding: '1rem', borderRadius: 'var(--radius-md)', border: '1px solid #E8E1D7', background: '#FAF7F2' }}>
+                    <h3 style={{ margin: '0 0 0.75rem', fontSize: '1rem', fontWeight: 800, color: '#171717' }}>Paiement Mobile Money (commandes clients)</h3>
+                    <p style={{ margin: '0 0 1rem', fontSize: '12px', color: '#77736D' }}>
+                        Ces informations seront affichées à vos acheteurs lorsqu'ils paient une commande par MTN MoMo ou Orange Money.
+                    </p>
+                    <div style={{ marginBottom: '0.9rem' }}>
+                        <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700, fontSize: '13px' }}>Nom du titulaire du compte</label>
+                        <input
+                            type="text"
+                            className="form-input"
+                            style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd' }}
+                            value={momoName}
+                            onChange={(e) => setMomoName(e.target.value)}
+                            placeholder="Ex: Jean Dupont"
+                        />
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.9rem' }}>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700, fontSize: '13px' }}>Numéro MTN MoMo</label>
+                            <input
+                                type="tel"
+                                className="form-input"
+                                style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd' }}
+                                value={momoMtn}
+                                onChange={(e) => setMomoMtn(e.target.value)}
+                                placeholder="Ex: 677000000"
+                            />
+                        </div>
+                        <div>
+                            <label style={{ display: 'block', marginBottom: '0.35rem', fontWeight: 700, fontSize: '13px' }}>Numéro Orange Money</label>
+                            <input
+                                type="tel"
+                                className="form-input"
+                                style={{ width: '100%', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid #ddd' }}
+                                value={momoOrange}
+                                onChange={(e) => setMomoOrange(e.target.value)}
+                                placeholder="Ex: 699000000"
+                            />
+                        </div>
+                    </div>
                 </div>
 
                 <button

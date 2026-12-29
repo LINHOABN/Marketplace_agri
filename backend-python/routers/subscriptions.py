@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from database import get_db
 from dependencies import get_current_user, is_seller, is_admin, get_db_authorized_roles
 from services.payment_provider import get_subscription_payment_provider
-from services.momo_config import get_momo_config
+from services.momo_config import get_momo_config, build_ussd_instructions
 from services.finance_service import ensure_wallet_exists
 from services.subscriptions import (
     check_and_sync_seller_subscription,
@@ -34,6 +34,7 @@ class PaymentInstructionsReq(BaseModel):
     plan_code: Optional[str] = None
     amount_fcfa: Optional[int] = None
     operator: str  # 'mtn_momo' | 'orange_money'
+    order_id: Optional[str] = None
 
 
 class ManualPaymentSubmit(BaseModel):
@@ -261,6 +262,38 @@ async def get_payment_instructions(
 
     provider = get_subscription_payment_provider()
     instructions = provider.get_payment_instructions(db, req.operator, amount_fcfa, ref_code)
+
+    # Si paiement d'une commande, afficher les informations Mobile Money du vendeur s'il les a renseignées
+    if req.order_id:
+        seller_momo = db.execute(
+            text("""
+                SELECT s.momo_name, s.momo_mtn, s.momo_orange, s.name as shop_name, u.full_name as seller_name
+                FROM orders o
+                LEFT JOIN products p ON o.product_id = p.id
+                LEFT JOIN shops s ON p.shop_id = s.id OR o.seller_id = s.seller_id
+                LEFT JOIN users u ON s.seller_id = u.id
+                WHERE o.id::text = :oid
+                LIMIT 1
+            """),
+            {"oid": str(req.order_id)},
+        ).mappings().first()
+        if seller_momo:
+            seller_num = (
+                seller_momo["momo_orange"] if req.operator == "orange_money" else seller_momo["momo_mtn"]
+            )
+            if seller_num and str(seller_num).strip():
+                seller_name = (seller_momo["momo_name"] or seller_momo["seller_name"] or seller_momo["shop_name"] or "").strip()
+                instructions = build_ussd_instructions(
+                    db,
+                    req.operator,
+                    amount_fcfa,
+                    ref_code,
+                    override_name=seller_name,
+                    override_number=str(seller_num).strip(),
+                )
+                instructions["recipient_source"] = "seller"
+            else:
+                instructions["recipient_source"] = "admin"
     return {"plan": plan, "instructions": instructions}
 
 

@@ -46,11 +46,19 @@ def get_momo_config(db: Session) -> Dict[str, str]:
     }
 
 
-def build_ussd_instructions(db: Session, operator: str, amount_fcfa: int, reference_code: str) -> Dict[str, Any]:
+def build_ussd_instructions(
+    db: Session,
+    operator: str,
+    amount_fcfa: int,
+    reference_code: str,
+    override_name: str = None,
+    override_number: str = None,
+) -> Dict[str, Any]:
     cfg = get_momo_config(db)
     amt_str = str(int(amount_fcfa))
+    recipient_name = (override_name or "").strip() or cfg["ADMIN_NOM"]
     if operator == "orange_money":
-        num = cfg["ADMIN_ORANGE"]
+        num = (override_number or "").strip() or cfg["ADMIN_ORANGE"]
         tel_uri = (
             cfg["USSD_ORANGE_FORMAT"]
             .replace("{ADMIN_ORANGE}", num.replace(" ", ""))
@@ -62,7 +70,7 @@ def build_ussd_instructions(db: Session, operator: str, amount_fcfa: int, refere
             "operator": "orange_money",
             "operator_label": "Orange Money",
             "recipient_number": num,
-            "recipient_name": cfg["ADMIN_NOM"],
+            "recipient_name": recipient_name,
             "amount_fcfa": int(amount_fcfa),
             "reference_code": reference_code,
             "ussd_tel_uri": tel_uri,
@@ -70,7 +78,7 @@ def build_ussd_instructions(db: Session, operator: str, amount_fcfa: int, refere
             "fallback_menu": "#150#",
         }
 
-    num = cfg["ADMIN_MTN"]
+    num = (override_number or "").strip() or cfg["ADMIN_MTN"]
     tel_uri = (
         cfg["USSD_MTN_FORMAT"]
         .replace("{ADMIN_MTN}", num.replace(" ", ""))
@@ -82,7 +90,7 @@ def build_ussd_instructions(db: Session, operator: str, amount_fcfa: int, refere
         "operator": "mtn_momo",
         "operator_label": "MTN Mobile Money",
         "recipient_number": num,
-        "recipient_name": cfg["ADMIN_NOM"],
+        "recipient_name": recipient_name,
         "amount_fcfa": int(amount_fcfa),
         "reference_code": reference_code,
         "ussd_tel_uri": tel_uri,
