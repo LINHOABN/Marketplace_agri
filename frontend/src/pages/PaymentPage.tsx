@@ -15,6 +15,7 @@ import {
   Info
 } from "lucide-react";
 import toast from "react-hot-toast";
+import ManualMomoPaymentBox from "../components/ManualMomoPaymentBox";
 import "./PaymentPage.css";
 
 export default function PaymentPage() {
@@ -166,42 +167,16 @@ export default function PaymentPage() {
                   </div>
                 ) : (
                   <div className="recharge-pay-form">
-                    <div className="warning-alert">
-                      <Info size={18} />
-                      <p>Recharge requise de <strong>{(order.total_price - (walletBalance || 0)).toLocaleString()} FCFA</strong></p>
-                    </div>
-
-                    <div className="momo-selector">
-                      <label>Sélectionnez votre opérateur</label>
-                      <div className="operator-grid">
-                        <button
-                          className={`op-btn momo ${rechargeMethod === 'momo' ? 'active' : ''}`}
-                          onClick={() => setRechargeMethod('momo')}
-                        >MTN MoMo</button>
-                        <button
-                          className={`op-btn orange ${rechargeMethod === 'orange' ? 'active' : ''}`}
-                          onClick={() => setRechargeMethod('orange')}
-                        >Orange Money</button>
-                      </div>
-                    </div>
-
-                    <div className="phone-input-group">
-                      <label>Numéro de téléphone ({rechargeMethod === 'momo' ? 'MTN' : 'Orange'})</label>
-                      <div className="input-box">
-                        <Smartphone size={20} />
-                        <input
-                          type="tel"
-                          placeholder="Ex: 6XXXXXXXX"
-                          value={rechargePhone}
-                          onChange={(e) => setRechargePhone(e.target.value)}
-                        />
-                      </div>
-                    </div>
-
-                    <button className="confirm-pay-btn recharge" onClick={handlePay}>
-                      Recharger & Payer
-                      <ArrowRight size={20} />
-                    </button>
+                    <ManualMomoPaymentBox
+                      requestType="recharge"
+                      amountFcfa={Math.max(100, Math.round(order.total_price - (walletBalance || 0)))}
+                      title={`Payer par Mobile Money (${Math.max(100, Math.round(order.total_price - (walletBalance || 0))).toLocaleString()} FCFA)`}
+                      onSubmitted={() => {
+                        toast.success("Preuve envoyée ! Statut : En attente de validation.");
+                        navigate(`/order/tracking/${order.id}`);
+                      }}
+                      onCancel={() => navigate(-1)}
+                    />
                   </div>
                 )}
               </div>

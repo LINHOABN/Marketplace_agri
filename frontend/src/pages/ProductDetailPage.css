@@ -474,7 +474,7 @@
   .product-info-side {
     max-height: calc(100vh - 104px);
     overflow-y: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior: auto;
     padding-right: 6px;
   }
 
