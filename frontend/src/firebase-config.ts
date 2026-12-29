@@ -13,12 +13,12 @@ import axios from "axios";
 import { API_URL } from "./config";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? "",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? "",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID ?? "",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ?? "",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? "",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID ?? "",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCLz-KO7qp8QCBgYUlqRWwT3KvICsGuSY4",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "linhostyle-a5b06.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "linhostyle-a5b06",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "linhostyle-a5b06.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "166918624066",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:166918624066:web:08f553256f1a25ea4d6edb",
 };
 
 export const isFirebaseConfigured =
@@ -50,7 +50,7 @@ export const requestForToken = async () => {
     const token = await getToken(msg, { vapidKey });
     if (!token) return null;
 
-    const accessToken = sessionStorage.getItem("access_token");
+    const accessToken = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
     if (accessToken) {
       await axios.post(
         `${API_URL}/auth/save-fcm-token`,
