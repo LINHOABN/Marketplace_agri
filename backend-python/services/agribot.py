@@ -282,26 +282,39 @@ async def _call_gemini(
         contents.append({"role": role, "parts": [{"text": m["content"]}]})
 
     system = next((m["content"] for m in messages if m["role"] == "system"), SYSTEM_PROMPT)
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        f"?key={api_key}"
-    )
+    candidate_models = list(dict.fromkeys([model, "gemini-2.0-flash", "gemini-2.5-flash", "gemini-1.5-flash"]))
+    last_err = None
+
     async with httpx.AsyncClient(timeout=45.0) as client:
-        res = await client.post(
-            url,
-            json={
-                "systemInstruction": {"parts": [{"text": system}]},
-                "contents": contents,
-                "generationConfig": {"maxOutputTokens": 600, "temperature": 0.7},
-            },
-        )
-        res.raise_for_status()
-        data = res.json()
-        candidates = data.get("candidates") or []
-        if not candidates:
-            raise ValueError("Réponse Gemini vide")
-        parts = candidates[0].get("content", {}).get("parts") or []
-        return "".join(p.get("text", "") for p in parts).strip()
+        for m_name in candidate_models:
+            url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/{m_name}:generateContent"
+                f"?key={api_key}"
+            )
+            res = await client.post(
+                url,
+                json={
+                    "systemInstruction": {"parts": [{"text": system}]},
+                    "contents": contents,
+                    "generationConfig": {"maxOutputTokens": 600, "temperature": 0.7},
+                },
+            )
+            if res.status_code == 404:
+                last_err = f"404 sur {m_name}: {res.text[:200]}"
+                print(f"[LINHO] Gemini model unavailable: {last_err}")
+                continue
+            if res.status_code >= 400:
+                detail = res.text[:400]
+                print(f"[LINHO] Gemini HTTP {res.status_code} on {m_name}: {detail}")
+                raise ValueError(f"HTTP {res.status_code}: {detail}")
+            data = res.json()
+            candidates = data.get("candidates") or []
+            if not candidates:
+                raise ValueError("Réponse Gemini vide")
+            parts = candidates[0].get("content", {}).get("parts") or []
+            return "".join(p.get("text", "") for p in parts).strip()
+
+    raise ValueError(last_err or "Aucun modèle Gemini disponible")
 
 
 async def generate_reply(
