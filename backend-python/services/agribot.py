@@ -325,7 +325,7 @@ async def generate_reply(
     openai_key = os.getenv("OPENAI_API_KEY", "").strip()
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-    gemini_model = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+    gemini_model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
 
     api_messages: list[dict[str, str]] = [{"role": "system", "content": system}]
     api_messages.extend(hist)
