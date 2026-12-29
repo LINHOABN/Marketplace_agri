@@ -446,6 +446,8 @@ export default function AIAssistant() {
               {isListening ? <MicOff size={17} /> : <Mic size={17} />}
             </button>
             <input
+              id="linho-chat-input"
+              name="linho_message"
               type="text"
               placeholder={isListening ? "Je t'écoute..." : "Écris ou parle à Linho..."}
               value={input}
