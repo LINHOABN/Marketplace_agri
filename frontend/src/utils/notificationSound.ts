@@ -52,17 +52,62 @@ export function playNotificationSound(kind: SoundKind = "notification"): void {
   }
 }
 
+let swRegistered = false;
+
+export function ensureNotificationServiceWorker(): void {
+  if (typeof window === "undefined" || !("serviceWorker" in navigator) || swRegistered) return;
+  swRegistered = true;
+  navigator.serviceWorker.register("/sw.js").catch(() => {
+    swRegistered = false;
+  });
+}
+
 export function showSystemNotification(title: string, body: string, targetUrl = "/"): void {
   if (typeof window === "undefined" || !("Notification" in window)) return;
   if (Notification.permission !== "granted") return;
 
+  ensureNotificationServiceWorker();
+
+  const options: NotificationOptions & { vibrate?: number[] } = {
+    body,
+    icon: "/icon-192.png",
+    badge: "/icon-192.png",
+    tag: `linhostyle-${Date.now()}`,
+    vibrate: [200, 100, 200],
+    data: { url: targetUrl },
+  };
+
+  // Sur Android Chrome, ServiceWorkerRegistration.showNotification est obligatoire
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker
+      .getRegistration("/sw.js")
+      .then((reg) => {
+        if (reg) {
+          return reg.showNotification(title, options);
+        }
+        return navigator.serviceWorker.ready.then((readyReg) =>
+          readyReg.showNotification(title, options)
+        );
+      })
+      .catch(() => {
+        try {
+          const notif = new Notification(title, options);
+          notif.onclick = () => {
+            window.focus();
+            if (targetUrl && window.location.pathname !== targetUrl) {
+              window.location.href = targetUrl;
+            }
+            notif.close();
+          };
+        } catch {
+          // ignore
+        }
+      });
+    return;
+  }
+
   try {
-    const notif = new Notification(title, {
-      body,
-      icon: "/icon-192.png",
-      badge: "/icon-192.png",
-      tag: `linhostyle-${Date.now()}`,
-    });
+    const notif = new Notification(title, options);
     notif.onclick = () => {
       window.focus();
       if (targetUrl && window.location.pathname !== targetUrl) {
@@ -71,18 +116,6 @@ export function showSystemNotification(title: string, body: string, targetUrl = 
       notif.close();
     };
   } catch {
-    // Mobile Chrome may require ServiceWorkerRegistration.showNotification
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.ready
-        .then((reg) =>
-          reg.showNotification(title, {
-            body,
-            icon: "/icon-192.png",
-            badge: "/icon-192.png",
-            data: { url: targetUrl },
-          })
-        )
-        .catch(() => {});
-    }
+    // ignore
   }
 }

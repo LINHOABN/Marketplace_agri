@@ -4,7 +4,7 @@ import { toast } from "react-hot-toast";
 import { useUser } from "../hooks/useUser";
 import { SocketContext } from "./useSocket";
 import { SOCKET_URL } from "../config";
-import { playNotificationSound, showSystemNotification } from "../utils/notificationSound";
+import { playNotificationSound, showSystemNotification, ensureNotificationServiceWorker } from "../utils/notificationSound";
 
 export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const { currentUser } = useUser();
@@ -29,6 +29,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (!token) return;
 
         // Demander la permission pour les notifications système (bannière téléphone / ordinateur)
+        ensureNotificationServiceWorker();
         if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "default") {
             Notification.requestPermission().catch(() => {});
         }
@@ -67,34 +68,19 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         });
 
         newSocket.on("new-message", (data: any) => {
-            const currentPath = window.location.pathname;
-            const isViewingChat =
-                currentPath.includes("/conversations") ||
-                currentPath.includes("/chat/");
             const sender = data.sender_name || "un interlocuteur";
+            const body = data.content || "Vous avez reçu un nouveau message sur LinhoStyle.";
             playNotificationSound("message");
-            if (!isViewingChat) {
-                toast(`Nouveau message de ${sender}`, {
-                    style: {
-                        borderRadius: "10px",
-                        background: "#171717",
-                        color: "#F5F0E8",
-                        border: "1px solid #A68A64",
-                    },
-                    duration: 4500,
-                });
-                showSystemNotification(
-                    `Message de ${sender}`,
-                    data.content || "Vous avez reçu un nouveau message sur LinhoStyle.",
-                    "/conversations"
-                );
-            } else if (document.hidden) {
-                showSystemNotification(
-                    `Message de ${sender}`,
-                    data.content || "Vous avez reçu un nouveau message sur LinhoStyle.",
-                    "/conversations"
-                );
-            }
+            toast(`Nouveau message de ${sender}`, {
+                style: {
+                    borderRadius: "10px",
+                    background: "#171717",
+                    color: "#F5F0E8",
+                    border: "1px solid #A68A64",
+                },
+                duration: 4500,
+            });
+            showSystemNotification(`Message de ${sender}`, body, "/conversations");
         });
 
         newSocket.on("new-notification", (data: any) => {
