@@ -5,6 +5,7 @@ import { useUser } from "../hooks/useUser";
 import { SocketContext } from "./useSocket";
 import { SOCKET_URL } from "../config";
 import { playNotificationSound, showSystemNotification, ensureNotificationServiceWorker } from "../utils/notificationSound";
+import { requestForToken } from "../firebase-config";
 
 export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const { currentUser } = useUser();
@@ -30,6 +31,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
         // Demander la permission pour les notifications système (bannière téléphone / ordinateur)
         ensureNotificationServiceWorker();
+        requestForToken().catch(() => {});
         if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "default") {
             Notification.requestPermission().catch(() => {});
         }

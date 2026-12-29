@@ -44,7 +44,9 @@ export const requestForToken = async () => {
     const permission = await Notification.requestPermission();
     if (permission !== "granted") return null;
 
-    const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
+    const vapidKey =
+      import.meta.env.VITE_FIREBASE_VAPID_KEY ||
+      "BFjXJaYyFKzRzmy00c4rhIBDj9kxsdTQ40z-OvU8rZn6kwOqs3Vyu6UjxYI0eYSVWPsFqApW70P7rvAcf8RZxtE";
     if (!vapidKey) return null;
 
     const token = await getToken(msg, { vapidKey });
