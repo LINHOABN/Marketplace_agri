@@ -249,6 +249,44 @@ def _local_payload(message: str, context: str = "", role: str | None = None) -> 
     }
 
 
+async def _call_openrouter(
+    messages: list[dict[str, str]], api_key: str, model: str
+) -> str:
+    candidate_models = list(
+        dict.fromkeys([
+            model,
+            "meta-llama/llama-3.3-70b-instruct:free",
+            "google/gemma-3-27b-it:free",
+            "deepseek/deepseek-chat:free",
+        ])
+    )
+    last_err = None
+    async with httpx.AsyncClient(timeout=45.0) as client:
+        for m_name in candidate_models:
+            res = await client.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                    "HTTP-Referer": "https://marketplace-agri.vercel.app",
+                    "X-Title": "LinhoStyle",
+                },
+                json={
+                    "model": m_name,
+                    "messages": messages,
+                    "max_tokens": 600,
+                    "temperature": 0.7,
+                },
+            )
+            if res.status_code >= 400:
+                last_err = f"HTTP {res.status_code} sur {m_name}: {res.text[:250]}"
+                print(f"[LINHO] OpenRouter error: {last_err}", flush=True)
+                continue
+            data = res.json()
+            return data["choices"][0]["message"]["content"].strip()
+    raise ValueError(last_err or "Aucun modèle OpenRouter disponible")
+
+
 async def _call_openai(
     messages: list[dict[str, str]], api_key: str, model: str
 ) -> str:
@@ -337,8 +375,10 @@ async def generate_reply(
     system = SYSTEM_PROMPT + context_block
 
     openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    openrouter_key = os.getenv("OPENROUTER_API_KEY", "").strip()
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    openrouter_model = os.getenv("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free")
     gemini_model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
 
     api_messages: list[dict[str, str]] = [{"role": "system", "content": system}]
@@ -347,6 +387,20 @@ async def generate_reply(
     intent = _detect_intent(message)
     actions = _intent_actions(intent, user_role)
     suggestions = get_suggestions(user_role)
+
+    if openrouter_key:
+        print(f"[LINHO] Calling OpenRouter (model={openrouter_model})", flush=True)
+        try:
+            text = await _call_openrouter(api_messages, openrouter_key, openrouter_model)
+            return {
+                "response": text,
+                "source": "openrouter",
+                "intent": intent,
+                "quick_actions": actions,
+                "suggestions": suggestions,
+            }
+        except Exception as e:
+            print(f"[LINHO] OpenRouter error: {e}", flush=True)
 
     if openai_key:
         try:
