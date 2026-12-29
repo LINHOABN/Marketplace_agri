@@ -362,6 +362,7 @@ async def generate_reply(
             print(f"LinhoBot OpenAI error: {e}")
 
     if gemini_key:
+        print(f"[LINHO] Calling Gemini (model={gemini_model}, key_len={len(gemini_key)}, prefix={gemini_key[:4]}...)", flush=True)
         try:
             text = await _call_gemini(api_messages, gemini_key, gemini_model)
             return {
@@ -372,6 +373,8 @@ async def generate_reply(
                 "suggestions": suggestions,
             }
         except Exception as e:
-            print(f"LinhoBot Gemini error: {e}")
+            print(f"[LINHO] Gemini error: {e}", flush=True)
+    else:
+        print("[LINHO] GEMINI_API_KEY absente ou vide — mode local.", flush=True)
 
     return _local_payload(message, user_context, user_role)

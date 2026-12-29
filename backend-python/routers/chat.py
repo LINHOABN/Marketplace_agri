@@ -221,6 +221,19 @@ async def send_message(req: MessageCreate, request: Request, current_user: dict 
                 """), {"r_id": recipient_id}).scalar() or 0
                 
                 await sio.emit('unread-count-update', {"total": unread_total}, room=recipient_id)
+
+                # Notification push Firebase en arrière-plan (même si l'app est fermée)
+                try:
+                    from services.fcm_service import send_fcm_to_user
+                    send_fcm_to_user(
+                        db,
+                        recipient_id,
+                        f"Message de {sender_name or 'LinhoStyle'}",
+                        new_message.get("content") or "Vous avez reçu un nouveau message.",
+                        "/conversations",
+                    )
+                except Exception as fcm_err:
+                    print(f"[CHAT] FCM push skipped: {fcm_err}", flush=True)
         except Exception as e:
             print(f"[CHAT] Warning: Real-time notification failed: {e}")
             # Ne pas faire échouer la requête si seul le socket a échoué (déjà commit en DB)
