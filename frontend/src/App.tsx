@@ -62,6 +62,7 @@ const AdminWalletPage = lazy(() => import("./pages/AdminWalletPage"));
 const SellerSubscriptionPage = lazy(() => import("./pages/SellerSubscriptionPage"));
 const AdminSubscriptionsPage = lazy(() => import("./pages/AdminSubscriptionsPage"));
 const LegalPage = lazy(() => import("./pages/LegalPage"));
+const CartPage = lazy(() => import("./pages/CartPage"));
 
 import api from "./api";
 
@@ -142,6 +143,17 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 }
 
 function App() {
+  useEffect(() => {
+    try {
+      if (!sessionStorage.getItem("linhostyle_visit_tracked")) {
+        sessionStorage.setItem("linhostyle_visit_tracked", "1");
+        api.post("/admin/track-visit", { path: window.location.pathname }).catch(() => {});
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   return (
     <BrowserRouter>
       <Suspense fallback={<PageLoader />}>
@@ -164,6 +176,7 @@ function App() {
         <Route path="/shop/:id" element={<MainLayout><ShopPage /></MainLayout>} />
         <Route path="/search" element={<MainLayout><SearchPage /></MainLayout>} />
         <Route path="/search/results" element={<MainLayout><SearchResultsPage /></MainLayout>} />
+        <Route path="/cart" element={<MainLayout><CartPage /></MainLayout>} />
 
         {/* --- ROUTES PRIVÉES (Acheteur / Vendeur / Livreur) --- */}
         {/* On entoure chaque page privée de <AppLayout> pour avoir le menu constant */}

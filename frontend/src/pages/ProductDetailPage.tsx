@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import ProductCard from "../components/ProductCard";
 import ReportModal from "../components/ReportModal";
+import { addToCart } from "../utils/cartStorage";
 import { toast } from "react-hot-toast";
 import { API_URL } from "../config";
 import { useUser } from '../hooks/useUser';
@@ -327,6 +328,17 @@ export default function ProductDetailPage() {
             </div>
 
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", margin: "12px 0" }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  addToCart(product, 1);
+                  toast.success("Ajouté au panier !");
+                }}
+                style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "13px", padding: "8px 14px" }}
+              >
+                <ShoppingBag size={16} /> Ajouter au panier
+              </button>
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(`Découvre ${product.name} à ${product.price?.toLocaleString()} FCFA sur LinhoStyle : ${window.location.href}`)}`}
                 target="_blank"

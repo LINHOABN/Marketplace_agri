@@ -402,6 +402,15 @@ NON_DESTRUCTIVE_ALTERS = [
     "ALTER TABLE shops ADD COLUMN IF NOT EXISTS momo_mtn VARCHAR(50);",
     "ALTER TABLE shops ADD COLUMN IF NOT EXISTS momo_orange VARCHAR(50);",
     "ALTER TABLE disputes ADD COLUMN IF NOT EXISTS initiator_id UUID;",
+    """
+    CREATE TABLE IF NOT EXISTS site_visits (
+        id SERIAL PRIMARY KEY,
+        visit_date DATE NOT NULL DEFAULT CURRENT_DATE,
+        path VARCHAR(255) DEFAULT '/',
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_site_visits_date ON site_visits(visit_date);",
     "ALTER TABLE disputes ADD COLUMN IF NOT EXISTS resolution TEXT;",
     "ALTER TABLE disputes ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP;",
     "CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions(user_id);",

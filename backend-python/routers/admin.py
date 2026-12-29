@@ -446,3 +446,50 @@ async def update_admin_setting(req: SettingsUpdate, admin: dict = Depends(is_adm
         db.rollback()
         print(f"[ADMIN_SETTINGS] Update Error: {e}")
         raise HTTPException(status_code=500, detail="Erreur lors de la mise à jour")
+
+
+@router.post("/track-visit")
+async def track_site_visit(request: Request, db: Session = Depends(get_db)):
+    """Enregistre une visite quotidienne sur la plateforme (anonyme, sans données personnelles)."""
+    try:
+        body = await request.json()
+        path = str(body.get("path") or "/")[:250]
+    except Exception:
+        path = "/"
+    try:
+        db.execute(
+            text("INSERT INTO site_visits (visit_date, path) VALUES (CURRENT_DATE, :path)"),
+            {"path": path},
+        )
+        db.commit()
+        return {"ok": True}
+    except Exception as e:
+        db.rollback()
+        return {"ok": False, "error": str(e)}
+
+
+@router.get("/visit-stats")
+async def get_visit_stats(admin: dict = Depends(is_admin), db: Session = Depends(get_db)):
+    """Retourne les statistiques de fréquentation pour l'administrateur."""
+    try:
+        today = db.execute(text("SELECT COUNT(*) FROM site_visits WHERE visit_date = CURRENT_DATE")).scalar() or 0
+        last_7_days = db.execute(text("SELECT COUNT(*) FROM site_visits WHERE visit_date >= CURRENT_DATE - INTERVAL '6 days'")).scalar() or 0
+        total = db.execute(text("SELECT COUNT(*) FROM site_visits")).scalar() or 0
+        daily = db.execute(
+            text("""
+                SELECT visit_date::text AS date, COUNT(*)::int AS visits
+                FROM site_visits
+                WHERE visit_date >= CURRENT_DATE - INTERVAL '6 days'
+                GROUP BY visit_date
+                ORDER BY visit_date DESC
+            """)
+        ).mappings().all()
+        return {
+            "today": int(today),
+            "last_7_days": int(last_7_days),
+            "total": int(total),
+            "daily": [dict(r) for r in daily],
+        }
+    except Exception as e:
+        print(f"[ADMIN_VISIT_STATS] Error: {e}")
+        raise HTTPException(status_code=500, detail="Impossible de charger les statistiques de visites")
