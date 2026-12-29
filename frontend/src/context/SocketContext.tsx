@@ -4,6 +4,7 @@ import { toast } from "react-hot-toast";
 import { useUser } from "../hooks/useUser";
 import { SocketContext } from "./useSocket";
 import { SOCKET_URL } from "../config";
+import { playNotificationSound, showSystemNotification } from "../utils/notificationSound";
 
 export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const { currentUser } = useUser();
@@ -26,6 +27,11 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const token = sessionStorage.getItem("access_token");
 
         if (!token) return;
+
+        // Demander la permission pour les notifications système (bannière téléphone / ordinateur)
+        if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "default") {
+            Notification.requestPermission().catch(() => {});
+        }
 
         // Connexion stable (Websocket + polling en secours pour réseaux mobiles)
         const newSocket = io(SOCKET_URL, {
@@ -65,40 +71,63 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             const isViewingChat =
                 currentPath.includes("/conversations") ||
                 currentPath.includes("/chat/");
+            const sender = data.sender_name || "un interlocuteur";
+            playNotificationSound("message");
             if (!isViewingChat) {
-                toast(`💬 Nouveau message de ${data.sender_name || "un interlocuteur"}`, {
+                toast(`Nouveau message de ${sender}`, {
                     style: {
                         borderRadius: "10px",
-                        background: "#1e293b",
-                        color: "#f1f5f9",
-                        border: "1px solid #334155",
+                        background: "#171717",
+                        color: "#F5F0E8",
+                        border: "1px solid #A68A64",
                     },
-                    duration: 4000,
+                    duration: 4500,
                 });
+                showSystemNotification(
+                    `Message de ${sender}`,
+                    data.content || "Vous avez reçu un nouveau message sur LinhoStyle.",
+                    "/conversations"
+                );
+            } else if (document.hidden) {
+                showSystemNotification(
+                    `Message de ${sender}`,
+                    data.content || "Vous avez reçu un nouveau message sur LinhoStyle.",
+                    "/conversations"
+                );
             }
         });
 
         newSocket.on("new-notification", (data: any) => {
-            toast(`🔔 ${data.title || "Nouvelle notification"}`, {
+            const title = data.title || "Nouvelle notification";
+            const body = data.message || data.body || "Consultez votre espace LinhoStyle.";
+            playNotificationSound("notification");
+            toast(title, {
                 style: {
                     borderRadius: "10px",
-                    background: "#1e293b",
-                    color: "#f1f5f9",
-                    border: "1px solid #334155",
+                    background: "#171717",
+                    color: "#F5F0E8",
+                    border: "1px solid #A68A64",
                 },
                 duration: 5000,
             });
+            showSystemNotification(title, body, data.link || "/notifications");
         });
 
         newSocket.on("incoming-call", (data: any) => {
             console.log("[Socket] Incoming call received:", data);
             setIncomingCall(data);
+            const caller = data.callerName || "un utilisateur";
+            playNotificationSound("call");
+            showSystemNotification(
+                `Appel entrant de ${caller}`,
+                "Appuyez pour répondre sur LinhoStyle.",
+                "/conversations"
+            );
 
             // Notification immédiat même si le toast global de MainLayout échoue
-            toast.success(`📞 Appel entrant de ${data.callerName || "un utilisateur"}`, {
+            toast.success(`Appel entrant de ${caller}`, {
                 duration: 10000,
                 position: "top-right",
-                icon: '📞'
             });
 
             try {

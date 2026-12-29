@@ -46,6 +46,7 @@ export default function ProductDetailPage() {
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [similarProducts, setSimilarProducts] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<any[]>([]);
   const coords = useGeolocation();
 
   useEffect(() => {
@@ -58,6 +59,12 @@ export default function ProductDetailPage() {
         console.error("Erreur chargement produit");
       } finally {
         setLoading(false);
+      }
+      try {
+        const revRes = await api.get(`/products/${id}/reviews`);
+        setReviews(Array.isArray(revRes.data) ? revRes.data : []);
+      } catch {
+        setReviews([]);
       }
     };
     fetchProduct();
@@ -410,6 +417,56 @@ export default function ProductDetailPage() {
               <button className="btn-visit-shop" onClick={() => navigate(`/shop/${product.shop_id}`)}>
                 Visiter
               </button>
+            </div>
+
+            <div className="dashboard-section" style={{ marginTop: "1rem" }}>
+              <h3 style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px", fontSize: "15px", fontWeight: 800 }}>
+                <Star size={18} color="#A68A64" fill="#A68A64" />
+                Avis clients ({reviews.length})
+              </h3>
+              {reviews.length === 0 ? (
+                <p style={{ fontSize: "13px", color: "var(--text-muted)", margin: 0 }}>
+                  Aucun avis pour le moment. Les acheteurs pourront laisser un commentaire après livraison.
+                </p>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  {reviews.map((rev: any) => (
+                    <div
+                      key={rev.id}
+                      style={{
+                        padding: "12px",
+                        borderRadius: "10px",
+                        border: "1px solid #E8E1D7",
+                        background: "#FAF7F2",
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "6px" }}>
+                        <strong style={{ fontSize: "13px", color: "#171717" }}>
+                          {rev.author_name || "Client LinhoStyle"}
+                        </strong>
+                        <span style={{ fontSize: "11px", color: "#77736D" }}>
+                          {rev.created_at ? new Date(rev.created_at).toLocaleDateString("fr-FR") : ""}
+                        </span>
+                      </div>
+                      <div style={{ display: "flex", gap: "2px", marginBottom: rev.comment ? "6px" : 0 }}>
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <Star
+                            key={s}
+                            size={13}
+                            fill={s <= Number(rev.rating || 0) ? "#A68A64" : "none"}
+                            color={s <= Number(rev.rating || 0) ? "#A68A64" : "#cbd5e1"}
+                          />
+                        ))}
+                      </div>
+                      {rev.comment && (
+                        <p style={{ margin: 0, fontSize: "13px", color: "#171717", lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
+                          {rev.comment}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="map-section" style={{ marginTop: '1rem' }}>
