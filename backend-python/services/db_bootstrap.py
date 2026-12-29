@@ -411,6 +411,27 @@ NON_DESTRUCTIVE_ALTERS = [
     );
     """,
     "CREATE INDEX IF NOT EXISTS idx_site_visits_date ON site_visits(visit_date);",
+    """
+    CREATE TABLE IF NOT EXISTS linho_conversations (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+        title VARCHAR(255) DEFAULT 'Nouvelle conversation',
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT now(),
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS linho_messages (
+        id SERIAL PRIMARY KEY,
+        conversation_id UUID REFERENCES linho_conversations(id) ON DELETE CASCADE,
+        role VARCHAR(20) NOT NULL,
+        content TEXT NOT NULL,
+        intent VARCHAR(60),
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT now()
+    );
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_linho_conv_user ON linho_conversations(user_id);",
+    "CREATE INDEX IF NOT EXISTS idx_linho_msg_conv ON linho_messages(conversation_id);",
     "ALTER TABLE disputes ADD COLUMN IF NOT EXISTS resolution TEXT;",
     "ALTER TABLE disputes ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP;",
     "CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions(user_id);",

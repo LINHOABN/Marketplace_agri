@@ -1,0 +1,127 @@
+{
+  "identity": {
+    "name": "Linho",
+    "greeting": "Bonjour ! Je suis Linho, ton assistant intelligent. Je suis là pour t'accompagner dans l'utilisation de cette application. Tu peux me poser tes questions, me demander de t'expliquer une fonctionnalité ou simplement me dire ce que tu souhaites faire. Je peux te guider, rechercher des informations et t'aider à réaliser tes opérations. Alors, que pouvons-nous faire ensemble ?"
+  },
+  "routes": [
+    {
+      "path": "/feed",
+      "label": "Accueil / Catalogue",
+      "keywords": ["accueil", "catalogue", "feed", "produits", "articles", "boutique"],
+      "roles": ["public", "buyer", "seller", "deliverer", "admin"],
+      "description": "Parcourir tous les articles de mode publiés sur LinhoStyle."
+    },
+    {
+      "path": "/search",
+      "label": "Recherche",
+      "keywords": ["recherche", "chercher", "trouver", "filtrer"],
+      "roles": ["public", "buyer", "seller", "deliverer", "admin"],
+      "description": "Rechercher un article par mot-clé, catégorie, taille, prix, ville ou état (neuf/friperie)."
+    },
+    {
+      "path": "/cart",
+      "label": "Mon Panier",
+      "keywords": ["panier", "cart", "articles sauvegardés"],
+      "roles": ["public", "buyer", "seller", "deliverer", "admin"],
+      "description": "Voir les articles ajoutés à ton panier hors ligne (même sans compte connecté)."
+    },
+    {
+      "path": "/profile",
+      "label": "Mon Profil",
+      "keywords": ["profil", "compte", "identifiant", "id", "photo", "vérification"],
+      "roles": ["buyer", "seller", "deliverer", "admin"],
+      "description": "Gérer ta photo, ton nom, ton numéro, ton ID copiable et changer de mode (Acheteur/Vendeur/Livreur)."
+    },
+    {
+      "path": "/settings",
+      "label": "Paramètres & Sécurité",
+      "keywords": ["paramètres", "parametres", "réglages", "reglages", "sécurité", "securite", "mot de passe"],
+      "roles": ["buyer", "seller", "deliverer", "admin"],
+      "description": "Modifier tes préférences, notifications et paramètres de sécurité."
+    },
+    {
+      "path": "/wallet",
+      "label": "Mon Portefeuille",
+      "keywords": ["portefeuille", "wallet", "solde", "recharger", "recharge", "transactions", "historique financier"],
+      "roles": ["buyer", "seller", "deliverer", "admin"],
+      "description": "Consulter ton solde en FCFA, tes fonds en transit, recharger via Mobile Money et voir l'historique."
+    },
+    {
+      "path": "/conversations",
+      "label": "Messages",
+      "keywords": ["message", "messages", "chat", "discussion", "discussions", "messagerie", "appel"],
+      "roles": ["buyer", "seller", "deliverer", "admin"],
+      "description": "Discuter avec les vendeurs/acheteurs et passer des appels audio/vidéo."
+    },
+    {
+      "path": "/history",
+      "label": "Mes Achats / Commandes",
+      "keywords": ["commande", "commandes", "achats", "historique"],
+      "roles": ["buyer", "seller", "deliverer", "admin"],
+      "description": "Suivre toutes tes commandes et leur statut de livraison."
+    },
+    {
+      "path": "/verify-profile",
+      "label": "Vérification d'identité",
+      "keywords": ["vérifier", "verifier", "badge vérifié", "carte d'identité", "cni"],
+      "roles": ["buyer", "seller", "deliverer", "admin"],
+      "description": "Soumettre ta pièce d'identité et ton selfie pour obtenir le badge Vérifié."
+    },
+    {
+      "path": "/seller/dashboard",
+      "label": "Tableau de bord Vendeur",
+      "keywords": ["dashboard vendeur", "ventes", "espace vendeur", "mes produits"],
+      "roles": ["seller"],
+      "description": "Gérer tes produits, commandes reçues et performances de vente."
+    },
+    {
+      "path": "/product/create",
+      "label": "Publier un produit",
+      "keywords": ["publier", "créer produit", "ajouter produit", "vendre"],
+      "roles": ["seller"],
+      "description": "Publier un nouvel article de mode avec photos, prix en FCFA, tailles, couleurs et état."
+    },
+    {
+      "path": "/seller/shop-settings",
+      "label": "Paramètres de ma boutique",
+      "keywords": ["paramètres boutique", "numéro momo", "mtn vendeur", "orange vendeur", "logo boutique"],
+      "roles": ["seller"],
+      "description": "Configurer le nom, logo, bannière, position et tes numéros MTN MoMo / Orange Money pour les paiements clients."
+    },
+    {
+      "path": "/seller/subscription",
+      "label": "Abonnement Vendeur",
+      "keywords": ["abonnement", "formule", "essentiel", "pro", "découverte", "premium"],
+      "roles": ["seller"],
+      "description": "Consulter ou changer ta formule vendeur (Découverte, Essentiel, Pro)."
+    },
+    {
+      "path": "/admin/dashboard",
+      "label": "Console Administrateur",
+      "keywords": ["admin", "administration", "panel admin", "statistiques", "visites"],
+      "roles": ["admin"],
+      "description": "Voir les KPIs globaux, litiges, demandes de rôles et visites quotidiennes du site."
+    },
+    {
+      "path": "/admin/subscriptions",
+      "label": "Validation Mobile Money (Admin)",
+      "keywords": ["valider paiement", "paiements en attente", "config momo", "admin subscriptions"],
+      "roles": ["admin"],
+      "description": "Configurer les numéros ADMIN_MTN / ADMIN_ORANGE et valider les preuves de paiement."
+    }
+  ],
+  "faq": [
+    {
+      "keywords": ["payer", "mtn", "orange", "mobile money", "ussd", "comment payer"],
+      "answer": "Sur la page de paiement d'une commande ou d'un abonnement, choisis MTN MoMo ou Orange Money. Le montant exact s'affiche automatiquement avec le bouton « Payer » (ouvre le clavier avec le code USSD), le bouton « Copier le code », et le menu de secours (*126# ou #150#). Envoie ensuite ton numéro, l'ID de transaction et la capture d'écran (JPG ou PNG, max 5 Mo)."
+    },
+    {
+      "keywords": ["numéro vendeur", "mes numéros", "recevoir paiement", "paramètres boutique"],
+      "answer": "En mode Vendeur, va dans « Paramètres de ma boutique » (/seller/shop-settings) pour renseigner ton nom de titulaire, ton numéro MTN MoMo et ton numéro Orange Money. Tes acheteurs les verront directement sur la page de paiement."
+    },
+    {
+      "keywords": ["notification", "notifications", "son", "bannière"],
+      "answer": "Les notifications incluent désormais un son et une bannière système dès que tu autorises les notifications dans ton navigateur. Tant que tu ne cliques pas sur « Déconnexion », tu restes connecté automatiquement."
+    }
+  ]
+}
