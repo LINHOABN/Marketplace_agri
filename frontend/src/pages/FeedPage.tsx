@@ -104,6 +104,7 @@ export default function FeedPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  const [cycleCount, setCycleCount] = useState(1);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const categoriesLoadedRef = useRef(false);
 
@@ -184,18 +185,22 @@ export default function FeedPage() {
   }, [loadFeedPage]);
 
   useEffect(() => {
-    if (!hasMore || isLoading || isLoadingMore || !loadMoreRef.current) return;
+    if (isLoading || isLoadingMore || !loadMoreRef.current) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && hasMore && !isLoadingMore) {
+        if (!entries[0].isIntersecting) return;
+        if (hasMore && !isLoadingMore) {
           loadFeedPage(page + 1, true);
+        } else if (!hasMore && allProducts.length > 0 && cycleCount < 15) {
+          // Répétition intelligente par cycles complets : A→B→C puis A→B→C (aucun doublon dans un même cycle)
+          setCycleCount((prev) => prev + 1);
         }
       },
-      { rootMargin: "200px" }
+      { rootMargin: "250px" }
     );
     observer.observe(loadMoreRef.current);
     return () => observer.disconnect();
-  }, [hasMore, isLoading, isLoadingMore, page, loadFeedPage]);
+  }, [hasMore, isLoading, isLoadingMore, page, loadFeedPage, allProducts.length, cycleCount]);
 
   // Save scroll position (throttled & passive)
   useEffect(() => {
@@ -317,102 +322,24 @@ export default function FeedPage() {
             </div>
           )}
 
-          {/* ── Vue "Tous" : sections thématiques ──────────────────────── */}
+          {/* ── Vue "Tous" : flux continu Masonry sans sections inutiles ─── */}
           {selectedTab === "Tous" && (
             <>
-              {/* Carrousel de présentation automatique (5 produits au hasard parmi les populaires) */}
+              {/* Bannière promotionnelle */}
               <HeroCarousel products={heroProducts} />
 
-              {/* Lane des Stories (Style Instagram/Netflix) */}
-              {stories.length > 0 && (
-                <div className="feed-stories-lane">
-                  <div className="story-pill add-story" onClick={() => navigate("/stories")}>
-                    <div className="story-avatar-wrapper">
-                      <PlusCircle size={20} />
-                    </div>
-                    <span>Ma story</span>
-                  </div>
-                  {stories.map((group: any) => (
-                    <div
-                      key={group.user_id}
-                      className="story-pill"
-                      onClick={() => navigate("/stories")} // Simplification : on va à la page stories
-                    >
-                      <div className="story-avatar-wrapper seen">
-                        <img src={getImageUrl(group.author_avatar)} alt={group.author_name} loading="lazy" decoding="async" />
+              {/* Flux continu Masonry (dimensions naturelles + cycles complets intelligents) */}
+              {allProducts.length > 0 ? (
+                <div className="feed-masonry-grid">
+                  {Array.from({ length: cycleCount }).flatMap((_, cIdx) =>
+                    allProducts.map((prod) => (
+                      <div key={`c${cIdx}-${prod.id}`} className="feed-masonry-item">
+                        <CompactProductCard product={prod} />
                       </div>
-                      <span>{group.author_name.split(" ")[0]}</span>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
-              )}
-
-              {/* Produits populaires */}
-              {popularProducts.length > 0 && (
-                <HorizontalSection
-                  title="🔥 Populaires cette semaine"
-                  products={popularProducts}
-                  onSeeAll={() => navigate("/search/results?sort=popular")}
-                />
-              )}
-
-              {/* Nouveautés */}
-              {newProducts.length > 0 && (
-                <HorizontalSection
-                  title="🆕 Nouvelles publications"
-                  products={newProducts}
-                  onSeeAll={() => navigate("/search/results?sort=newest")}
-                />
-              )}
-
-              {/* Sections par catégories réelles */}
-              {filteredCategories.map(cat =>
-                productsByCategory[cat] && productsByCategory[cat].length > 0 ? (
-                  <HorizontalSection
-                    key={cat}
-                    title={<>{ICON_MAP[categories.find(c => c.name === cat)?.icon_url] || "🌱"} {cat}</>}
-                    products={productsByCategory[cat]}
-                    onSeeAll={() => setSelectedTab(cat)}
-                  />
-                ) : null
-              )}
-
-              {/* Conseils Mode & Entretien */}
-              {(tips.length > 0 || AGRI_TIPS.length > 0) && (
-                <div className="tips-section">
-                  <div className="tips-header-row">
-                    <h3 className="section-title-feed" style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-                      <Lightbulb size={20} color="#A68A64" />
-                      Conseils Mode & Entretien
-                    </h3>
-                    <div className="tips-header-line" />
-                    <button type="button" className="tips-see-more-btn" onClick={() => navigate("/search")}>
-                      Voir plus <ChevronRight size={15} />
-                    </button>
-                  </div>
-                  <div className="tips-grid">
-                    {(tips.length > 0 ? tips : AGRI_TIPS).map((tip, i) => (
-                      <div key={i} className="tip-card" onClick={() => navigate("/search")} style={{ animationDelay: `${i * 0.08}s`, cursor: 'pointer' }}>
-                        {tip.img ? (
-                          <img src={tip.img} alt={tip.title} className="tip-thumb" />
-                        ) : (
-                          <span className="tip-emoji">{tip.emoji}</span>
-                        )}
-                        <div className="tip-body">
-                          <strong>{tip.title}</strong>
-                          <p>{tip.text}</p>
-                        </div>
-                        <span className="tip-arrow-circle" aria-hidden="true">
-                          <ChevronRight size={14} />
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* État vide global */}
-              {allProducts.length === 0 && (
+              ) : (
                 <EmptyState category="Tous" onReset={() => { }} />
               )}
             </>

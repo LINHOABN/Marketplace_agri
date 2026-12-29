@@ -106,8 +106,7 @@
 
 @media (max-width: 1023px) {
   .feed-sticky-top {
-    top: 64px;
-    /* espace pour le header mobile */
+    top: 0;
   }
 }
 
@@ -138,19 +137,48 @@
 .category-tabs-bar {
   display: flex;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   overflow-x: auto;
   scrollbar-width: none;
   background: #F5F0E8;
   border-bottom: 1px solid #E8E1D7;
-  position: sticky;
-  top: 64px;
-  z-index: 99;
 }
 
-@media (max-width: 1023px) {
-  .category-tabs-bar {
-    top: 124px;
+/* ── Masonry Continuous Product Grid ──────────────────────── */
+.feed-masonry-grid {
+  column-count: 4;
+  column-gap: 10px;
+  padding: 10px 14px 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.feed-masonry-item {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 10px;
+  display: block;
+}
+
+@media (max-width: 1024px) {
+  .feed-masonry-grid {
+    column-count: 3;
+    column-gap: 8px;
+    padding: 8px 10px 16px;
+  }
+  .feed-masonry-item {
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .feed-masonry-grid {
+    column-count: 2;
+    column-gap: 8px;
+    padding: 8px 8px 16px;
+  }
+  .feed-masonry-item {
+    margin-bottom: 8px;
   }
 }
 
