@@ -105,6 +105,7 @@ export default function FeedPage() {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const [cycleCount, setCycleCount] = useState(1);
+  const [showSmartBar, setShowSmartBar] = useState(false);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const categoriesLoadedRef = useRef(false);
 
@@ -202,15 +203,35 @@ export default function FeedPage() {
     return () => observer.disconnect();
   }, [hasMore, isLoading, isLoadingMore, page, loadFeedPage, allProducts.length, cycleCount]);
 
-  // Save scroll position (throttled & passive)
+  // Save scroll position + Smart Sticky Header direction detection
   useEffect(() => {
+    let lastY = window.scrollY;
+    let ticking = false;
     let timeoutId: number | undefined;
+
     const handleScroll = () => {
-      if (timeoutId) return;
-      timeoutId = window.setTimeout(() => {
-        sessionStorage.setItem("feed_scroll_pos", window.scrollY.toString());
-        timeoutId = undefined;
-      }, 250);
+      const currentY = window.scrollY;
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          if (currentY <= 110) {
+            setShowSmartBar(false);
+          } else if (currentY > lastY + 8) {
+            setShowSmartBar(false);
+          } else if (currentY < lastY - 8) {
+            setShowSmartBar(true);
+          }
+          lastY = currentY;
+          ticking = false;
+        });
+      }
+
+      if (!timeoutId) {
+        timeoutId = window.setTimeout(() => {
+          sessionStorage.setItem("feed_scroll_pos", window.scrollY.toString());
+          timeoutId = undefined;
+        }, 250);
+      }
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
@@ -238,6 +259,41 @@ export default function FeedPage() {
 
   return (
     <div className="feed-page-wrapper">
+
+      {/* ── Smart Sticky Bar (apparaît en haut uniquement quand on remonte) ── */}
+      <div className={`feed-smart-header ${showSmartBar ? "visible" : ""}`} aria-hidden={!showSmartBar}>
+        <div className="feed-smart-search-row">
+          <div className="search-pill" onClick={() => navigate("/search")} role="button" tabIndex={showSmartBar ? 0 : -1}>
+            <Search size={16} color="#171717" />
+            <span>Rechercher un vêtement, chaussure, sac...</span>
+          </div>
+          <div className="feed-top-actions">
+            <button type="button" className="feed-top-icon-btn" aria-label="Panier" onClick={() => navigate("/cart")}>
+              <ShoppingCart size={20} />
+            </button>
+            <button type="button" className="feed-top-icon-btn" aria-label="Notifications" onClick={() => navigate("/settings")}>
+              <Bell size={20} />
+            </button>
+          </div>
+        </div>
+        <div className="category-tabs-bar feed-smart-cats">
+          <button
+            className={`cat-tab ${selectedTab === "Tous" ? "active" : ""}`}
+            onClick={() => setSelectedTab("Tous")}
+          >
+            <Compass size={18} /> Tous
+          </button>
+          {categories.map(cat => (
+            <button
+              key={`smart-${cat.id}`}
+              className={`cat-tab ${selectedTab === cat.name ? "active" : ""}`}
+              onClick={() => setSelectedTab(cat.name)}
+            >
+              {ICON_MAP[cat.icon_url] || <ShoppingBag size={18} />} {cat.name}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* ── Barre supérieure (Recherche + Panier + Notifications + Profil) ── */}
       <div className="feed-sticky-top">
