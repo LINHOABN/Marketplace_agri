@@ -320,7 +320,13 @@ async def _call_gemini(
         contents.append({"role": role, "parts": [{"text": m["content"]}]})
 
     system = next((m["content"] for m in messages if m["role"] == "system"), SYSTEM_PROMPT)
-    candidate_models = list(dict.fromkeys([model, "gemini-2.0-flash", "gemini-2.5-flash", "gemini-1.5-flash"]))
+    candidate_models = list(dict.fromkeys([
+        model,
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+    ]))
     last_err = None
 
     async with httpx.AsyncClient(timeout=45.0) as client:
@@ -379,7 +385,7 @@ async def generate_reply(
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
     openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
     openrouter_model = os.getenv("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free")
-    gemini_model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+    gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     api_messages: list[dict[str, str]] = [{"role": "system", "content": system}]
     api_messages.extend(hist)
