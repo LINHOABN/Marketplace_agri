@@ -49,7 +49,15 @@ export const requestForToken = async () => {
       "BFjXJaYyFKzRzmy00c4rhIBDj9kxsdTQ40z-OvU8rZn6kwOqs3Vyu6UjxYI0eYSVWPsFqApW70P7rvAcf8RZxtE";
     if (!vapidKey) return null;
 
-    const token = await getToken(msg, { vapidKey });
+    let serviceWorkerRegistration: ServiceWorkerRegistration | undefined;
+    if ("serviceWorker" in navigator) {
+      serviceWorkerRegistration = await navigator.serviceWorker.register(
+        "/firebase-messaging-sw.js",
+        { scope: "/" }
+      );
+    }
+
+    const token = await getToken(msg, { vapidKey, serviceWorkerRegistration });
     if (!token) return null;
 
     const accessToken = localStorage.getItem("access_token") || sessionStorage.getItem("access_token");
