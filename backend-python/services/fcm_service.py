@@ -56,21 +56,24 @@ def send_fcm_to_user(
 
         from firebase_admin import messaging
 
+        base_url = os.getenv("FRONTEND_URL", "https://marketplace-agri.vercel.app").rstrip("/")
+        full_url = url if url.startswith("https://") else f"{base_url}/{url.lstrip('/')}"
+
         msg = messaging.Message(
             token=token,
             notification=messaging.Notification(
                 title=title,
                 body=body[:180],
             ),
-            data={"url": url},
+            data={"url": full_url},
             webpush=messaging.WebpushConfig(
                 notification=messaging.WebpushNotification(
                     title=title,
                     body=body[:180],
-                    icon="/icon-192.png",
-                    badge="/icon-192.png",
+                    icon=f"{base_url}/icon-192.png",
+                    badge=f"{base_url}/icon-192.png",
                 ),
-                fcm_options=messaging.WebpushFCMOptions(link=url),
+                fcm_options=messaging.WebpushFCMOptions(link=full_url),
             ),
         )
         messaging.send(msg, app=app)
