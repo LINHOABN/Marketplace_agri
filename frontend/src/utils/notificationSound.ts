@@ -55,11 +55,7 @@ export function playNotificationSound(kind: SoundKind = "notification"): void {
 let swRegistered = false;
 
 export function ensureNotificationServiceWorker(): void {
-  if (typeof window === "undefined" || !("serviceWorker" in navigator) || swRegistered) return;
-  swRegistered = true;
-  navigator.serviceWorker.register("/sw.js").catch(() => {
-    swRegistered = false;
-  });
+  // Géré uniquement par firebase-messaging-sw.js (évite le conflit de scope '/')
 }
 
 export function showSystemNotification(title: string, body: string, targetUrl = "/"): void {

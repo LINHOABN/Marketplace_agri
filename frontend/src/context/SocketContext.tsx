@@ -4,7 +4,7 @@ import { toast } from "react-hot-toast";
 import { useUser } from "../hooks/useUser";
 import { SocketContext } from "./useSocket";
 import { SOCKET_URL } from "../config";
-import { playNotificationSound, showSystemNotification, ensureNotificationServiceWorker } from "../utils/notificationSound";
+import { playNotificationSound, showSystemNotification } from "../utils/notificationSound";
 import { requestForToken } from "../firebase-config";
 
 export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -29,8 +29,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
         if (!token) return;
 
-        // Demander la permission pour les notifications système (bannière téléphone / ordinateur)
-        ensureNotificationServiceWorker();
+        // Demander la permission pour les notifications système et enregistrer Firebase SW
         requestForToken().catch(() => {});
         if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "default") {
             Notification.requestPermission().catch(() => {});
