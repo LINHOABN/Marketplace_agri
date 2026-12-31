@@ -12,21 +12,33 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
+self.addEventListener("install", () => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 messaging.onBackgroundMessage((payload) => {
   const notificationTitle =
-    (payload.notification && payload.notification.title) || "LinhoStyle";
+    (payload.notification && payload.notification.title) ||
+    (payload.data && payload.data.title) ||
+    "LinhoStyle";
   const notificationOptions = {
     body:
       (payload.notification && payload.notification.body) ||
+      (payload.data && payload.data.body) ||
       "Vous avez une nouvelle notification.",
     icon: "/icon-192.png",
     badge: "/icon-192.png",
     vibrate: [200, 100, 200],
+    requireInteraction: true,
     data: {
       url: (payload.data && payload.data.url) || "/conversations",
     },
   };
-  self.registration.showNotification(notificationTitle, notificationOptions);
+  return self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
 self.addEventListener("notificationclick", (event) => {

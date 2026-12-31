@@ -65,19 +65,28 @@ def send_fcm_to_user(
                 title=title,
                 body=body[:180],
             ),
-            data={"url": full_url},
+            data={
+                "title": title,
+                "body": body[:180],
+                "url": full_url,
+            },
             webpush=messaging.WebpushConfig(
+                headers={
+                    "Urgency": "high",
+                    "TTL": "86400",
+                },
                 notification=messaging.WebpushNotification(
                     title=title,
                     body=body[:180],
                     icon=f"{base_url}/icon-192.png",
                     badge=f"{base_url}/icon-192.png",
+                    require_interaction=True,
                 ),
                 fcm_options=messaging.WebpushFCMOptions(link=full_url),
             ),
         )
-        messaging.send(msg, app=app)
-        print(f"[FCM] Push envoyé à {user_id}", flush=True)
+        msg_id = messaging.send(msg, app=app)
+        print(f"[FCM] Push envoyé à {user_id} | token={token[:12]}... | msg_id={msg_id}", flush=True)
         return True
     except Exception as exc:
         print(f"[FCM] Échec envoi push à {user_id}: {exc}", flush=True)
